@@ -1,0 +1,24 @@
+/* hrms module styles — shared layout classes (erp-*) live in assets/css/app.css */
+.hrms-workspace-card{margin:0 0 18px}
+.hrms-month-filter{min-width:132px;margin:0}
+.hrms-month-filter input{min-height:38px}
+.hrms-job-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:4px 0}
+.hrms-job-grid .erp-stat-card{min-width:0}
+.hrms-job-grid .erp-stat-card strong{overflow-wrap:anywhere}
+.hrms-job-grid small,.erp-stat-card small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.hrms-upcoming{display:grid;gap:8px;margin-top:16px}
+.hrms-upcoming strong{font-size:13px}
+.hrms-upcoming span{padding:9px 11px;background:var(--bg-sage,#f6f6f6);border-radius:8px;color:var(--text);font-size:12px;overflow-wrap:anywhere}
+.hrms-chart-card{margin-bottom:16px}
+.hrms-chart-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,2fr) minmax(50px,auto);align-items:center;gap:12px;margin:12px 0;font-size:12px}
+.hrms-chart-row>span{overflow-wrap:anywhere}
+.hrms-chart-row>strong{text-align:right;overflow-wrap:anywhere}
+.hrms-chart-track{height:10px;border-radius:999px;background:var(--border,#e5e7eb);overflow:hidden}
+.hrms-chart-track i{display:block;height:100%;border-radius:inherit;background:var(--green,#e04b2b)}
+.erp-module-actions .hrms-month-filter{align-self:center}
+.hrms-payroll-actions{align-items:flex-end}
+.hrms-payroll-actions .erp-btn{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:7px 10px!important;font-size:12px!important;min-height:0!important;line-height:1.2}
+.hrms-detail-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0}
+.hrms-detail-tabs button{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:8px 12px;white-space:nowrap;font-size:12px}
+.hrms-detail-tabs button.is-active{background:var(--green-tint);border-color:var(--green);color:var(--green-deep);font-weight:700}
+@media(max-width:700px){.hrms-chart-row{grid-template-columns:minmax(80px,1fr) minmax(60px,1.3fr) auto;gap:8px}.hrms-month-filter{width:100%}}

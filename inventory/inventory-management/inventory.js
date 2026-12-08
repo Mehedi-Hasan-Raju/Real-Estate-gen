@@ -1,0 +1,873 @@
+import { permissions } from "../../assets/js/core/permissions.js";
+
+const STATE_KEY = "estatepro_inventory_state_v2";
+const LEGACY_KEY = "estatepro_workspace_inventory";
+const PROCUREMENT_PREFIX = "erp_proc_";
+const tabs = [
+  ["overview", "Overview"],
+  ["stores", "Warehouses / Stores"],
+  ["stock", "Item stock & batches"],
+  ["issues", "Material issues"],
+  ["assets", "Assets"],
+  ["analytics", "Analytics"],
+  ["settings", "Valuation"]
+];
+
+const money = value => `৳${Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+const today = () => new Date().toISOString().slice(0, 10);
+const makeId = prefix => `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`}`;
+const daysOld = date => Math.max(0, Math.floor((Date.now() - new Date(`${date}T00:00:00`).getTime()) / 86400000));
+
+function sampleState() {
+  return {
+    version: 2,
+    valuationMethod: "weighted-average",
+    stores: [
+      { id: "STORE-CENTRAL", name: "Central Store", project: "Shared", location: "Uttara, Dhaka", storekeeper: "Rafiq Hossain", status: "Active" },
+      { id: "STORE-LAKEVIEW", name: "Lakeview Site Store", project: "Lakeview Residence", location: "Uttara, Dhaka", storekeeper: "Mina Akter", status: "Active" },
+      { id: "STORE-GREEN", name: "Green Heights Store", project: "Green Heights", location: "Bashundhara, Dhaka", storekeeper: "Shahid Alam", status: "Active" }
+    ],
+    items: [
+      {
+        id: "ITEM-MAT-101", code: "MAT-101", name: "Portland cement", category: "Cement", unit: "Bag", reorderLevel: 100, minStock: 50,
+        lots: [
+          { id: "LOT-CEM-A", number: "OPEN-CEM-01", storeId: "STORE-CENTRAL", quantity: 58, unitCost: 510, receivedDate: "2026-08-20" },
+          { id: "LOT-CEM-B", number: "LOT-DEC01", storeId: "STORE-CENTRAL", quantity: 60, unitCost: 535, receivedDate: "2026-12-01", grnId: "GRN-DEMO-001" }
+        ]
+      },
+      {
+        id: "ITEM-MAT-102", code: "MAT-102", name: "Rebar 16mm", category: "Steel", unit: "Ton", reorderLevel: 12, minStock: 5,
+        lots: [{ id: "LOT-REB-A", number: "BATCH-RE-19", storeId: "STORE-CENTRAL", quantity: 8, unitCost: 90500, receivedDate: "2026-10-15" }]
+      },
+      {
+        id: "ITEM-MAT-103", code: "MAT-103", name: "PVC pipe 4 inch", category: "Plumbing", unit: "Length", reorderLevel: 40, minStock: 20,
+        lots: []
+      },
+      {
+        id: "ITEM-MAT-104", code: "MAT-104", name: "Copper electrical wire", category: "Electrical", unit: "Coil", reorderLevel: 30, minStock: 10,
+        lots: [{ id: "LOT-WIR-A", number: "WIRE-1102", storeId: "STORE-LAKEVIEW", quantity: 155, unitCost: 1550, receivedDate: "2026-11-02" }]
+      }
+    ],
+    issues: [
+      { id: "MIN-DEMO-001", issueNo: "MIN-26012-001", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: 40, wastageQty: 2, issueTo: "Lakeview Site", contractor: "Delta Builders", boqRef: "BOQ-CIV-014", purpose: "Foundation concrete", issueDate: "2026-12-02", requestedBy: "Mina Akter", status: "Approved", approvedBy: "A. Rahman" },
+      { id: "MIN-DEMO-002", issueNo: "MIN-26012-002", itemId: "ITEM-MAT-102", storeId: "STORE-CENTRAL", quantity: 4, wastageQty: 0, issueTo: "Lakeview Site", contractor: "Delta Builders", boqRef: "BOQ-STR-021", purpose: "Column reinforcement", issueDate: "2026-12-04", requestedBy: "Mina Akter", status: "Approved", approvedBy: "A. Rahman" },
+      { id: "MIN-DEMO-003", issueNo: "MIN-26012-003", itemId: "ITEM-MAT-103", storeId: "STORE-LAKEVIEW", quantity: 10, wastageQty: 0, issueTo: "Lakeview Site", contractor: "Northstar Plumbing", boqRef: "BOQ-PLB-008", purpose: "Rainwater drainage", issueDate: "2026-12-06", requestedBy: "Mina Akter", status: "Pending Approval" }
+    ],
+    assets: [
+      { id: "AST-001", tag: "EQ-DRL-014", name: "Rotary hammer drill", category: "Power tool", storeId: "STORE-LAKEVIEW", assignedTo: "Civil Team A", purchaseDate: "2025-08-14", maintenanceDue: "2026-12-18", status: "Assigned" },
+      { id: "AST-002", tag: "EQ-MIX-006", name: "Concrete mixer 350L", category: "Equipment", storeId: "STORE-CENTRAL", assignedTo: "Equipment Pool", purchaseDate: "2024-06-02", maintenanceDue: "2026-12-05", status: "Maintenance due" },
+      { id: "AST-003", tag: "EQ-LVL-009", name: "Laser level", category: "Survey tool", storeId: "STORE-GREEN", assignedTo: "Survey Team", purchaseDate: "2025-02-20", maintenanceDue: "2027-01-15", status: "Assigned" }
+    ],
+    movements: [
+      { id: "MOV-001", type: "Opening balance", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: 100, unitCost: 510, reference: "OPEN-CEM-01", date: "2026-08-20", actor: "Demo data" },
+      { id: "MOV-002", type: "GRN receipt", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: 60, unitCost: 535, reference: "GRN-DEMO-001", date: "2026-12-01", actor: "Demo data" },
+      { id: "MOV-003", type: "Issue", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: -40, unitCost: 519.375, weightedCost: 519.375, wastageQty: 2, reference: "MIN-26012-001", date: "2026-12-02", actor: "Demo data" },
+      { id: "MOV-004", type: "Adjustment", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: -2, unitCost: 519.375, reference: "COUNT-DEC-01", date: "2026-12-03", actor: "Demo data", reason: "Cycle count variance" },
+      { id: "MOV-005", type: "Opening balance", itemId: "ITEM-MAT-102", storeId: "STORE-CENTRAL", quantity: 12, unitCost: 90500, reference: "BATCH-RE-19", date: "2026-10-15", actor: "Demo data" },
+      { id: "MOV-006", type: "Issue", itemId: "ITEM-MAT-102", storeId: "STORE-CENTRAL", quantity: -4, unitCost: 90500, reference: "MIN-26012-002", date: "2026-12-04", actor: "Demo data" },
+      { id: "MOV-007", type: "Opening balance", itemId: "ITEM-MAT-103", storeId: "STORE-LAKEVIEW", quantity: 30, unitCost: 780, reference: "PVC-OPEN-01", date: "2026-09-10", actor: "Demo data" },
+      { id: "MOV-008", type: "Issue", itemId: "ITEM-MAT-103", storeId: "STORE-LAKEVIEW", quantity: -30, unitCost: 780, reference: "MIN-26011-022", date: "2026-11-12", actor: "Demo data" },
+      { id: "MOV-009", type: "Opening balance", itemId: "ITEM-MAT-104", storeId: "STORE-LAKEVIEW", quantity: 180, unitCost: 1550, reference: "WIRE-1102", date: "2026-11-02", actor: "Demo data" },
+      { id: "MOV-010", type: "Issue", itemId: "ITEM-MAT-104", storeId: "STORE-LAKEVIEW", quantity: -25, unitCost: 1550, wastageQty: 1, reference: "MIN-26011-019", date: "2026-11-20", actor: "Demo data" }
+    ],
+    rateHistory: [
+      { id: "RATE-001", itemId: "ITEM-MAT-101", date: "2026-08-20", unitCost: 510, source: "Opening balance" },
+      { id: "RATE-002", itemId: "ITEM-MAT-101", date: "2026-12-01", unitCost: 535, source: "GRN-DEMO-001" },
+      { id: "RATE-003", itemId: "ITEM-MAT-102", date: "2026-10-15", unitCost: 90500, source: "Opening balance" },
+      { id: "RATE-004", itemId: "ITEM-MAT-104", date: "2026-11-02", unitCost: 1550, source: "Opening balance" }
+    ],
+    grnPostings: {
+      "GRN-DEMO-001": { itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", lotId: "LOT-CEM-B", quantity: 60, unitCost: 535, lotNumber: "LOT-DEC01", receivedDate: "2026-12-01" }
+    }
+  };
+}
+
+function readArray(key) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return [];
+  const parsed = JSON.parse(raw);
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+function migrateLegacyRows(rows) {
+  const state = { version: 2, valuationMethod: "weighted-average", stores: [], items: [], issues: [], assets: [], movements: [], rateHistory: [], grnPostings: {} };
+  const storeIds = new Map();
+  rows.forEach((row, index) => {
+    const storeName = String(row.warehouse || "Central Store");
+    let storeId = storeIds.get(storeName);
+    if (!storeId) {
+      storeId = `STORE-MIGRATED-${storeIds.size + 1}`;
+      storeIds.set(storeName, storeId);
+      state.stores.push({ id: storeId, name: storeName, project: storeName, location: "Not specified", storekeeper: "Unassigned", status: "Active" });
+    }
+    const itemId = row.id || `ITEM-MIGRATED-${index + 1}`;
+    const quantity = Math.max(0, Number(row.onHand) || 0);
+    const unitCost = Math.max(0, Number(row.unitCost) || 0);
+    state.items.push({
+      id: itemId,
+      code: row.itemCode || `ITEM-${index + 1}`,
+      name: row.item || "Unnamed item",
+      category: row.category || "Other",
+      unit: row.unit || "pcs",
+      reorderLevel: Math.max(0, Number(row.reorder) || 0),
+      minStock: Math.max(0, Number(row.minStock) || 0),
+      lots: quantity ? [{ id: `LOT-MIGRATED-${index + 1}`, number: "MIGRATED", storeId, quantity, unitCost, receivedDate: today() }] : []
+    });
+    if (quantity) {
+      state.movements.push({ id: makeId("MOV"), type: "Opening balance", itemId, storeId, quantity, unitCost, reference: "Legacy inventory migration", date: today(), actor: "System migration" });
+      state.rateHistory.push({ id: makeId("RATE"), itemId, date: today(), unitCost, source: "Legacy inventory migration" });
+    }
+  });
+  return state;
+}
+
+function ensureProcurementDemo(state) {
+  const poKey = `${PROCUREMENT_PREFIX}purchase_orders`;
+  const grnKey = `${PROCUREMENT_PREFIX}grn`;
+  const orders = readArray(poKey);
+  const receipts = readArray(grnKey);
+  let hasDemoOrder = orders.some(order => order.poNo === "PO-DEMO-001");
+  if (!orders.length) {
+    orders.push({
+      id: "PO-DEMO-001", poNo: "PO-DEMO-001", vendor: "Dhaka Building Supply", prNo: "PR-DEMO-001",
+      project: "Lakeview Residence", budgetHead: "Civil materials", amount: 32100, quantity: 60,
+      deliveryDate: "2026-12-01", status: "Received", createdAt: "2026-11-24T10:00:00.000Z"
+    });
+    localStorage.setItem(poKey, JSON.stringify(orders));
+    hasDemoOrder = true;
+  }
+  if (!receipts.length && hasDemoOrder && state.items.length && state.stores.length) {
+    const item = itemByCode(state, "MAT-101") || state.items[0];
+    const storeId = item.lots.find(lot => lot.storeId)?.storeId || state.stores[0].id;
+    const isAlreadyPosted = Boolean(state.grnPostings["GRN-DEMO-001"]);
+    const grn = {
+      id: "GRN-DEMO-001", grnNo: "GRN-DEMO-001", poNo: "PO-DEMO-001", receivedDate: "2026-12-01",
+      receivedQty: isAlreadyPosted ? 60 : 5, acceptedQty: isAlreadyPosted ? 60 : 5, damagedQty: 0,
+      qualityNotes: "Demo: accepted and added to inventory as a batch.", status: "Accepted",
+      itemCode: item.code, storeId, lotNumber: isAlreadyPosted ? "LOT-DEC01" : "LOT-DEMO-01",
+      unitRate: isAlreadyPosted ? 535 : averageRate(item), createdAt: "2026-12-01T10:00:00.000Z"
+    };
+    receipts.push(grn);
+    localStorage.setItem(grnKey, JSON.stringify(receipts));
+    if (!isAlreadyPosted) applyGoodsReceipt(grn);
+  }
+}
+
+function legacyProjection(state) {
+  return state.items.map(item => {
+    const quantity = item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0), 0);
+    const stores = [...new Set(item.lots.map(lot => state.stores.find(store => store.id === lot.storeId)?.name).filter(Boolean))];
+    const weightedRate = averageRate(item);
+    return {
+      id: item.id, itemCode: item.code, item: item.name, category: item.category,
+      warehouse: stores.join(", ") || "No stock assigned", unit: item.unit, onHand: quantity,
+      reorder: item.reorderLevel, minStock: item.minStock, unitCost: weightedRate,
+      status: quantity <= Number(item.minStock || 0) ? "Out of Stock" : quantity <= Number(item.reorderLevel || 0) ? "Low Stock" : "Available"
+    };
+  });
+}
+
+function ensureMinimumDemoCollections(state) {
+  let changed = false;
+  const topUp = (collection, create) => {
+    while (collection.length < 7) {
+      collection.push(create(collection.length + 1));
+      changed = true;
+    }
+  };
+  topUp(state.stores, index => ({
+    id: `STORE-DEMO-${String(index).padStart(3, "0")}`,
+    name: `Demo Site Store ${index}`,
+    project: "Green Valley Residency",
+    location: "Dhaka",
+    storekeeper: "Demo Storekeeper",
+    status: "Active"
+  }));
+  topUp(state.items, index => ({
+    id: `ITEM-DEMO-${String(index).padStart(3, "0")}`,
+    code: `MAT-DEMO-${String(index).padStart(3, "0")}`,
+    name: `Demo construction material ${index}`,
+    category: "Other",
+    unit: "pcs",
+    reorderLevel: 10,
+    minStock: 5,
+    lots: []
+  }));
+  topUp(state.issues, index => ({
+    id: `MIN-DEMO-${String(index).padStart(3, "0")}`,
+    issueNo: `MIN-DEMO-${String(index).padStart(3, "0")}`,
+    itemId: state.items[(index - 1) % state.items.length].id,
+    storeId: state.stores[(index - 1) % state.stores.length].id,
+    quantity: 1,
+    issueTo: "Green Valley Residency",
+    purpose: `Demo material issue ${index}`,
+    issueDate: today(),
+    requestedBy: "Demo Site Engineer",
+    status: "Draft"
+  }));
+  topUp(state.assets, index => ({
+    id: `AST-DEMO-${String(index).padStart(3, "0")}`,
+    tag: `ASSET-DEMO-${String(index).padStart(3, "0")}`,
+    name: `Demo site equipment ${index}`,
+    category: "Equipment",
+    storeId: state.stores[(index - 1) % state.stores.length].id,
+    assignedTo: "Equipment Pool",
+    purchaseDate: today(),
+    maintenanceDue: today(),
+    status: "Available"
+  }));
+  topUp(state.movements, index => ({
+    id: `MOV-DEMO-${String(index).padStart(3, "0")}`,
+    type: "Demo opening balance",
+    itemId: state.items[(index - 1) % state.items.length].id,
+    storeId: state.stores[(index - 1) % state.stores.length].id,
+    quantity: 0,
+    unitCost: 0,
+    reference: `MOV-DEMO-${String(index).padStart(3, "0")}`,
+    date: today(),
+    actor: "Demo data"
+  }));
+  topUp(state.rateHistory, index => ({
+    id: `RATE-DEMO-${String(index).padStart(3, "0")}`,
+    itemId: state.items[(index - 1) % state.items.length].id,
+    date: today(),
+    unitCost: 0,
+    source: "Prototype sample"
+  }));
+  return changed;
+}
+
+function writeState(state) {
+  recalculateWeightedRates(state);
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  localStorage.setItem(LEGACY_KEY, JSON.stringify(legacyProjection(state)));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STATE_KEY);
+  if (raw) {
+    const state = JSON.parse(raw);
+    if (!state || !Array.isArray(state.items) || !Array.isArray(state.stores)) {
+      throw new Error("Saved inventory data is invalid. Please check the browser's inventory storage.");
+    }
+    state.issues ||= [];
+    state.assets ||= [];
+    state.movements ||= [];
+    state.rateHistory ||= [];
+    state.grnPostings ||= {};
+    state.valuationMethod ||= "weighted-average";
+    recalculateWeightedRates(state);
+    if (ensureMinimumDemoCollections(state)) writeState(state);
+    return state;
+  }
+  const legacyRaw = localStorage.getItem(LEGACY_KEY);
+  const legacyRows = legacyRaw ? JSON.parse(legacyRaw) : null;
+  const state = Array.isArray(legacyRows) && legacyRows.length ? migrateLegacyRows(legacyRows) : sampleState();
+  ensureMinimumDemoCollections(state);
+  recalculateWeightedRates(state);
+  writeState(state);
+  ensureProcurementDemo(state);
+  return state;
+}
+
+function itemByCode(state, code) {
+  return state.items.find(item => item.code.toLowerCase() === String(code || "").trim().toLowerCase());
+}
+
+function addMovement(state, movement) {
+  state.movements.unshift({ id: makeId("MOV"), actor: "Inventory", ...movement });
+}
+
+function applyGoodsReceipt(grn) {
+  if (!grn?.id) throw new Error("The GRN needs a record ID before it can update stock.");
+  const state = loadState();
+  const previous = state.grnPostings[grn.id];
+  const accepted = ["Accepted", "Partially Accepted"].includes(grn.status) && Number(grn.acceptedQty) > 0;
+  const item = accepted ? itemByCode(state, grn.itemCode) : null;
+  const store = accepted ? state.stores.find(row => row.id === grn.storeId) : null;
+  const quantity = Number(grn.acceptedQty);
+  const unitCost = Number(grn.unitRate);
+  const lotNumber = grn.lotNumber || grn.grnNo || grn.id;
+  const receivedDate = grn.receivedDate || today();
+  if (accepted && !item) throw new Error(`Inventory item ${grn.itemCode || "(missing item code)"} was not found.`);
+  if (accepted && !store) throw new Error(`Store ${grn.storeId || "(missing store)"} was not found.`);
+  if (accepted && (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0)) {
+    throw new Error("Accepted quantity must be positive and unit rate must be zero or more.");
+  }
+
+  if (previous) {
+    if (accepted &&
+        previous.itemId === item.id &&
+        previous.storeId === store.id &&
+        Number(previous.quantity) === quantity &&
+        Number(previous.unitCost) === unitCost &&
+        previous.lotNumber === lotNumber &&
+        previous.receivedDate === receivedDate) return;
+
+    const oldItem = state.items.find(item => item.id === previous.itemId);
+    const oldLot = oldItem?.lots.find(lot => lot.id === previous.lotId);
+    if (!oldItem || !oldLot || Number(oldLot.quantity) < Number(previous.quantity)) {
+      throw new Error("This GRN lot has already been consumed. Restore the issued stock before changing its accepted quantity or item.");
+    }
+    oldLot.quantity = Number(oldLot.quantity) - Number(previous.quantity);
+    oldItem.lots = oldItem.lots.filter(lot => Number(lot.quantity) > 0);
+    addMovement(state, {
+      type: "GRN reversal", itemId: previous.itemId, storeId: previous.storeId, quantity: -Number(previous.quantity),
+      unitCost: Number(previous.unitCost), reference: `${grn.grnNo || grn.id} reversal`, date: today()
+    });
+    delete state.grnPostings[grn.id];
+  }
+
+  if (!accepted) {
+    writeState(state);
+    return;
+  }
+
+  const lotId = `LOT-${grn.id}`;
+  item.lots.push({
+    id: lotId, number: grn.lotNumber || grn.grnNo || grn.id, storeId: store.id, quantity, unitCost,
+    receivedDate, grnId: grn.id
+  });
+  state.grnPostings[grn.id] = {
+    itemId: item.id, storeId: store.id, lotId, quantity, unitCost,
+    lotNumber, receivedDate
+  };
+  addMovement(state, {
+    type: "GRN receipt", itemId: item.id, storeId: store.id, quantity, unitCost,
+    reference: grn.grnNo || grn.id, date: receivedDate
+  });
+  state.rateHistory.unshift({
+    id: makeId("RATE"), itemId: item.id, date: receivedDate,
+    unitCost, source: grn.grnNo || grn.id
+  });
+  writeState(state);
+}
+
+function synchronizeReceipts() {
+  const state = loadState();
+  const receipts = readArray(`${PROCUREMENT_PREFIX}grn`);
+  receipts.forEach(grn => {
+    if (!state.grnPostings[grn.id] && ["Accepted", "Partially Accepted"].includes(grn.status) && Number(grn.acceptedQty) > 0 && grn.itemCode && grn.storeId) {
+      applyGoodsReceipt(grn);
+    }
+  });
+}
+
+function quantityForItem(item) {
+  return item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0), 0);
+}
+
+function stockValue(item, method) {
+  const quantity = quantityForItem(item);
+  if (!quantity) return 0;
+  const lotValue = item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0) * Number(lot.unitCost || 0), 0);
+  return method === "fifo" ? lotValue : quantity * averageRate(item);
+}
+
+function averageRate(item) {
+  const quantity = quantityForItem(item);
+  if (!quantity) return 0;
+  if (Number.isFinite(Number(item.weightedAverageRate))) return Number(item.weightedAverageRate);
+  return item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0) * Number(lot.unitCost || 0), 0) / quantity;
+}
+
+function recalculateWeightedRates(state) {
+  state.items.forEach(item => {
+    const movements = state.movements
+      .filter(movement => movement.itemId === item.id)
+      .map((movement, index) => ({ movement, index }))
+      .sort((a, b) => String(a.movement.date || "").localeCompare(String(b.movement.date || "")) || a.index - b.index)
+      .map(entry => entry.movement);
+    let quantity = 0;
+    let value = 0;
+    movements.forEach(movement => {
+      const change = Number(movement.quantity || 0);
+      const cost = Number(movement.weightedCost ?? movement.unitCost) || 0;
+      quantity += change;
+      value += change * cost;
+      if (quantity <= 0) {
+        quantity = 0;
+        value = 0;
+      }
+    });
+    const lotQuantity = quantityForItem(item);
+    const lotValue = item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0) * Number(lot.unitCost || 0), 0);
+    item.weightedAverageRate = quantity > 0 && Math.abs(quantity - lotQuantity) < 0.00001
+      ? Math.max(0, value / quantity)
+      : lotQuantity ? lotValue / lotQuantity : 0;
+  });
+}
+
+function storeName(state, storeId) {
+  return state.stores.find(store => store.id === storeId)?.name || "Unknown store";
+}
+
+function itemName(state, itemId) {
+  return state.items.find(item => item.id === itemId)?.name || "Unknown item";
+}
+
+function itemStockByStore(item, storeId) {
+  return item.lots.filter(lot => lot.storeId === storeId).reduce((sum, lot) => sum + Number(lot.quantity || 0), 0);
+}
+
+function stockCondition(item) {
+  const quantity = quantityForItem(item);
+  if (quantity <= Number(item.minStock || 0)) return ["Critical", "bad"];
+  if (quantity <= Number(item.reorderLevel || 0)) return ["Reorder", "warn"];
+  return ["Healthy", "ok"];
+}
+
+function metricCard(label, value, note = "") {
+  return `<article class="inv-stat"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong>${note ? `<small>${escapeHTML(note)}</small>` : ""}</article>`;
+}
+
+function table(headers, rows, emptyText = "No records yet.") {
+  return `<div class="inv-table-wrap"><table class="inv-table"><thead><tr>${headers.map(header => `<th>${header}</th>`).join("")}</tr></thead><tbody>${rows || `<tr><td class="inv-empty" colspan="${headers.length}">${escapeHTML(emptyText)}</td></tr>`}</tbody></table></div>`;
+}
+
+function renderOverview(state, roleId) {
+  const lowStock = state.items.filter(item => quantityForItem(item) <= Number(item.reorderLevel || 0));
+  const pending = state.issues.filter(issue => issue.status === "Pending Approval");
+  const stockWorth = state.items.reduce((sum, item) => sum + stockValue(item, state.valuationMethod), 0);
+  const valueLabel = state.valuationMethod === "fifo" ? "FIFO" : "Weighted average";
+  const lowRows = lowStock.map(item => {
+    const qty = quantityForItem(item);
+    const [label, tone] = stockCondition(item);
+    return `<tr><td><span class="inv-primary-cell">${escapeHTML(item.code)}</span><span class="inv-secondary">${escapeHTML(item.name)}</span></td><td>${qty} ${escapeHTML(item.unit)}</td><td>${item.reorderLevel} ${escapeHTML(item.unit)}</td><td><span class="inv-pill ${tone}">${label}</span></td></tr>`;
+  }).join("");
+  const movementRows = state.movements.slice(0, 6).map(movement => `<tr><td>${escapeHTML(movement.date)}</td><td>${escapeHTML(movement.type)}</td><td>${escapeHTML(itemName(state, movement.itemId))}</td><td>${escapeHTML(storeName(state, movement.storeId))}</td><td>${Number(movement.quantity) > 0 ? "+" : ""}${Number(movement.quantity)} ${escapeHTML(state.items.find(item => item.id === movement.itemId)?.unit || "")}</td><td>${escapeHTML(movement.reference || "—")}</td></tr>`).join("");
+  const canIssue = permissions.can(roleId, "inventory", "create");
+  return `<div class="inv-stats">${metricCard("Catalog items", state.items.length)}${metricCard("Active stores", state.stores.filter(store => store.status === "Active").length)}${metricCard("Reorder alerts", lowStock.length, "Includes minimum-stock alerts")}${metricCard("Inventory value", money(stockWorth), valueLabel)}</div>
+    ${lowStock.length ? `<p class="inv-alert"><strong>Stock attention:</strong> ${lowStock.length} item(s) are at or below reorder level. Items at minimum stock are marked critical.</p>` : ""}
+    <div class="inv-grid-2"><section class="inv-panel"><div class="inv-panel-head"><div><h2>Stock alerts</h2><p>Current quantity against reorder level</p></div></div>${table(["Item","Available","Reorder level","Status"], lowRows, "All catalog items are above reorder level.")}</section>
+    <section class="inv-panel"><div class="inv-panel-head"><div><h2>Pending material approvals</h2><p>Approved issues are deducted from batch stock</p></div>${canIssue ? '<button class="inv-btn inv-btn-primary inv-btn-sm" data-create="issue">New issue</button>' : ""}</div>${table(["Issue no.","Item","Requested for","Quantity","Status"], pending.slice(0, 5).map(issue => `<tr><td>${escapeHTML(issue.issueNo)}</td><td>${escapeHTML(itemName(state, issue.itemId))}</td><td>${escapeHTML(issue.issueTo)}</td><td>${Number(issue.quantity)} ${escapeHTML(state.items.find(item => item.id === issue.itemId)?.unit || "")}</td><td><span class="inv-pill warn">Pending approval</span></td></tr>`).join(""), "No pending approvals.")}</section></div>
+    <section class="inv-panel"><div class="inv-panel-head"><div><h2>Recent stock movements</h2><p>Receipts, issues, and inventory adjustments</p></div><button class="inv-btn inv-btn-sm" data-tab="stock">View stock</button></div>${table(["Date","Movement","Item","Store","Quantity","Reference"], movementRows, "No stock movements recorded.")}</section>`;
+}
+
+function renderStores(state, canEdit) {
+  const rows = state.stores.map(store => {
+    const itemCount = state.items.filter(item => item.lots.some(lot => lot.storeId === store.id && Number(lot.quantity) > 0)).length;
+    return `<tr><td><span class="inv-primary-cell">${escapeHTML(store.name)}</span><span class="inv-secondary">${escapeHTML(store.id)} · ${escapeHTML(store.location)}</span></td><td>${escapeHTML(store.project)}</td><td>${escapeHTML(store.storekeeper)} <span class="inv-pill info">Storekeeper</span></td><td>${itemCount} stocked item(s)</td><td><span class="inv-pill ${store.status === "Active" ? "ok" : "warn"}">${escapeHTML(store.status)}</span></td><td>${canEdit ? `<button class="inv-btn inv-btn-sm" data-edit-store="${escapeHTML(store.id)}">Edit</button>` : ""}</td></tr>`;
+  }).join("");
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Warehouse / store setup</h2><p>Multiple project and site stores with assigned storekeepers</p></div>${canEdit ? '<button class="inv-btn inv-btn-primary" data-create="store">Add store</button>' : ""}</div>${table(["Store / ID","Project / site","Assigned storekeeper","Stock","Status",""], rows, "No stores configured.")}</section>`;
+}
+
+function renderStock(state, roleId) {
+  const rows = state.items.map(item => {
+    const quantity = quantityForItem(item);
+    const byStore = state.stores.map(store => {
+      const qty = itemStockByStore(item, store.id);
+      return qty ? `<span class="inv-secondary">${escapeHTML(store.name)}: ${qty} ${escapeHTML(item.unit)}</span>` : "";
+    }).filter(Boolean).join("");
+    const [label, tone] = stockCondition(item);
+    const lots = item.lots.filter(lot => Number(lot.quantity) > 0).map(lot => `<span class="inv-secondary">${escapeHTML(lot.number)} · ${Number(lot.quantity)} ${escapeHTML(item.unit)} · ${escapeHTML(lot.receivedDate)}</span>`).join("");
+    const itemRate = state.valuationMethod === "fifo" ? (quantity ? stockValue(item, "fifo") / quantity : 0) : averageRate(item);
+    return `<tr><td><span class="inv-primary-cell">${escapeHTML(item.code)}</span><span class="inv-secondary">${escapeHTML(item.name)} · ${escapeHTML(item.category)}</span></td><td>${quantity} ${escapeHTML(item.unit)}</td><td>${byStore || "—"}</td><td>${lots || "No available batch"}</td><td>${Number(item.reorderLevel || 0)} / ${Number(item.minStock || 0)} ${escapeHTML(item.unit)}</td><td>${money(itemRate)}</td><td>${money(stockValue(item, state.valuationMethod))}</td><td><span class="inv-pill ${tone}">${label}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-item="${escapeHTML(item.id)}">Edit item</button>` : ""}</td></tr>`;
+  }).join("");
+  const rateHistory = [...state.rateHistory].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8).map(rate => `<tr><td>${escapeHTML(rate.date)}</td><td>${escapeHTML(itemName(state, rate.itemId))}</td><td>${money(rate.unitCost)}</td><td>${escapeHTML(rate.source)}</td></tr>`).join("");
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batch lots</h2><p>Accepted GRNs add batches automatically; use Procurement → GRN to receive stock</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Record stock adjustment</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","On hand","Stock by store","Batch / lot and received date","Reorder / minimum","Valuation rate","Stock value","Alert",""], rows, "No catalog items.")}</section>
+    <section class="inv-panel"><div class="inv-panel-head"><div><h2>Rate history</h2><p>Unit cost history captured from opening balances and accepted GRNs</p></div></div>${table(["Date","Item","Rate","Source"], rateHistory, "No rates recorded.")}</section>`;
+}
+
+function renderIssues(state, roleId) {
+  const rows = state.issues.map(issue => {
+    const item = state.items.find(row => row.id === issue.itemId);
+    const canApprove = permissions.can(roleId, "inventory", "approve") && issue.status === "Pending Approval";
+    return `<tr><td><span class="inv-primary-cell">${escapeHTML(issue.issueNo)}</span><span class="inv-secondary">${escapeHTML(issue.issueDate)}</span></td><td>${escapeHTML(item?.code || "")}<span class="inv-secondary">${escapeHTML(item?.name || "Unknown item")}</span></td><td>${escapeHTML(issue.issueTo)}<span class="inv-secondary">${escapeHTML(issue.contractor || "")}</span></td><td>${Number(issue.quantity)} ${escapeHTML(item?.unit || "")}</td><td>${escapeHTML(issue.boqRef || "—")}<span class="inv-secondary">${escapeHTML(issue.purpose || "")}</span></td><td><span class="inv-pill ${issue.status === "Approved" ? "ok" : issue.status === "Rejected" ? "bad" : "warn"}">${escapeHTML(issue.status)}</span></td><td>${canApprove ? `<button class="inv-btn inv-btn-sm inv-btn-primary" data-approve="${escapeHTML(issue.id)}">Approve</button> <button class="inv-btn inv-btn-sm inv-btn-danger" data-reject="${escapeHTML(issue.id)}">Reject</button>` : escapeHTML(issue.approvedBy || issue.requestedBy || "—")}</td></tr>`;
+  }).join("");
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Material issue notes</h2><p>Issues link to site / contractor and BOQ consumption; stock is deducted only after approval</p></div>${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="issue">Create issue note</button>' : ""}</div>${table(["Issue note","Item","Issued to","Quantity","BOQ / purpose","Approval","Action / owner"], rows, "No material issue notes.")}</section>`;
+}
+
+function renderAssets(state, roleId) {
+  const rows = state.assets.map(asset => {
+    const overdue = asset.maintenanceDue && asset.maintenanceDue < today();
+    return `<tr><td><span class="inv-primary-cell">${escapeHTML(asset.tag)}</span><span class="inv-secondary">${escapeHTML(asset.name)}</span></td><td>${escapeHTML(asset.category)}</td><td>${escapeHTML(storeName(state, asset.storeId))}</td><td>${escapeHTML(asset.assignedTo)}</td><td>${escapeHTML(asset.maintenanceDue || "Not scheduled")} ${overdue ? '<span class="inv-pill bad">Overdue</span>' : ""}</td><td><span class="inv-pill ${asset.status === "Maintenance due" || overdue ? "warn" : "ok"}">${escapeHTML(asset.status)}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-asset="${escapeHTML(asset.id)}">Edit</button> <button class="inv-btn inv-btn-sm" data-maintain="${escapeHTML(asset.id)}">Log maintenance</button>` : ""}</td></tr>`;
+  }).join("");
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Tools & equipment</h2><p>Track asset assignment and planned maintenance</p></div>${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="asset">Add asset</button>' : ""}</div>${table(["Asset tag","Asset","Category","Store","Assigned to","Maintenance due","Status",""], rows, "No assets registered.")}</section>`;
+}
+
+function renderAnalytics(state) {
+  const issueMovements = state.movements.filter(movement => movement.type === "Issue");
+  const issuedQty = issueMovements.reduce((sum, movement) => sum + Math.abs(Number(movement.quantity || 0)), 0);
+  const wastageQty = issueMovements.reduce((sum, movement) => sum + Number(movement.wastageQty || 0), 0);
+  const receiptsQty = state.movements.filter(movement => ["Opening balance", "GRN receipt", "GRN reversal"].includes(movement.type)).reduce((sum, movement) => sum + Number(movement.quantity || 0), 0);
+  const shrinkageQty = state.movements.filter(movement => movement.type === "Adjustment" && Number(movement.quantity) < 0).reduce((sum, movement) => sum + Math.abs(Number(movement.quantity)), 0);
+  const fast = new Map();
+  issueMovements.filter(movement => daysOld(movement.date) <= 30).forEach(movement => fast.set(movement.itemId, (fast.get(movement.itemId) || 0) + Math.abs(Number(movement.quantity || 0))));
+  const fastRows = [...fast.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([itemId, quantity], index) => `<tr><td>${index + 1}</td><td>${escapeHTML(itemName(state, itemId))}</td><td>${quantity} ${escapeHTML(state.items.find(item => item.id === itemId)?.unit || "")}</td></tr>`).join("");
+  const lots = state.items.flatMap(item => item.lots.filter(lot => Number(lot.quantity) > 0).map(lot => ({ ...lot, item })));
+  const aging = [
+    ["0–30 days", lots.filter(lot => daysOld(lot.receivedDate) <= 30).reduce((sum, lot) => sum + Number(lot.quantity), 0)],
+    ["31–90 days", lots.filter(lot => daysOld(lot.receivedDate) > 30 && daysOld(lot.receivedDate) <= 90).reduce((sum, lot) => sum + Number(lot.quantity), 0)],
+    ["> 90 days", lots.filter(lot => daysOld(lot.receivedDate) > 90).reduce((sum, lot) => sum + Number(lot.quantity), 0)]
+  ];
+  return `<div class="inv-grid-4">${[
+    ["Fast-moving items", fast.size, "Items issued in the last 30 days"],
+    ["Wastage", `${issuedQty ? (wastageQty / issuedQty * 100).toFixed(1) : "0.0"}%`, `${wastageQty} wasted of ${issuedQty} issued`],
+    ["Shrinkage", `${receiptsQty ? (shrinkageQty / receiptsQty * 100).toFixed(1) : "0.0"}%`, `${shrinkageQty} adjusted against ${receiptsQty} received`],
+    ["Aged stock", `${aging[2][1]} units`, "Remaining lots older than 90 days"]
+  ].map(([label, value, note]) => `<article class="inv-report-card"><h3>${escapeHTML(label)}</h3><strong>${escapeHTML(value)}</strong><p>${escapeHTML(note)}</p></article>`).join("")}</div>
+  <div class="inv-grid-2"><section class="inv-panel"><div class="inv-panel-head"><div><h2>Fast-moving materials</h2><p>Approved issue quantity in the last 30 days</p></div></div>${table(["Rank","Item","Issued"], fastRows, "No approved issues in the last 30 days.")}</section>
+  <section class="inv-panel"><div class="inv-panel-head"><div><h2>Stock aging</h2><p>Remaining batch quantity grouped by age</p></div></div>${table(["Age band","Quantity"], aging.map(([label, quantity]) => `<tr><td>${label}</td><td>${quantity}</td></tr>`).join(""))}</section></div>
+  <p class="inv-note">Analytics use prototype movement records. Wastage is captured on approved issue notes; shrinkage is based on negative stock-count adjustments.</p>`;
+}
+
+function renderSettings(state, roleId) {
+  const canEdit = permissions.can(roleId, "inventory", "edit");
+  const active = state.valuationMethod === "fifo" ? "fifo" : "weighted-average";
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Stock valuation method</h2><p>Choose the method used to value on-hand stock; physical issue picking follows oldest available batch first</p></div></div><div style="padding:18px 20px"><label class="inv-field" style="max-width:330px">Valuation method<select class="inv-input" data-valuation ${canEdit ? "" : "disabled"}><option value="weighted-average" ${active === "weighted-average" ? "selected" : ""}>Weighted average</option><option value="fifo" ${active === "fifo" ? "selected" : ""}>FIFO</option></select></label><p class="inv-note">Rate history is retained for opening balances and accepted GRNs. Changes apply to current displayed stock value and future issue valuation.</p></div></section>`;
+}
+
+function getFormFields(kind, state, record) {
+  const storeOptions = state.stores.map(store => [store.id, `${store.name} — ${store.project}`]);
+  const itemOptions = state.items.map(item => [item.id, `${item.code} — ${item.name}`]);
+  const definitions = {
+    store: [
+      ["name", "Store name", "text", true], ["project", "Project / site", "text", true],
+      ["location", "Location", "text", true], ["storekeeper", "Storekeeper name", "text", true],
+      ["status", "Status", "select", true, [["Active", "Active"], ["Inactive", "Inactive"]]]
+    ],
+    item: record ? [
+      ["code", "Item code", "text", true], ["name", "Item name", "text", true],
+      ["category", "Category", "select", true, ["Cement", "Steel", "Electrical", "Plumbing", "Finishing", "Other"].map(value => [value, value])],
+      ["unit", "Unit", "text", true], ["reorderLevel", "Reorder level", "number", true],
+      ["minStock", "Minimum stock", "number", true]
+    ] : [
+      ["code", "Item code", "text", true], ["name", "Item name", "text", true],
+      ["category", "Category", "select", true, ["Cement", "Steel", "Electrical", "Plumbing", "Finishing", "Other"].map(value => [value, value])],
+      ["unit", "Unit", "text", true], ["initialStoreId", "Opening store", "select", true, storeOptions],
+      ["openingQty", "Opening quantity", "number", true], ["unitCost", "Opening unit cost (৳)", "number", true],
+      ["reorderLevel", "Reorder level", "number", true], ["minStock", "Minimum stock", "number", true]
+    ],
+    issue: [
+      ["issueTo", "Issue to site / team", "text", true], ["contractor", "Contractor", "text", false],
+      ["itemId", "Item", "select", true, itemOptions], ["storeId", "Issuing store", "select", true, storeOptions],
+      ["quantity", "Requested quantity", "number", true], ["wastageQty", "Expected wastage quantity", "number", false],
+      ["boqRef", "BOQ / consumption reference", "text", true], ["purpose", "Work / consumption purpose", "text", true],
+      ["issueDate", "Issue date", "date", true], ["requestedBy", "Requested by", "text", true]
+    ],
+    adjustment: [
+      ["itemId", "Item", "select", true, itemOptions], ["storeId", "Store", "select", true, storeOptions],
+      ["direction", "Adjustment direction", "select", true, [["Decrease", "Decrease stock"], ["Increase", "Increase stock"]]],
+      ["quantity", "Adjustment quantity", "number", true], ["unitCost", "Unit cost for increase (৳)", "number", false],
+      ["reference", "Count / adjustment reference", "text", false], ["reason", "Reason", "text", true],
+      ["date", "Adjustment date", "date", true]
+    ],
+    asset: [
+      ["tag", "Asset tag", "text", true], ["name", "Asset / equipment", "text", true],
+      ["category", "Category", "text", true], ["storeId", "Current store", "select", true, storeOptions],
+      ["assignedTo", "Assigned to", "text", true], ["purchaseDate", "Purchase date", "date", false],
+      ["maintenanceDue", "Next maintenance due", "date", true],
+      ["status", "Status", "select", true, [["Available", "Available"], ["Assigned", "Assigned"], ["Maintenance due", "Maintenance due"]]]
+    ]
+  };
+  return definitions[kind] || [];
+}
+
+function renderField([name, label, type, required, options], value) {
+  const req = required ? "required" : "";
+  const safeValue = escapeHTML(value ?? "");
+  const requiredMark = required ? " *" : "";
+  if (type === "select") {
+    return `<label class="inv-field"><span>${escapeHTML(label)}${requiredMark}</span><select name="${escapeHTML(name)}" ${req}><option value="">Select...</option>${options.map(([optionValue, optionLabel]) => `<option value="${escapeHTML(optionValue)}" ${String(value) === String(optionValue) ? "selected" : ""}>${escapeHTML(optionLabel)}</option>`).join("")}</select></label>`;
+  }
+  return `<label class="inv-field"><span>${escapeHTML(label)}${requiredMark}</span><input name="${escapeHTML(name)}" type="${type}" value="${safeValue}" ${req} ${type === "number" ? 'min="0" step="any"' : ""}></label>`;
+}
+
+export async function initInventoryModule(container, roleId, user = {}) {
+  loadState();
+  synchronizeReceipts();
+  let activeTab = "overview";
+  let feedback = "";
+
+  const render = () => {
+    const state = loadState();
+    const canEdit = permissions.can(roleId, "inventory", "edit");
+    const content = {
+      overview: renderOverview(state, roleId),
+      stores: renderStores(state, canEdit),
+      stock: renderStock(state, roleId),
+      issues: renderIssues(state, roleId),
+      assets: renderAssets(state, roleId),
+      analytics: renderAnalytics(state),
+      settings: renderSettings(state, roleId)
+    }[activeTab];
+    container.innerHTML = `<section class="inv-page">
+      <header class="inv-header"><div><span class="inv-eyebrow">REAL ESTATE ERP / INVENTORY</span><h1>Inventory Management</h1><p>Stores, batches, material issues, assets and stock analytics</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export stock CSV</button>' : ""}</div></header>
+      <nav class="inv-tabs" aria-label="Inventory sections">${tabs.map(([id, label]) => `<button class="inv-tab" type="button" data-tab="${id}" aria-selected="${id === activeTab}">${label}</button>`).join("")}</nav>
+      ${content}<p class="inv-feedback" role="status">${escapeHTML(feedback)}</p>
+      <p class="inv-note">Prototype data is stored in this browser only. GRN receipts update stock in this browser; this is not connected to a production ERP database.</p>
+      <dialog class="inv-dialog" data-dialog><form data-form><div class="inv-dialog-head"><div><span class="inv-eyebrow">INVENTORY RECORD</span><h2 data-dialog-title></h2></div><button type="button" class="inv-close" data-close aria-label="Close">×</button></div><div class="inv-form-grid" data-fields></div><div class="inv-dialog-actions"><button type="button" class="inv-btn" data-close>Cancel</button><button class="inv-btn inv-btn-primary" type="submit">Save record</button></div></form></dialog>
+    </section>`;
+
+    container.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+      render();
+    }));
+    container.querySelectorAll("[data-create]").forEach(button => button.addEventListener("click", () => openForm(button.dataset.create)));
+    container.querySelectorAll("[data-edit-store]").forEach(button => button.addEventListener("click", () => {
+      const row = state.stores.find(store => store.id === button.dataset.editStore);
+      if (row) openForm("store", row);
+    }));
+    container.querySelectorAll("[data-edit-item]").forEach(button => button.addEventListener("click", () => {
+      const row = state.items.find(item => item.id === button.dataset.editItem);
+      if (row) openForm("item", row);
+    }));
+    container.querySelectorAll("[data-edit-asset]").forEach(button => button.addEventListener("click", () => {
+      const row = state.assets.find(asset => asset.id === button.dataset.editAsset);
+      if (row) openForm("asset", row);
+    }));
+    container.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", () => updateIssue(button.dataset.approve, "Approved")));
+    container.querySelectorAll("[data-reject]").forEach(button => button.addEventListener("click", () => updateIssue(button.dataset.reject, "Rejected")));
+    container.querySelectorAll("[data-maintain]").forEach(button => button.addEventListener("click", () => logMaintenance(button.dataset.maintain)));
+    container.querySelectorAll("[data-export]").forEach(button => button.addEventListener("click", () => exportStock(state)));
+    container.querySelector("[data-valuation]")?.addEventListener("change", event => {
+      if (!canEdit) return;
+      const updated = loadState();
+      updated.valuationMethod = event.currentTarget.value;
+      writeState(updated);
+      feedback = `Valuation method changed to ${event.currentTarget.value === "fifo" ? "FIFO" : "weighted average"}.`;
+      render();
+    });
+    container.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => container.querySelector("[data-dialog]").close()));
+    container.querySelector("[data-form]")?.addEventListener("submit", saveForm);
+  };
+
+  function openForm(kind, record = null) {
+    if (!permissions.can(roleId, record ? "inventory" : "inventory", record ? "edit" : "create")) return;
+    const state = loadState();
+    const dialog = container.querySelector("[data-dialog]");
+    const form = container.querySelector("[data-form]");
+    form.dataset.entity = kind;
+    form.dataset.recordId = record?.id || "";
+    const title = `${record ? "Edit" : "Add"} ${kind === "issue" ? "material issue note" : kind === "adjustment" ? "stock adjustment" : kind === "asset" ? "asset" : kind === "item" ? "inventory item" : "store"}`;
+    container.querySelector("[data-dialog-title]").textContent = title;
+    const fields = getFormFields(kind, state, record);
+    const defaults = kind === "issue"
+      ? { issueDate: today(), requestedBy: user?.name || "Storekeeper", wastageQty: 0 }
+      : kind === "adjustment" ? { direction: "Decrease", quantity: 1, unitCost: 0, date: today() }
+      : kind === "store" ? { status: "Active" }
+      : kind === "asset" ? { status: "Available" }
+      : { openingQty: 0, unitCost: 0, reorderLevel: 0, minStock: 0 };
+    container.querySelector("[data-fields]").innerHTML = fields.map(field => renderField(field, record?.[field[0]] ?? defaults[field[0]] ?? "")).join("");
+    dialog.showModal();
+  }
+
+  function saveForm(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const kind = form.dataset.entity;
+    const recordId = form.dataset.recordId;
+    const fields = getFormFields(kind, loadState(), recordId ? { id: recordId } : null);
+    const formData = new FormData(form);
+    const data = {};
+    fields.forEach(([key, , type]) => {
+      const value = String(formData.get(key) || "").trim();
+      data[key] = type === "number" ? Number(value || 0) : value;
+    });
+    try {
+      if (kind === "store") saveStore(data, recordId);
+      if (kind === "item") saveItem(data, recordId);
+      if (kind === "issue") saveIssue(data);
+      if (kind === "adjustment") saveAdjustment(data);
+      if (kind === "asset") saveAsset(data, recordId);
+      container.querySelector("[data-dialog]").close();
+      feedback = "Inventory record saved.";
+      render();
+    } catch (error) {
+      window.alert(error.message);
+    }
+  }
+
+  function saveStore(data, recordId) {
+    const state = loadState();
+    if (state.stores.some(store => store.id !== recordId && store.name.toLowerCase() === data.name.toLowerCase())) {
+      throw new Error("A store with this name already exists.");
+    }
+    if (recordId) {
+      const store = state.stores.find(row => row.id === recordId);
+      Object.assign(store, data);
+    } else {
+      state.stores.push({ id: makeId("STORE"), ...data });
+    }
+    writeState(state);
+  }
+
+  function saveItem(data, recordId) {
+    const state = loadState();
+    if (state.items.some(item => item.id !== recordId && item.code.toLowerCase() === data.code.toLowerCase())) {
+      throw new Error("An item with this code already exists.");
+    }
+    if (recordId) {
+      const item = state.items.find(row => row.id === recordId);
+      Object.assign(item, { code: data.code, name: data.name, category: data.category, unit: data.unit, reorderLevel: data.reorderLevel, minStock: data.minStock });
+    } else {
+      const item = {
+        id: makeId("ITEM"), code: data.code, name: data.name, category: data.category, unit: data.unit,
+        reorderLevel: data.reorderLevel, minStock: data.minStock, lots: []
+      };
+      if (data.openingQty > 0) {
+        if (!state.stores.some(store => store.id === data.initialStoreId)) throw new Error("Choose a valid opening store.");
+        const lotId = makeId("LOT");
+        item.lots.push({ id: lotId, number: `OPEN-${data.code}`, storeId: data.initialStoreId, quantity: data.openingQty, unitCost: data.unitCost, receivedDate: today() });
+        addMovement(state, { type: "Opening balance", itemId: item.id, storeId: data.initialStoreId, quantity: data.openingQty, unitCost: data.unitCost, reference: `OPEN-${data.code}`, date: today() });
+        state.rateHistory.unshift({ id: makeId("RATE"), itemId: item.id, date: today(), unitCost: data.unitCost, source: `OPEN-${data.code}` });
+      }
+      state.items.push(item);
+    }
+    writeState(state);
+  }
+
+  function saveIssue(data) {
+    const state = loadState();
+    const item = state.items.find(row => row.id === data.itemId);
+    if (!item) throw new Error("Choose a valid inventory item.");
+    if (!state.stores.some(store => store.id === data.storeId)) throw new Error("Choose a valid issuing store.");
+    if (data.quantity <= 0) throw new Error("Requested quantity must be greater than zero.");
+    if (data.wastageQty < 0 || data.wastageQty > data.quantity) throw new Error("Expected wastage must be between zero and the requested quantity.");
+    const issueNo = `MIN-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${String(state.issues.length + 1).padStart(3, "0")}`;
+    state.issues.unshift({ id: makeId("ISSUE"), issueNo, ...data, status: "Pending Approval" });
+    writeState(state);
+  }
+
+  function saveAdjustment(data) {
+    const state = loadState();
+    const item = state.items.find(row => row.id === data.itemId);
+    if (!item) throw new Error("Choose a valid inventory item.");
+    if (!state.stores.some(store => store.id === data.storeId)) throw new Error("Choose a valid store.");
+    if (!Number.isFinite(data.quantity) || data.quantity <= 0) throw new Error("Adjustment quantity must be greater than zero.");
+    const reference = data.reference || `COUNT-${today().replace(/-/g, "")}`;
+    let unitCost = Number(data.unitCost || 0);
+    let weightedCost = averageRate(item);
+    if (data.direction === "Decrease") {
+      const available = itemStockByStore(item, data.storeId);
+      if (data.quantity > available) throw new Error(`Adjustment exceeds available stock. Available: ${available} ${item.unit}.`);
+      let remaining = data.quantity;
+      let fifoCost = 0;
+      item.lots.filter(lot => lot.storeId === data.storeId && Number(lot.quantity) > 0)
+        .sort((a, b) => a.receivedDate.localeCompare(b.receivedDate))
+        .forEach(lot => {
+          if (!remaining) return;
+          const taken = Math.min(remaining, Number(lot.quantity));
+          fifoCost += taken * Number(lot.unitCost);
+          lot.quantity = Number(lot.quantity) - taken;
+          remaining -= taken;
+        });
+      item.lots = item.lots.filter(lot => Number(lot.quantity) > 0);
+      if (state.valuationMethod === "fifo") unitCost = fifoCost / data.quantity;
+    } else {
+      if (!Number.isFinite(unitCost) || unitCost < 0) throw new Error("Unit cost must be zero or more.");
+      const lotId = makeId("LOT");
+      item.lots.push({ id: lotId, number: reference, storeId: data.storeId, quantity: data.quantity, unitCost, receivedDate: data.date });
+      weightedCost = unitCost;
+      state.rateHistory.unshift({ id: makeId("RATE"), itemId: item.id, date: data.date, unitCost, source: reference });
+    }
+    addMovement(state, {
+      type: "Adjustment", itemId: item.id, storeId: data.storeId,
+      quantity: data.direction === "Decrease" ? -data.quantity : data.quantity,
+      unitCost, weightedCost, reference, reason: data.reason, date: data.date,
+      actor: user?.name || "Storekeeper"
+    });
+    writeState(state);
+  }
+
+  function saveAsset(data, recordId) {
+    const state = loadState();
+    if (state.assets.some(asset => asset.id !== recordId && asset.tag.toLowerCase() === data.tag.toLowerCase())) {
+      throw new Error("An asset with this tag already exists.");
+    }
+    if (recordId) {
+      Object.assign(state.assets.find(asset => asset.id === recordId), data);
+    } else {
+      state.assets.unshift({ id: makeId("ASSET"), ...data });
+    }
+    writeState(state);
+  }
+
+  function updateIssue(issueId, status) {
+    if (!permissions.can(roleId, "inventory", "approve")) return;
+    const state = loadState();
+    const issue = state.issues.find(row => row.id === issueId);
+    if (!issue || issue.status !== "Pending Approval") return;
+    if (status === "Approved") {
+      const item = state.items.find(row => row.id === issue.itemId);
+      if (!item) {
+        window.alert("This issue note refers to an inventory item that no longer exists.");
+        return;
+      }
+      const available = itemStockByStore(item, issue.storeId);
+      if (Number(issue.quantity) > available) {
+        window.alert(`Insufficient stock at ${storeName(state, issue.storeId)}. Available: ${available} ${item.unit}.`);
+        return;
+      }
+      const lots = item.lots.filter(lot => lot.storeId === issue.storeId && Number(lot.quantity) > 0).sort((a, b) => a.receivedDate.localeCompare(b.receivedDate));
+      const totalValue = lots.reduce((sum, lot) => sum + Number(lot.quantity) * Number(lot.unitCost), 0);
+      const average = averageRate(item);
+      let remaining = Number(issue.quantity);
+      let fifoCost = 0;
+      lots.forEach(lot => {
+        if (!remaining) return;
+        const taken = Math.min(remaining, Number(lot.quantity));
+        fifoCost += taken * Number(lot.unitCost);
+        lot.quantity = Number(lot.quantity) - taken;
+        remaining -= taken;
+      });
+      item.lots = item.lots.filter(lot => Number(lot.quantity) > 0);
+      const unitCost = state.valuationMethod === "fifo" ? fifoCost / Number(issue.quantity) : average;
+      addMovement(state, {
+        type: "Issue", itemId: item.id, storeId: issue.storeId, quantity: -Number(issue.quantity),
+        unitCost, weightedCost: average, wastageQty: Number(issue.wastageQty || 0), reference: issue.issueNo,
+        date: issue.issueDate || today(), actor: user?.name || "Approver"
+      });
+      issue.approvedBy = user?.name || "Approver";
+    }
+    issue.status = status;
+    writeState(state);
+    feedback = `Issue note ${status.toLowerCase()}.`;
+    render();
+  }
+
+  function logMaintenance(assetId) {
+    if (!permissions.can(roleId, "inventory", "edit")) return;
+    const state = loadState();
+    const asset = state.assets.find(row => row.id === assetId);
+    if (!asset) return;
+    const maintenanceDate = today();
+    const due = new Date(`${maintenanceDate}T00:00:00`);
+    due.setDate(due.getDate() + 90);
+    asset.lastMaintenance = maintenanceDate;
+    asset.maintenanceDue = due.toISOString().slice(0, 10);
+    asset.status = asset.assignedTo === "Equipment Pool" ? "Available" : "Assigned";
+    writeState(state);
+    feedback = `${asset.name} maintenance logged; next service due ${asset.maintenanceDue}.`;
+    render();
+  }
+
+  function exportStock(state) {
+    if (!permissions.can(roleId, "inventory", "export")) return;
+    const columns = ["Item code", "Item", "Category", "Unit", "On hand", "Reorder level", "Minimum stock", "Stock value", "Status"];
+    const lines = state.items.map(item => {
+      const [status] = stockCondition(item);
+      return [item.code, item.name, item.category, item.unit, quantityForItem(item), item.reorderLevel, item.minStock, stockValue(item, state.valuationMethod).toFixed(2), status];
+    });
+    const csv = [columns, ...lines].map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "estatepro-inventory-stock.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  render();
+  const onStorage = event => {
+    if ([STATE_KEY, `${PROCUREMENT_PREFIX}grn`].includes(event.key)) render();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+export { applyGoodsReceipt };

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EstatePro | Real Estate ERP</title>
+    <meta name="description" content="Premium Real Estate Enterprise Resource Planning System">
+    <meta name="theme-color" content="#F6F6F6">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/app.css?v=coral-theme-3">
+</head>
+<body>
+    <!-- Login only. Every module has its own page: <folder>/<module>.html -->
+    <div id="app" class="app-container">
+        <div id="login-container"></div>
+    </div>
+
+    <script type="module">
+        import { auth } from "./assets/js/core/auth.js";
+        import { mountLogin } from "./assets/js/core/login.js";
+        import { routeUrl } from "./assets/js/core/routes.js";
+
+        const openDashboard = () => window.location.replace(routeUrl("dashboard"));
+
+        if (auth.getSession()?.user) {
+            openDashboard();
+        } else {
+            mountLogin(document.getElementById("login-container"), openDashboard);
+        }
+    </script>
+</body>
+</html>

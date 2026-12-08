@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details | Estate ERP</title>
+    <link rel="stylesheet" href="../assets/css/app.css?v=genesys-green">
+    <link rel="stylesheet" href="hrms.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <div class="erp-app-shell">
+            <div id="sidebar-container"></div>
+            <button class="erp-sidebar-scrim" type="button" data-sidebar-scrim aria-label="Close navigation"></button>
+            <div class="erp-app-main">
+                <div id="navbar-container"></div>
+                <main id="page-container" class="erp-page-container"></main>
+                <div id="footer-container"></div>
+            </div>
+        </div>
+        <div id="notification-root" class="erp-notification-root" hidden></div>
+    </div>
+    <script type="module">
+        import { bootPage } from "../assets/js/shell.js";
+        bootPage("employees", root => {
+            const id = new URLSearchParams(location.search).get("id");
+            let employees = [];
+            try { employees = JSON.parse(localStorage.getItem("erp-hrms-employees") || "[]"); } catch {}
+            const employee = employees.find(item => item.employeeCode === id) || employees[0];
+            if (!employee) {
+                root.innerHTML = '<section class="erp-card"><h1>Employee not found</h1></section>';
+                return;
+            }
+            const money = value => `৳${Number(value || 0).toLocaleString("en-BD")}`;
+            root.innerHTML = `
+              <section class="erp-module">
+                <div class="erp-module-heading"><div><span class="erp-section-eyebrow">EMPLOYEE PROFILE</span><h1>${employee.name}</h1><p>${employee.employeeCode} · ${employee.department}</p></div><a class="erp-btn erp-btn-secondary" href="./employees.html">Back to Employees</a></div>
+                <article class="erp-card hrms-workspace-card">
+                  <div class="erp-stat-grid">
+                    <div class="erp-stat-card"><span>Designation</span><strong>${employee.designation}</strong></div>
+                    <div class="erp-stat-card"><span>Join Date</span><strong>${employee.joinDate}</strong></div>
+                    <div class="erp-stat-card"><span>Monthly Salary</span><strong>${money(employee.salary)}</strong></div>
+                    <div class="erp-stat-card"><span>Status</span><strong>${employee.status}</strong></div>
+                  </div>
+                </article>
+                <nav class="hrms-detail-tabs"><button class="is-active">Overview</button><button>Employment Details</button><button>Education &amp; Documents</button><button>Leave &amp; Attendance</button><button>Performance &amp; Salary</button><button>Activities</button><button>Settings</button></nav>
+                <article class="erp-card"><h2>Employment Details</h2><div class="erp-stat-grid">
+                  <div class="erp-stat-card"><span>Email</span><strong>${employee.email}</strong></div>
+                  <div class="erp-stat-card"><span>Phone</span><strong>${employee.phone || "—"}</strong></div>
+                  <div class="erp-stat-card"><span>Contract Type</span><strong>${employee.contractType || "Full-Time"}</strong></div>
+                  <div class="erp-stat-card"><span>Department</span><strong>${employee.department}</strong></div>
+                </div></article>
+              </section>`;
+        });
+    </script>
+</body>
+</html>
