@@ -1,0 +1,398 @@
+
+/* =========================================================
+   ESTATEPRO - NOTIFICATION PAGE
+========================================================= */
+
+.ntf-module {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    color: #172033;
+}
+
+/* PAGE HEADER */
+
+.ntf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.ntf-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.ntf-header p {
+    color: #778398;
+    font-size: 14px;
+    margin: 0;
+}
+
+.ntf-eyebrow {
+    color: var(--green-deep);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+/* HEADER ACTIONS */
+
+.ntf-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ntf-secondary,
+.ntf-danger {
+    padding: 11px 16px;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ntf-secondary {
+    background: white;
+    color: #344054;
+    border: 1px solid #e0e5ed;
+}
+
+.ntf-secondary:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.ntf-danger {
+    background: white;
+    color: #dc4848;
+    border: 1px solid #f1caca;
+}
+
+.ntf-danger:hover:not(:disabled) {
+    background: #fff5f5;
+    border-color: #e9a5a5;
+}
+
+.ntf-secondary:disabled,
+.ntf-danger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* CATEGORY TABS */
+
+.ntf-category-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e7eaf0;
+    padding-bottom: 12px;
+}
+
+.ntf-category-tab {
+    padding: 9px 16px;
+    background: transparent;
+    color: #778398;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ntf-category-tab:hover {
+    background: #f1f5f9;
+    color: #344054;
+}
+
+.ntf-category-tab.active {
+    background: var(--green-tint);
+    color: var(--green-deep);
+    border-color: transparent;
+}
+
+/* NOTIFICATION LIST */
+
+.ntf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ntf-card {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 19px 20px;
+    border: 1px solid #e7eaf0;
+    background: white;
+    border-radius: 0;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.ntf-card:hover {
+    border-color: #d6dce5;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
+}
+
+.ntf-card.is-unread {
+    background: var(--green-tint);
+    border-left: 3px solid var(--green);
+}
+
+/* SEVERITY INDICATOR */
+
+.ntf-indicator {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 0;
+    background: #64748b;
+    margin-top: 7px;
+}
+
+.ntf-indicator.type-info {
+    background: #3985db;
+}
+
+.ntf-indicator.type-success {
+    background: #16a36a;
+}
+
+.ntf-indicator.type-warning {
+    background: #e39a27;
+}
+
+.ntf-indicator.type-error {
+    background: #dc4848;
+}
+
+/* CONTENT */
+
+.ntf-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ntf-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.ntf-card-heading strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #172033;
+    overflow-wrap: anywhere;
+}
+
+.ntf-content p {
+    color: #69758a;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+.ntf-meta {
+    display: flex;
+    gap: 15px;
+    color: #929bac;
+    font-size: 11px;
+    flex-wrap: wrap;
+}
+
+/* CATEGORY BADGES */
+
+.ntf-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 0;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ntf-category-approval {
+    background: #f0eaff;
+    color: #7352b8;
+}
+
+.ntf-category-task {
+    background: #e8f2ff;
+    color: #3475bd;
+}
+
+.ntf-category-deadline {
+    background: #fff1e5;
+    color: #c47732;
+}
+
+/* CARD ACTIONS */
+
+.ntf-card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.ntf-card-actions button {
+    background: white;
+    border: 1px solid #e0e5ed;
+    border-radius: 0;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.ntf-read-button {
+    color: var(--green-deep);
+}
+
+.ntf-read-button:hover {
+    background: var(--green-tint);
+    border-color: var(--green);
+}
+
+.ntf-delete-button {
+    color: #dc4848;
+}
+
+.ntf-delete-button:hover {
+    background: #fff5f5;
+    border-color: #e9a5a5;
+}
+
+.ntf-read-label {
+    color: #16a36a;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 5px;
+}
+
+/* EMPTY STATE */
+
+.ntf-empty {
+    text-align: center;
+    padding: 55px 20px;
+    background: white;
+    border: 1px solid #e7eaf0;
+    border-radius: 0;
+}
+
+.ntf-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    background: #f1f5f9;
+    border-radius: 0;
+    color: #94a3b8;
+}
+
+.ntf-empty-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.ntf-empty h3 {
+    color: #344054;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.ntf-empty p {
+    color: #778398;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* ACCESS DENIED */
+
+.ntf-access-denied {
+    padding: 40px;
+    background: white;
+    border: 1px solid #e7eaf0;
+    border-radius: 0;
+}
+
+.ntf-access-denied h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.ntf-access-denied p {
+    color: #778398;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .ntf-header {
+        align-items: flex-start;
+    }
+
+    .ntf-header-actions {
+        width: 100%;
+    }
+
+    .ntf-header-actions button {
+        flex: 1;
+    }
+
+    .ntf-card {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .ntf-content {
+        width: calc(100% - 24px);
+    }
+
+    .ntf-card-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .ntf-card-actions {
+        width: 100%;
+        padding-left: 24px;
+        justify-content: flex-start;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .ntf-header h1 {
+        font-size: 24px;
+    }
+
+    .ntf-category-tabs {
+        gap: 4px;
+    }
+
+    .ntf-category-tab {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+}

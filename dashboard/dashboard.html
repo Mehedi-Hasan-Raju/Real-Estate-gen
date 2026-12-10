@@ -1,0 +1,1086 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Executive Dashboard | EstatePro ERP</title>
+    <meta name="theme-color" content="#172b3a">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Existing application styles -->
+    <link rel="stylesheet" href="../assets/css/app.css">
+
+    <!-- Existing dashboard styles -->
+    <link rel="stylesheet" href="dashboard.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- =====================================================
+         ESTATEPRO ENTERPRISE DASHBOARD DESIGN
+    ====================================================== -->
+
+    <style>
+        :root {
+            --ed-primary: #23845b;
+            --ed-primary-dark: #176b48;
+            --ed-primary-soft: #eaf5ee;
+
+            --ed-navy: #172b3a;
+            --ed-text: #243746;
+            --ed-muted: #81909b;
+
+            --ed-bg: #f5f7f9;
+            --ed-border: #e8edf0;
+            --ed-white: #ffffff;
+
+            --ed-success: #23845b;
+            --ed-warning: #d99528;
+            --ed-danger: #d95353;
+            --ed-info: #397fba;
+
+            --ed-shadow:
+                0 4px 18px rgba(23, 43, 58, .045);
+        }
+
+        /* MAIN DASHBOARD */
+
+        .dashboard-page {
+            max-width: 1700px !important;
+            margin: 0 auto;
+            color: var(--ed-text) !important;
+        }
+
+        /* HEADER */
+
+        .dash-header {
+            align-items: center !important;
+            margin-bottom: 24px !important;
+        }
+
+        .dash-eyebrow {
+            color: var(--ed-primary) !important;
+            font-size: 9px !important;
+            font-weight: 800 !important;
+            letter-spacing: 1.6px !important;
+        }
+
+        .dash-welcome h1 {
+            color: var(--ed-navy) !important;
+            font-size: clamp(24px, 3vw, 32px) !important;
+            font-weight: 800 !important;
+            letter-spacing: -1px;
+        }
+
+        .dash-welcome p {
+            color: var(--ed-muted) !important;
+            font-size: 12px !important;
+        }
+
+        .dash-date {
+            padding: 9px 13px;
+            border: 1px solid var(--ed-border);
+            border-radius: 0;
+            background: white;
+            color: var(--ed-muted) !important;
+            font-size: 10px !important;
+            font-weight: 600;
+        }
+
+        /* FILTER BAR */
+
+        .dash-toolbar {
+            gap: 12px !important;
+            padding: 16px !important;
+            margin-bottom: 20px !important;
+            border: 1px solid var(--ed-border) !important;
+            border-radius: 0 !important;
+            background: white !important;
+            box-shadow: var(--ed-shadow);
+        }
+
+        .dash-toolbar label {
+            color: #70818d !important;
+            font-size: 10px !important;
+            font-weight: 700;
+        }
+
+        .dash-toolbar input,
+        .dash-toolbar select {
+            min-height: 38px !important;
+            padding: 8px 11px !important;
+            border: 1px solid #e1e8ed !important;
+            border-radius: 0 !important;
+            background: white !important;
+            color: var(--ed-text) !important;
+            font-size: 11px !important;
+        }
+
+        .dash-toolbar input:focus,
+        .dash-toolbar select:focus {
+            border-color: var(--ed-primary) !important;
+            outline: 3px solid rgba(35,132,91,.09) !important;
+        }
+
+        .dash-button {
+            min-height: 38px !important;
+            border-radius: 0 !important;
+            font-size: 10px !important;
+            font-weight: 700 !important;
+        }
+
+        .dash-button-primary {
+            background: var(--ed-primary) !important;
+            border-color: var(--ed-primary) !important;
+        }
+
+        .dash-button-primary:hover {
+            background: var(--ed-primary-dark) !important;
+        }
+
+        /* KPI CARDS */
+
+        .dash-kpi-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 15px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .dash-kpi {
+            position: relative;
+            min-height: 125px !important;
+            padding: 19px !important;
+            gap: 7px !important;
+            overflow: hidden;
+
+            background: var(--ed-white) !important;
+            border: 1px solid var(--ed-border) !important;
+            border-radius: 0 !important;
+
+            box-shadow: var(--ed-shadow) !important;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease,
+                box-shadow .2s ease !important;
+        }
+
+        .dash-kpi::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--ed-primary);
+            opacity: 0;
+            transition: opacity .2s ease;
+        }
+
+        .dash-kpi:hover {
+            transform: translateY(-3px) !important;
+            border-color: #c7e3d4 !important;
+            box-shadow: 0 12px 28px rgba(23,43,58,.08) !important;
+        }
+
+        .dash-kpi:hover::before {
+            opacity: 1;
+        }
+
+        .dash-kpi-label {
+            color: var(--ed-muted) !important;
+            font-size: 10px !important;
+            font-weight: 700 !important;
+        }
+
+        .dash-kpi strong {
+            color: var(--ed-navy) !important;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: clamp(21px, 2vw, 27px) !important;
+            font-weight: 800 !important;
+            letter-spacing: -.8px;
+        }
+
+        .dash-kpi-trend {
+            font-size: 9px !important;
+            font-weight: 600;
+        }
+
+        .dash-kpi-trend.up {
+            color: var(--ed-success) !important;
+        }
+
+        .dash-kpi-trend.down {
+            color: var(--ed-danger) !important;
+        }
+
+        .dash-kpi-trend.flat {
+            color: var(--ed-muted) !important;
+        }
+
+        /* WIDGET LAYOUT */
+
+        .dash-widget-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 17px !important;
+            margin-bottom: 19px !important;
+        }
+
+        .dash-panel {
+            padding: 21px !important;
+            background: white !important;
+            border: 1px solid var(--ed-border) !important;
+            border-radius: 0 !important;
+            box-shadow: var(--ed-shadow) !important;
+        }
+
+        .dash-widget {
+            min-width: 0;
+            min-height: 300px;
+            transition: box-shadow .2s ease;
+        }
+
+        .dash-widget:hover {
+            box-shadow: 0 12px 30px rgba(23,43,58,.065) !important;
+        }
+
+        .dash-panel-heading {
+            align-items: center !important;
+            margin-bottom: 20px !important;
+        }
+
+        .dash-panel-heading h2 {
+            color: var(--ed-navy) !important;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+        }
+
+        .dash-panel-heading p {
+            color: var(--ed-muted) !important;
+            font-size: 10px !important;
+        }
+
+        .dash-widget-title {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .dash-widget-icon {
+            width: 38px !important;
+            height: 38px !important;
+            display: grid;
+            place-items: center;
+
+            color: var(--ed-primary) !important;
+            background: var(--ed-primary-soft) !important;
+            border: 1px solid #dceee3;
+            border-radius: 0 !important;
+        }
+
+        .dash-widget-icon svg {
+            width: 18px !important;
+            height: 18px !important;
+        }
+
+        .dash-tag {
+            padding: 5px 9px !important;
+            color: var(--ed-primary) !important;
+            background: var(--ed-primary-soft) !important;
+            border: 1px solid #dceee3 !important;
+            border-radius: 0 !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            letter-spacing: .5px;
+        }
+
+        /* CHART AREA */
+
+        .dash-widget-chart {
+            min-width: 0;
+            min-height: 190px;
+            padding: 14px !important;
+            border: 1px solid #edf1f3;
+            border-radius: 0;
+            background: #fbfcfd;
+        }
+
+        .dash-chart-title {
+            margin-bottom: 17px !important;
+            color: #506471 !important;
+            font-size: 10px !important;
+            font-weight: 800 !important;
+        }
+
+        /* BAR CHART */
+
+        .ed-bar-chart {
+            position: relative;
+            width: 100%;
+            height: 205px;
+        }
+
+        .ed-bar-chart canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* RADIAL PROGRESS */
+
+        .dash-radial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+            justify-items: center;
+            align-items: start;
+            gap: 23px 12px;
+            padding: 10px 3px 15px;
+        }
+
+        .dash-radial-item {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .dash-radial-ring {
+            --ed-progress: 0%;
+            --ed-ring-color: #23845b;
+
+            position: relative;
+            width: 94px;
+            height: 94px;
+            display: grid;
+            place-items: center;
+
+            border-radius: 0;
+
+            background: conic-gradient(
+                var(--ed-ring-color) var(--ed-progress),
+                #e9eff0 var(--ed-progress)
+            );
+
+            transition: background .4s ease;
+        }
+
+        .dash-radial-ring::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border-radius: 0;
+            background: white;
+            border: 1px solid #edf1f3;
+        }
+
+        .dash-radial-value {
+            position: relative;
+            z-index: 1;
+            color: var(--ed-navy);
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .dash-radial-label {
+            max-width: 125px;
+            color: #667986;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        /* DONUT CHART */
+
+        .dash-donut-layout {
+            min-height: 150px;
+            gap: 25px !important;
+        }
+
+        .dash-donut {
+            width: 125px !important;
+            height: 125px !important;
+        }
+
+        .dash-donut > span {
+            width: 83px !important;
+            height: 83px !important;
+            background: white !important;
+            color: var(--ed-navy) !important;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 21px !important;
+            font-weight: 800 !important;
+        }
+
+        .dash-donut small {
+            color: var(--ed-muted) !important;
+            font-size: 8px !important;
+        }
+
+        .dash-legend {
+            gap: 10px !important;
+        }
+
+        .dash-legend li {
+            grid-template-columns: 9px minmax(65px, 1fr) auto !important;
+            gap: 9px !important;
+            font-size: 10px !important;
+        }
+
+        .dash-legend li > span {
+            color: #667986 !important;
+        }
+
+        .dash-legend li > b {
+            color: var(--ed-navy) !important;
+        }
+
+        /* FINANCIAL COMPARISON */
+
+        .dash-comparison {
+            gap: 20px !important;
+            padding: 8px 2px !important;
+        }
+
+        .dash-comparison > div {
+            color: #71818c !important;
+            font-size: 10px !important;
+        }
+
+        .dash-comparison b {
+            color: var(--ed-navy) !important;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+        }
+
+        .dash-comparison i {
+            height: 10px !important;
+            border-radius: 0 !important;
+            background: linear-gradient(90deg, #23845b, #64b68c) !important;
+        }
+
+        .dash-comparison i.previous {
+            background: #dce5e9 !important;
+        }
+
+        /* ORIGINAL PROGRESS LIST FALLBACK */
+
+        .dash-progress-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .dash-progress-row > div {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+            font-size: 10px;
+        }
+
+        .dash-progress-row > div span {
+            color: #647784;
+        }
+
+        .dash-progress-row > div b {
+            color: var(--ed-navy);
+        }
+
+        .dash-progress-row > i {
+            height: 7px !important;
+            overflow: hidden;
+            border-radius: 0 !important;
+            background: #edf1f3 !important;
+        }
+
+        .dash-progress-row > i > span {
+            display: block;
+            height: 100%;
+            border-radius: 0;
+            background: var(--ed-primary) !important;
+        }
+
+        /* QUICK ACTIONS */
+
+        .dash-quick-actions {
+            margin-bottom: 19px;
+        }
+
+        .dash-action-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 11px !important;
+        }
+
+        .dash-action {
+            min-height: 72px;
+            padding: 13px !important;
+            background: #fbfcfd !important;
+            border: 1px solid var(--ed-border) !important;
+            border-radius: 0 !important;
+            transition: .2s ease;
+        }
+
+        .dash-action:hover {
+            background: #f4faf6 !important;
+            border-color: #c8e3d4 !important;
+            transform: translateY(-2px);
+        }
+
+        .dash-action-icon {
+            width: 35px !important;
+            height: 35px !important;
+            color: var(--ed-primary) !important;
+            background: var(--ed-primary-soft) !important;
+            border-radius: 0 !important;
+        }
+
+        .dash-action strong {
+            color: var(--ed-text) !important;
+            font-size: 10px !important;
+            font-weight: 800 !important;
+        }
+
+        .dash-action small {
+            color: var(--ed-muted) !important;
+            font-size: 9px !important;
+        }
+
+        /* LOWER PANELS */
+
+        .dash-lower-grid {
+            gap: 16px !important;
+        }
+
+        .dash-lower-grid > .dash-panel {
+            min-width: 0;
+        }
+
+        .dash-footnote {
+            margin-top: 18px !important;
+            color: #98a5af !important;
+            font-size: 9px !important;
+            text-align: right;
+        }
+
+        /* EMPTY STATES */
+
+        .dash-chart-empty,
+        .dash-empty-inline {
+            min-height: 100px;
+            display: grid;
+            place-items: center;
+            color: #98a5af;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .dash-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            .dash-action-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dash-widget-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .dash-lower-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .dash-radial-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .dash-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 9px !important;
+            }
+
+            .dash-kpi {
+                min-height: 110px !important;
+                padding: 13px !important;
+            }
+
+            .dash-kpi strong {
+                font-size: 20px !important;
+            }
+
+            .dash-panel {
+                padding: 14px !important;
+            }
+
+            .dash-radial-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dash-radial-ring {
+                width: 86px;
+                height: 86px;
+            }
+
+            .dash-action-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .dash-header {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+
+            .dash-toolbar-actions {
+                width: 100%;
+            }
+
+            .dash-toolbar-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app" class="app-container">
+
+        <div class="erp-app-shell">
+
+            <div id="sidebar-container"></div>
+
+            <button
+                class="erp-sidebar-scrim"
+                type="button"
+                data-sidebar-scrim
+                aria-label="Close navigation"
+            ></button>
+
+            <div class="erp-app-main">
+
+                <div id="navbar-container"></div>
+
+                <main
+                    id="page-container"
+                    class="erp-page-container"
+                    role="main"
+                ></main>
+
+                <div id="footer-container"></div>
+
+            </div>
+        </div>
+
+        <div
+            id="notification-root"
+            class="erp-notification-root"
+            hidden
+        ></div>
+
+    </div>
+
+    <!-- =====================================================
+         ENTERPRISE CHART ENGINE
+         Works with existing dashboard.js markup.
+    ====================================================== -->
+
+    <script type="module">
+
+        import { bootPage } from "../assets/js/shell.js";
+        import { initDashboardModule } from "./dashboard.js";
+
+        /* --------------------------------------------------
+           CONFIGURATION
+        -------------------------------------------------- */
+
+        const COLORS = [
+            "#23845b",
+            "#397fba",
+            "#d99528",
+            "#8064a2",
+            "#299da0",
+            "#d16c58"
+        ];
+
+        const CHARTS = new WeakSet();
+
+        /* --------------------------------------------------
+           CHART DEFAULTS
+        -------------------------------------------------- */
+
+        function configureCharts() {
+
+            if (!window.Chart) return;
+
+            Chart.defaults.font.family = "Inter, sans-serif";
+            Chart.defaults.font.size = 10;
+            Chart.defaults.color = "#81909b";
+
+            Chart.defaults.plugins.legend.display = false;
+
+            Chart.defaults.plugins.tooltip.backgroundColor = "#172b3a";
+            Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+            Chart.defaults.plugins.tooltip.bodyColor = "#ffffff";
+            Chart.defaults.plugins.tooltip.padding = 11;
+            Chart.defaults.plugins.tooltip.cornerRadius = 0;
+
+            Chart.defaults.animation.duration = 650;
+        }
+
+        /* --------------------------------------------------
+           BAR CHART CONVERSION
+
+           Reads the real status values generated by
+           dashboard.js and converts them into a chart.
+        -------------------------------------------------- */
+
+        function enhanceBarCharts(root) {
+
+            if (!window.Chart) return;
+
+            root.querySelectorAll(".dash-bars").forEach(source => {
+
+                if (source.dataset.enterpriseChart === "true") {
+                    return;
+                }
+
+                const rows = [
+                    ...source.querySelectorAll(".dash-bar-row")
+                ];
+
+                const entries = rows.map(row => {
+
+                    const label = row.querySelector(
+                        ".dash-bar-label span"
+                    )?.textContent?.trim() || "Other";
+
+                    const value = Number(
+                        row.querySelector(
+                            ".dash-bar-label b"
+                        )?.textContent?.replace(/,/g, "") || 0
+                    );
+
+                    return {
+                        label,
+                        value: Number.isFinite(value) ? value : 0
+                    };
+
+                }).filter(item => item.label);
+
+                if (!entries.length) return;
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "ed-bar-chart";
+
+                const canvas = document.createElement("canvas");
+
+                canvas.setAttribute(
+                    "role",
+                    "img"
+                );
+
+                canvas.setAttribute(
+                    "aria-label",
+                    "Dashboard operational status bar chart"
+                );
+
+                wrapper.appendChild(canvas);
+
+                source.replaceWith(wrapper);
+
+                source.dataset.enterpriseChart = "true";
+
+                const chart = new Chart(canvas, {
+
+                    type: "bar",
+
+                    data: {
+                        labels: entries.map(item => item.label),
+
+                        datasets: [{
+                            label: "Records",
+
+                            data: entries.map(item => item.value),
+
+                            backgroundColor: entries.map(
+                                (_, index) =>
+                                    COLORS[index % COLORS.length]
+                            ),
+
+                            borderRadius: 0,
+                            borderSkipped: false,
+                            maxBarThickness: 43,
+                            categoryPercentage: 0.65,
+                            barPercentage: 0.82
+                        }]
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label(context) {
+                                        return ` ${context.parsed.y.toLocaleString()} records`;
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+
+                                border: {
+                                    display: false
+                                },
+
+                                ticks: {
+                                    color: "#81909b",
+                                    maxRotation: 0,
+                                    autoSkip: false,
+                                    font: {
+                                        size: 9,
+                                        weight: "500"
+                                    }
+                                }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+
+                                border: {
+                                    display: false,
+                                    dash: [4, 4]
+                                },
+
+                                grid: {
+                                    color: "#edf1f3",
+                                    drawTicks: false
+                                },
+
+                                ticks: {
+                                    precision: 0,
+                                    padding: 9
+                                }
+                            }
+                        }
+                    }
+                });
+
+                canvas._estateProChart = chart;
+                CHARTS.add(canvas);
+
+            });
+        }
+
+        /* --------------------------------------------------
+           RADIAL PROGRESS CONVERSION
+
+           Reads existing project/milestone progress
+           values generated by dashboard.js.
+        -------------------------------------------------- */
+
+        function enhanceRadialProgress(root) {
+
+            root.querySelectorAll(
+                ".dash-progress-list"
+            ).forEach(source => {
+
+                if (source.dataset.enterpriseRadial === "true") {
+                    return;
+                }
+
+                const rows = [
+                    ...source.querySelectorAll(".dash-progress-row")
+                ];
+
+                const entries = rows.map(row => {
+
+                    const label = row.querySelector(
+                        "div span"
+                    )?.textContent?.trim() || "Project";
+
+                    const percentage = Number(
+                        row.querySelector(
+                            "div b"
+                        )?.textContent?.replace("%", "") || 0
+                    );
+
+                    return {
+                        label,
+                        value: Math.max(
+                            0,
+                            Math.min(
+                                100,
+                                Number.isFinite(percentage)
+                                    ? percentage
+                                    : 0
+                            )
+                        )
+                    };
+
+                });
+
+                if (!entries.length) return;
+
+                const grid = document.createElement("div");
+                grid.className = "dash-radial-grid";
+
+                entries.forEach((entry, index) => {
+
+                    const item = document.createElement("div");
+                    item.className = "dash-radial-item";
+
+                    const ring = document.createElement("div");
+                    ring.className = "dash-radial-ring";
+
+                    ring.style.setProperty(
+                        "--ed-progress",
+                        `${entry.value}%`
+                    );
+
+                    ring.style.setProperty(
+                        "--ed-ring-color",
+                        COLORS[index % COLORS.length]
+                    );
+
+                    ring.setAttribute("role", "progressbar");
+                    ring.setAttribute("aria-valuemin", "0");
+                    ring.setAttribute("aria-valuemax", "100");
+                    ring.setAttribute("aria-valuenow", entry.value);
+
+                    ring.setAttribute(
+                        "aria-label",
+                        `${entry.label}: ${entry.value}% complete`
+                    );
+
+                    const number = document.createElement("span");
+                    number.className = "dash-radial-value";
+                    number.textContent = `${entry.value}%`;
+
+                    ring.appendChild(number);
+
+                    const label = document.createElement("span");
+                    label.className = "dash-radial-label";
+                    label.textContent = entry.label;
+
+                    item.appendChild(ring);
+                    item.appendChild(label);
+
+                    grid.appendChild(item);
+
+                });
+
+                source.replaceWith(grid);
+
+                source.dataset.enterpriseRadial = "true";
+
+            });
+        }
+
+        /* --------------------------------------------------
+           DASHBOARD ENHANCEMENT
+        -------------------------------------------------- */
+
+        function enhanceDashboard() {
+
+            const root = document.getElementById(
+                "page-container"
+            );
+
+            if (!root) return;
+
+            configureCharts();
+
+            enhanceBarCharts(root);
+            enhanceRadialProgress(root);
+        }
+
+        /* --------------------------------------------------
+           OBSERVER
+
+           The original dashboard re-renders its HTML when
+           filters change or Refresh is clicked.
+
+           This observer automatically enhances the new
+           charts after every render.
+        -------------------------------------------------- */
+
+        const dashboardRoot = document.getElementById(
+            "page-container"
+        );
+
+        let scheduled = false;
+
+        function scheduleEnhancement() {
+
+            if (scheduled) return;
+
+            scheduled = true;
+
+            requestAnimationFrame(() => {
+
+                scheduled = false;
+
+                enhanceDashboard();
+
+            });
+        }
+
+        const observer = new MutationObserver(() => {
+            scheduleEnhancement();
+        });
+
+        observer.observe(dashboardRoot, {
+            childList: true,
+            subtree: true
+        });
+
+        /* --------------------------------------------------
+           APPLICATION INITIALIZATION
+
+           Keep original business logic, permissions,
+           filters, LocalStorage and navigation.
+        -------------------------------------------------- */
+
+        bootPage(
+            "dashboard",
+            initDashboardModule
+        );
+
+    </script>
+
+</body>
+</html>

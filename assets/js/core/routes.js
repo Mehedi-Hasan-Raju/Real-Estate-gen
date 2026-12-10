@@ -1,0 +1,117 @@
+
+/* =========================================================
+   ROUTES — module id -> page file
+========================================================= */
+
+export const MODULE_ROUTES = {
+  dashboard: "dashboard/dashboard.html",
+  "hrms-overview": "hrms/hrms.html",
+
+  // Administration
+  team: "administration/team.html",
+  branches: "administration/branches.html",
+  roles: "administration/roles.html",
+  approvals: "administration/approvals.html",
+  esign: "administration/esign.html",
+  notifications: "administration/notifications.html",
+  audit: "administration/audit.html",
+  documents: "administration/documents.html",
+
+  // Import / Export
+  "import-export": "administration/import-export.html",
+
+  // Templates
+  templates: "templates/templates.html",
+
+  // HRMS
+  employees: "hrms/employees.html",
+  attendance: "hrms/attendance.html",
+  leave: "hrms/leave.html",
+  payroll: "hrms/payroll.html",
+  recruitment: "hrms/recruitment.html",
+  onboarding: "hrms/onboarding.html",
+  performance: "hrms/performance.html",
+  "employee-self-service": "hrms/employee-self-service.html",
+  "petty-cash": "hrms/petty-cash.html",
+  "meeting-rooms": "hrms/meeting-rooms.html",
+  "internal-chat": "hrms/internal-chat.html",
+  "hr-analytics": "hrms/hr-analytics.html",
+
+  // CRM
+  leads: "crm/leads.html",
+  followups: "crm/followups.html",
+  "communication-log": "crm/communication-log.html",
+  "lead-scoring": "crm/lead-scoring.html",
+  quotations: "crm/quotations.html",
+  customers: "crm/customers.html",
+  "seller-intake": "crm/seller-intake.html",
+  visits: "crm/visits.html",
+
+  // Legal
+  "legal-verification": "legal/legal-verification.html",
+  "documents-review": "legal/documents-review.html",
+  "document-checklist": "legal/document-checklist.html",
+  "legal-approvals": "legal/approvals.html",
+  "risk-management": "legal/risk-management.html",
+
+  // Analytics
+  "analytics-overview": "analytics/analytics.html",
+  "finance-analytics": "analytics/analytics.html?page=finance",
+  "sales-analytics": "analytics/analytics.html?page=sales",
+  "project-analytics": "analytics/analytics.html?page=projects",
+  "custom-reports": "analytics/analytics.html?page=reports",
+
+  // Procurement
+  procurement: "procurement/procurement.html",
+  vendors: "procurement/vendors.html",
+  "purchase-orders": "procurement/purchase-orders.html",
+
+  // Finance
+  accounts: "finance/journal-entries.html",
+  payments: "finance/accounts-payable.html",
+  invoices: "finance/accounts-receivable.html",
+  "journal-entries": "finance/journal-entries.html",
+  "accounts-payable": "finance/accounts-payable.html",
+  "accounts-receivable": "finance/accounts-receivable.html",
+  "financial-log": "finance/financial-log.html",
+  "project-costing": "finance/project-costing.html",
+  budgets: "finance/budgets.html",
+  "revenue-recognition": "finance/revenue-recognition.html",
+  "financial-statements": "finance/financial-statements.html",
+
+  // Reports
+  reports: "analytics/reports/reports.html",
+
+  // Projects
+  projects: "projects/project-management/project-management.html",
+  milestones: "projects/project-milestones/project-milestones.html",
+  architect: "projects/architect-portal/architect-portal.html",
+
+  // Inventory
+  inventory: "inventory/inventory-management/inventory-management.html",
+
+  // Sales
+  "land-sales": "sales/land-sales.html",
+  "sales-bookings": "sales/sales-bookings/sales-bookings.html",
+  "sales-units": "sales/units.html",
+  "sales-pricing": "sales/pricing.html",
+  "sales-installments": "sales/installments.html",
+  "sales-receipts": "sales/receipts.html",
+  "sales-documents": "sales/customer-documents.html",
+  "sales-handover": "sales/handover.html",
+
+  // Settings
+  settings: "settings/settings.html"
+};
+
+const ROOT = new URL("../../../", import.meta.url);
+
+export const INDEX_URL = new URL("index.html", ROOT).href;
+
+export function routeUrl(moduleId) {
+  const path = MODULE_ROUTES[moduleId];
+
+  return path
+    ? new URL(path, ROOT).href
+    : INDEX_URL;
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ed6a2c">
+  <title>Architect Portal | EstatePro</title>
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <link rel="stylesheet" href="./architect-portal.css">
+  <style>
+
+:root{--ws-orange:#ed6a2c;--ws-orange-dark:#cf4f1c;--ws-orange-soft:#fff1e9;--ws-ink:#282522;--ws-muted:#77716c;--ws-line:#eee7e2;--ws-bg:#fffaf7}
+.ws-page{color:var(--ws-ink);max-width:1600px;margin:0 auto}.ws-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}.ws-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--ws-orange);display:block;margin-bottom:7px}.ws-header h1{font-size:27px;margin:0 0 5px}.ws-header p{font-size:13px}.ws-toolbar{display:flex;gap:9px;flex-wrap:wrap}.ws-btn{border:1px solid transparent;border-radius:0;padding:10px 15px;font-size:12px;font-weight:700;cursor:pointer}.ws-btn-primary{background:linear-gradient(135deg,#f58a4e,#e85d25);color:white;box-shadow:0 5px 14px #e85d2526}.ws-btn-primary:hover{background:var(--ws-orange-dark)}.ws-btn-light{background:white;border-color:var(--ws-line);color:#554b44}.ws-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.ws-stat{background:white;border:1px solid var(--ws-line);border-radius:0;padding:17px;display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:center;box-shadow:0 4px 16px #34251a08}.ws-stat-icon{width:38px;height:38px;display:grid;place-items:center;background:var(--ws-orange-soft);color:var(--ws-orange);border-radius:0;font-size:18px;grid-row:span 2}.ws-stat-label{font-size:11px;color:var(--ws-muted)}.ws-stat strong{font-size:20px;line-height:1.3}.ws-panel{background:white;border:1px solid var(--ws-line);border-radius:0;overflow:hidden;margin-bottom:18px;box-shadow:0 5px 18px #34251a08}.ws-panel-head{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--ws-line)}.ws-panel-head h2,.ws-report-note h2{font-size:15px;margin:0 0 3px}.ws-panel-head p,.ws-report-note p{font-size:11px}.ws-filters{display:flex;gap:8px;flex-wrap:wrap}.ws-input{min-height:38px;border:1px solid #e9e1db;border-radius:0;padding:8px 11px;background:#fff;font:inherit;font-size:12px;min-width:150px;outline:none}.ws-input:focus,.ws-field input:focus,.ws-field select:focus,.ws-field textarea:focus{border-color:var(--ws-orange);box-shadow:0 0 0 3px #ed6a2c18}.ws-table-wrap{overflow:auto}.ws-table{width:100%;border-collapse:collapse;white-space:nowrap}.ws-table th{background:#fff8f3;color:#81776f;font-size:10px;text-transform:uppercase;letter-spacing:.6px;text-align:left;padding:13px 15px;border-bottom:1px solid var(--ws-line)}.ws-table td{font-size:12px;padding:13px 15px;border-bottom:1px solid #f2ece7}.ws-table tr:hover td{background:#fffdfa}.ws-status{display:inline-flex;border-radius:0;padding:4px 9px;background:#f3f0ed;color:#665d55;font-size:10px;font-weight:700}.ws-status.completed,.ws-status.approved,.ws-status.available,.ws-status.confirmed{background:#e8f7ef;color:#23734b}.ws-status.at-risk,.ws-status.low-stock,.ws-status.changes-required{background:#fff1df;color:#ad5b12}.ws-status.on-hold,.ws-status.cancelled,.ws-status.out-of-stock{background:#fff0ee;color:#b64032}.ws-actions{display:flex;gap:5px}.ws-icon-btn{width:29px;height:29px;border-radius:0;background:#fff5ee;color:#b9572a;border:1px solid #f5dfd1;cursor:pointer}.ws-icon-btn:hover{background:var(--ws-orange);color:white}.ws-icon-btn.danger{color:#b64032;background:#fff2f0;border-color:#f4d7d3}.ws-empty{text-align:center!important;color:var(--ws-muted);padding:35px!important}.ws-footnote{font-size:10px;color:#968b82;margin:12px 2px}.ws-dialog{border:0;border-radius:0;padding:0;width:min(650px,calc(100% - 28px));max-height:90vh;box-shadow:0 24px 80px #25160e40}.ws-dialog::backdrop{background:#21170f70;backdrop-filter:blur(3px)}.ws-dialog form{padding:22px}.ws-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}.ws-dialog-head h2{font-size:19px}.ws-close{border:0;background:#f7f1ec;border-radius:0;width:32px;height:32px;font-size:22px;cursor:pointer}.ws-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ws-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#5b514a}.ws-field-wide{grid-column:1/-1}.ws-field input,.ws-field select,.ws-field textarea{width:100%;border:1px solid #e9e1db;border-radius:0;padding:10px;font:inherit;font-weight:400;outline:none}.ws-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.ws-detail-dialog{padding:22px}.ws-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ws-detail-grid dt{font-size:10px;color:var(--ws-muted);margin-bottom:3px}.ws-detail-grid dd{font-size:13px;font-weight:700;overflow-wrap:anywhere}.ws-progress{height:7px;background:#f2ece7;border-radius:0;width:90px;display:inline-block;vertical-align:middle;margin-right:5px;overflow:hidden}.ws-progress span{height:100%;display:block;background:var(--ws-orange);border-radius:0}.ws-report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.ws-report-card{padding:16px;background:#fff;border:1px solid var(--ws-line);border-radius:0}.ws-report-card span{display:block;color:var(--ws-muted);font-size:11px}.ws-report-card strong{display:block;font-size:22px;margin:5px 0 9px}.ws-report-track{height:5px;background:#f2ece7;border-radius:0;overflow:hidden}.ws-report-track i{display:block;height:100%;background:var(--ws-orange);border-radius:0}.ws-report-note{padding:18px 20px}.ws-report-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ws-report-links a{color:var(--ws-orange-dark);font-size:12px;font-weight:700;padding:8px 11px;background:var(--ws-orange-soft);border-radius:0}
+@media(max-width:900px){.ws-stats,.ws-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ws-header h1{font-size:22px}.ws-stats,.ws-report-grid{grid-template-columns:1fr 1fr}.ws-stat{padding:12px}.ws-stat strong{font-size:16px}.ws-form-grid,.ws-detail-grid{grid-template-columns:1fr}.ws-field-wide{grid-column:auto}.ws-panel-head{align-items:flex-start}.ws-filters{width:100%}.ws-input{flex:1;min-width:0}}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-container">
+    <div class="erp-app-shell">
+      <div id="sidebar-container"></div>
+      <button class="erp-sidebar-scrim" type="button" data-sidebar-scrim aria-label="Close navigation"></button>
+      <div class="erp-app-main">
+        <div id="navbar-container"></div>
+        <main id="page-container" class="erp-page-container"></main>
+        <div id="footer-container"></div>
+      </div>
+    </div>
+    <div id="notification-root" class="erp-notification-root" hidden></div>
+  </div>
+  <script type="module">
+    import { bootPage } from "../../assets/js/shell.js";
+    import { initArchitectPortal } from "./architect-portal.js";
+    bootPage("architect", initArchitectPortal);
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ed6a2c">
+  <title>Project Management | EstatePro</title>
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <link rel="stylesheet" href="project-workflows.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <div class="erp-app-shell">
+      <div id="sidebar-container"></div>
+      <button class="erp-sidebar-scrim" type="button" data-sidebar-scrim aria-label="Close navigation"></button>
+      <div class="erp-app-main">
+        <div id="navbar-container"></div>
+        <main id="page-container" class="erp-page-container"></main>
+        <div id="footer-container"></div>
+      </div>
+    </div>
+    <div id="notification-root" class="erp-notification-root" hidden></div>
+  </div>
+  <script type="module">
+    import { bootPage } from "../../assets/js/shell.js";
+    import { initProjectWorkspace } from "./project-workflows.js";
+    bootPage("projects", (container, roleId, user) => initProjectWorkspace(container, roleId, user, "projects"));
+  </script>
+</body>
+</html>

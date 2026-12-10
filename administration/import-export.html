@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Import & Export | EstatePro</title>
+    <meta name="theme-color" content="#F6F6F6">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Shared design system -->
+    <link
+        rel="stylesheet"
+        href="../assets/css/app.css?v=coral-theme-3"
+    >
+
+    <!-- Import / Export module styles -->
+    <link rel="stylesheet" href="./import-export.css">
+</head>
+
+<body>
+    <div id="app" class="app-container">
+        <div class="erp-app-shell">
+
+            <!-- Sidebar -->
+            <div id="sidebar-container"></div>
+
+            <!-- Mobile sidebar overlay -->
+            <button
+                class="erp-sidebar-scrim"
+                type="button"
+                data-sidebar-scrim
+                aria-label="Close navigation">
+            </button>
+
+            <div class="erp-app-main">
+
+                <!-- Navbar -->
+                <div id="navbar-container"></div>
+
+                <!-- Main module content -->
+                <main
+                    id="page-container"
+                    class="erp-page-container">
+                </main>
+
+                <!-- Footer -->
+                <div id="footer-container"></div>
+
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div
+            id="notification-root"
+            class="erp-notification-root"
+            hidden>
+        </div>
+    </div>
+
+    <!-- Module initialization -->
+    <script type="module">
+        import { bootPage } from "../assets/js/shell.js";
+        import { initImportExportModule } from "./import-export.js";
+
+        bootPage("import-export", initImportExportModule);
+    </script>
+</body>
+</html>
