@@ -25,12 +25,15 @@
         import { mountLogin } from "./assets/js/core/login.js";
         import { routeUrl } from "./assets/js/core/routes.js";
 
-        const openDashboard = () => window.location.replace(routeUrl("dashboard"));
+        const openHome = (user = auth.getUser()) => window.location.replace(
+            routeUrl(user?.roleId === "contractor" ? "contractor-portal" : "dashboard")
+        );
 
-        if (auth.getSession()?.user) {
-            openDashboard();
+        const existingUser = auth.getSession()?.user;
+        if (existingUser) {
+            openHome(existingUser);
         } else {
-            mountLogin(document.getElementById("login-container"), openDashboard);
+            mountLogin(document.getElementById("login-container"), openHome);
         }
     </script>
 </body>

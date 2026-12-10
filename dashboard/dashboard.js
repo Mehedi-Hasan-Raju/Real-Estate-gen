@@ -24,7 +24,7 @@ const WIDGET_ACCESS = {
   ],
   procurement: ["procurement", "vendors", "purchase-orders"],
   legal: ["legal-verification", "documents-review"],
-  projects: ["projects", "milestones"],
+  projects: ["projects", "project-setup", "milestones", "tasks", "daily-updates", "project-issues", "boq", "approval-gate"],
   inventory: ["inventory"],
   architect: ["architect"],
   approvals: ["approvals"]
@@ -221,15 +221,15 @@ function readDashboardData(roleId, user, errors) {
       : [];
   }
 
-  if (any(...WIDGET_ACCESS.projects) || has("land-sales")) {
+  if (any(...WIDGET_ACCESS.projects) || has("land-sales") || has("project-land-sales")) {
     const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
     data.projects = {
-      projects: has("projects") ? projectState.projects : [],
-      milestones: has("milestones") ? projectState.milestones : [],
-      tasks: has("projects") ? projectState.tasks : [],
-      risks: has("projects") ? projectState.risks : [],
-      siteUpdates: has("projects") ? projectState.siteUpdates : [],
-      parcels: has("land-sales") ? projectState.parcels : []
+      projects: any("projects", "project-setup", "milestones", "approval-gate", "project-reports") ? projectState.projects : [],
+      milestones: any("milestones", "approval-gate", "projects") ? projectState.milestones : [],
+      tasks: any("tasks", "projects") ? projectState.tasks : [],
+      risks: any("project-issues", "projects") ? projectState.risks : [],
+      siteUpdates: any("daily-updates", "projects") ? projectState.siteUpdates : [],
+      parcels: has("land-sales") || has("project-land-sales") ? projectState.parcels : []
     };
   }
 
@@ -729,13 +729,17 @@ function buildWidgets(current, previous, roleId, filters) {
     const overdue = tasks.filter(task =>
       task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")
     );
+    const gatePending = milestones.filter(item => item.progress >= 100 && item.status !== "Completed");
+    const gateTarget = has("approval-gate") ? "approval-gate" : "milestones";
+    const taskTarget = has("tasks") ? "tasks" : has("projects") ? "projects" : "milestones";
     widgets.push({
       id: "projects", title: "Project Overview", icon: "project",
       subtitle: "Construction milestones, delivery and schedule risks.",
       metrics: [
         metric("Active projects", projects.filter(row => /progress|active/i.test(row.status || "")).length, (previous?.projects?.projects || []).filter(row => /progress|active/i.test(row.status || "")).length, has("projects") ? "projects" : "milestones"),
         metric("Average milestone progress", avgProgress, previous?.projects?.milestones?.length ? previous.projects.milestones.reduce((total, row) => total + numberValue(row.progress), 0) / previous.projects.milestones.length : null, has("milestones") ? "milestones" : "projects", "percent"),
-        metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, has("projects") ? "projects" : "milestones")
+        metric("Approval gate queue", gatePending.length, null, gateTarget),
+        metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, taskTarget)
       ],
       chart: renderProgressList("Milestone completion", milestones)
     });
@@ -809,7 +813,7 @@ function collectApprovals(data, roleId, user, dateRange) {
   add("leave", "Leave request", data.hr?.leave);
   add("payroll", "Payroll", data.hr?.payroll);
   add("legal-verification", "Legal verification", data.legal);
-  add("milestones", "Project milestone", data.projects?.milestones);
+  add(canView(roleId, "approval-gate") ? "approval-gate" : "milestones", "Project milestone", data.projects?.milestones);
 
   const currentUserId = String(user?.id || user?.userId || "");
   const currentName = String(user?.name || "").toLowerCase();
@@ -832,12 +836,21 @@ function collectApprovals(data, roleId, user, dateRange) {
     const explicitUser = String(
       record.assignedTo || record.currentApprover || record.approver || ""
     ).toLowerCase();
-    const assignedToRole = Boolean(level?.roleId && level.roleId === roleId) ||
-      explicitRole === roleId || awaitingRole === currentRoleLabel;
+    const isMilestoneGate = source.label === "Project milestone";
+    const matchesMilestoneRole = isMilestoneGate && (
+      roleId === "admin" ||
+      (awaitingRole === "engineer" && ["engineer", "civil_engineer", "site_engineer"].includes(roleId)) ||
+      (awaitingRole === "project manager" && roleId === "project_manager") ||
+      (awaitingRole === "management" && roleId === "management")
+    );
+    const assignedToRole = Boolean(level?.roleId && (level.roleId === roleId || roleId === "admin")) ||
+      explicitRole === roleId || awaitingRole === currentRoleLabel || matchesMilestoneRole;
     const assignedToUser = Boolean(currentUserId && explicitUserId === currentUserId) ||
       Boolean(currentName && explicitUser === currentName);
     if (!assignedToRole && !assignedToUser) return;
-    if (!canAction(roleId, source.moduleId, "approve") && !canView(roleId, source.moduleId)) return;
+    const canApproveSource = canAction(roleId, source.moduleId, "approve") ||
+      (isMilestoneGate && canAction(roleId, "milestones", "approve"));
+    if (!canApproveSource && !canView(roleId, source.moduleId)) return;
 
     const submittedAt = record.submittedAt || record.createdAt || record.created_at || record.date;
     const approvalDate = dateValue({ submittedAt });
@@ -851,12 +864,12 @@ function collectApprovals(data, roleId, user, dateRange) {
       id: record.id || record.reference || `${source.label}-${assigned.length}`,
       type: record.transactionType || workflow?.transactionType || source.label,
       moduleId: source.moduleId,
-      requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || "—",
+      requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || record.owner || "—",
       reference: record.reference || record.invoiceNo || record.prNo || record.poNo || record.voucherNo || record.name || record.id || "—",
       submittedAt: submittedAt || "",
       ageDays,
       level: level?.name || record.approvalLevelName || status,
-      canApprove: canAction(roleId, source.moduleId, "approve")
+      canApprove: canApproveSource
     });
   }));
   return assigned.sort((a, b) => b.ageDays - a.ageDays);
@@ -911,7 +924,7 @@ function buildAlerts(data) {
   });
   (data.projects?.tasks || []).forEach(task => {
     if (task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")) {
-      alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
+      alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "tasks") ? "tasks" : canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
     }
   });
   (data.architect || []).filter(item => /changes requested/i.test(item.status || "")).forEach(item => {

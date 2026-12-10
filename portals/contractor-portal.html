@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contractor Portal | EstatePro</title>
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <style>
+    body { background: #EAF3E6; color: #1E2B1E; }
+    .cp-header { max-width: 1100px; margin: 24px auto 0; display:flex; align-items:center; justify-content:space-between; }
+    .cp-eyebrow { color:#558B2F; font-size:12px; font-weight:700; letter-spacing:.08em; }
+    .cp-shell { max-width:1100px; margin:16px auto 40px; display:grid; gap:16px; }
+    .cp-card { background:#fff; border:1px solid #E3EDE0; border-radius:12px; padding:20px; }
+    .cp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .cp-grid label { display:grid; gap:6px; font-weight:600; }
+    .cp-grid input,.cp-grid select,.cp-grid textarea { width:100%; min-height:42px; border:1px solid #E3EDE0; border-radius:8px; padding:9px 10px; }
+    .cp-grid textarea { min-height:80px; }
+    .cp-unit { display:flex; align-items:center; border:1px solid #E3EDE0; border-radius:8px; }
+    .cp-unit input { border:0; }
+    .cp-unit span { padding:0 10px; color:#6B7D6B; }
+    .cp-button { border:0; border-radius:8px; padding:9px 14px; cursor:pointer; }
+    .cp-primary { background:#7AB648; color:#fff; }
+    .cp-light { background:#E6F2DC; color:#1E2B1E; }
+    .cp-error { color:#b42318; min-height:20px; }
+    .cp-table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { text-align:left; border-bottom:1px solid #E3EDE0; padding:10px; }
+    td small { display:block; color:#6B7D6B; }
+    @media(max-width:700px){ .cp-header,.cp-shell{margin-left:12px;margin-right:12px}.cp-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="contractor-portal"></div>
+  <script type="module">
+    import { initContractorPortal } from "./contractor-portal.js";
+    initContractorPortal(document.getElementById("contractor-portal"));
+  </script>
+</body>
+</html>

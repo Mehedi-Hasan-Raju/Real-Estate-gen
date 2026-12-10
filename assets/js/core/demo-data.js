@@ -43,6 +43,52 @@ const AMOUNT_FIELDS = /^(amount|price|rate|budget|budgetAmount|estimatedAmount|s
 const EMAIL_FIELDS = /email/i;
 const PHONE_FIELDS = /phone/i;
 const SEED_MARKER = "estatepro_all_module_demo_data_v2";
+const TEAM_SEED_MARKER = "estatepro_team_engineers_seed_v1";
+
+const SEEDED_TEAM_MEMBERS = [
+  { id: "member_001", name: "Mehedi Hasan", email: "mehedi@realestate.com", roleId: "admin", role: "Admin", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_002", name: "Rafiq Ahmed", email: "rafiq@realestate.com", roleId: "hr", role: "HR", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_003", name: "Nusrat Jahan", email: "nusrat@realestate.com", roleId: "sales", role: "Sales", branchId: "branch_chattogram", status: "Active" },
+  { id: "member_004", name: "Tanvir Rahman", email: "tanvir@realestate.com", roleId: "procurement", role: "Procurement", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_005", name: "Farhana Islam", email: "farhana@realestate.com", roleId: "accounts", role: "Accounts", branchId: "branch_sylhet", status: "Active" },
+  { id: "member_006", name: "Imran Hossain", email: "imran@realestate.com", roleId: "project_manager", role: "Project Manager", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_007", name: "Sadia Akter", email: "sadia@realestate.com", roleId: "legal", role: "Legal", branchId: "branch_chattogram", status: "Active" },
+  { id: "member_008", name: "Arif Chowdhury", email: "arif@realestate.com", roleId: "architect", role: "Architect", branchId: "branch_sylhet", status: "Active" },
+  { id: "member_009", name: "Mahmud Karim", email: "mahmud@realestate.com", roleId: "management", role: "Management", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_010", name: "Tariqul Islam", email: "tariqul@realestate.com", roleId: "civil_engineer", role: "Civil Engineer", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_011", name: "Kamrul Hasan", email: "kamrul@realestate.com", roleId: "site_engineer", role: "Site Engineer", branchId: "branch_dhaka", status: "Active" },
+  { id: "member_012", name: "Nabil Chowdhury", email: "nabil@realestate.com", roleId: "engineer", role: "Engineer", branchId: "branch_chattogram", status: "Active" },
+  { id: "member_013", name: "Mina Akter", email: "mina@realestate.com", roleId: "storekeeper", role: "Storekeeper", branchId: "branch_dhaka", status: "Active" }
+];
+
+function ensureTeamSeeds() {
+  if (localStorage.getItem(TEAM_SEED_MARKER)) return;
+  const team = readRows("saas-team");
+  const existingIds = new Set(team.map(item => item?.id).filter(Boolean));
+  const existingRoles = new Set(team.map(item => item?.roleId).filter(Boolean));
+  let changed = false;
+  SEEDED_TEAM_MEMBERS.forEach(member => {
+    if (!existingIds.has(member.id) && !existingRoles.has(member.roleId)) {
+      team.push({ ...member, createdAt: new Date().toISOString() });
+      existingIds.add(member.id);
+      existingRoles.add(member.roleId);
+      changed = true;
+    }
+  });
+  if (changed || !localStorage.getItem("saas-team")) {
+    localStorage.setItem("saas-team", JSON.stringify(team));
+  }
+  const branches = readRows("saas-branches");
+  if (!branches.some(item => item?.id === "branch_dhaka")) {
+    branches.unshift(
+      { id: "branch_dhaka", name: "Dhaka HQ", code: "BR-DHK", location: "Dhaka", manager: "Mehedi Hasan", status: "Active" },
+      { id: "branch_chattogram", name: "Chattogram Branch", code: "BR-CTG", location: "Chattogram", manager: "Nusrat Jahan", status: "Active" },
+      { id: "branch_sylhet", name: "Sylhet Branch", code: "BR-SYL", location: "Sylhet", manager: "Arif Chowdhury", status: "Active" }
+    );
+    localStorage.setItem("saas-branches", JSON.stringify(branches));
+  }
+  localStorage.setItem(TEAM_SEED_MARKER, "seeded");
+}
 
 function readRows(key) {
   const raw = localStorage.getItem(key);
@@ -100,5 +146,6 @@ export function ensureDemoData(minimum = 7) {
     });
     localStorage.setItem(SEED_MARKER, "seeded");
   }
+  ensureTeamSeeds();
   ensurePayrollOverviewSample();
 }

@@ -256,7 +256,7 @@ const renderModal = (mode = 'add', role = null) => {
             MODULES.map(module => [
                 module,
                 Object.fromEntries(
-                    ACTION_LIST.map(([, action]) => [action, false])
+                    ACTION_LIST.map(([, action]) => [action, permissions.can(role?.id, module, action)])
                 )
             ])
         );
@@ -326,7 +326,7 @@ const renderModal = (mode = 'add', role = null) => {
                             type="text"
                             maxlength="60"
                             placeholder="Enter role name"
-                            value="${escapeHTML(role?.name || '')}"
+                            value="${escapeHTML(role?.label || role?.name || '')}"
                             required
                         >
                     </div>
@@ -384,7 +384,7 @@ const renderModal = (mode = 'add', role = null) => {
 const readModalPermissions = form => {
     const result = {};
 
-    MODULES.forEach(([, module]) => {
+    MODULES.forEach(module => {
         result[module] = {};
 
         ACTION_LIST.forEach(([, action]) => {
@@ -479,29 +479,34 @@ const handleSubmit = event => {
 
     const rolePermissions = readModalPermissions(form);
 
-    let result;
-
     if (roleId) {
-        result = permissions.updateRole(roleId, {
-            name,
-            description,
-            permissions: rolePermissions
+        const updated = roleId === 'admin'
+            ? true
+            : permissions.updateRole(roleId, { label: name, description });
+        if (!updated) {
+            notify('Unable to update role.', 'error');
+            return;
+        }
+        MODULES.forEach(module => {
+            ACTION_LIST.forEach(([, action]) => {
+                permissions.setPermission(roleId, module, action, Boolean(rolePermissions[module]?.[action]));
+            });
         });
+        permissions.save();
     } else {
-        result = permissions.addRole({
-            name,
-            description,
-            permissions: rolePermissions
+        const newId = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        const created = permissions.addRole({ id: newId, label: name });
+        if (!created) {
+            notify('A role with that name already exists or is invalid.', 'error');
+            return;
+        }
+        MODULES.forEach(module => {
+            ACTION_LIST.forEach(([, action]) => {
+                permissions.setPermission(created.id, module, action, Boolean(rolePermissions[module]?.[action]));
+            });
         });
-    }
-
-    if (!result.success) {
-        notify(result.message || 'Unable to save role.', 'error');
-        return;
-    }
-
-    if (!roleId) {
-        activeRoleId = result.role.id;
+        permissions.save();
+        activeRoleId = created.id;
     }
 
     permissions.setRole(activeRoleId);

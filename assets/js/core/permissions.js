@@ -13,9 +13,12 @@ export const ROLES = [
   { id: "legal", label: "Legal" },
   { id: "architect", label: "Architect" },
   { id: "engineer", label: "Engineer" },
+  { id: "civil_engineer", label: "Civil Engineer" },
+  { id: "site_engineer", label: "Site Engineer" },
   { id: "project_manager", label: "Project Manager" },
   { id: "storekeeper", label: "Storekeeper" },
-  { id: "management", label: "Management" }
+  { id: "management", label: "Management" },
+  { id: "contractor", label: "Contractor", external: true, description: "External contractor portal role (own records only)" }
 ];
 
 export const ROLE_LABELS = Object.fromEntries(
@@ -92,12 +95,23 @@ export const PAGE_MODULES = [
   { id: "sales-analytics", label: "Sales Analytics", group: "Analytics" },
   { id: "project-analytics", label: "Project Analytics", group: "Analytics" },
   { id: "custom-reports", label: "Custom Reports", group: "Analytics" },
-  { id: "projects", label: "Project Management", group: "Projects" },
+  { id: "projects", label: "Project Overview", group: "Projects" },
+  { id: "project-setup", label: "Project Setup", group: "Projects" },
   { id: "milestones", label: "Project Milestones", group: "Projects" },
+  { id: "tasks", label: "Tasks & Work Orders", group: "Projects" },
+  { id: "contractors", label: "Contractors", group: "Projects" },
+  { id: "daily-updates", label: "Daily Site Updates", group: "Projects" },
+  { id: "project-issues", label: "Issue / Risk Register", group: "Projects" },
+  { id: "boq", label: "BOQ Tracking", group: "Projects" },
+  { id: "project-land-sales", label: "Land Sales", group: "Projects" },
+  { id: "project-financials", label: "Financials", group: "Projects" },
+  { id: "project-reports", label: "Project Reports", group: "Projects" },
+  { id: "approval-gate", label: "Approval Gate", group: "Projects" },
   { id: "architect", label: "Architect Portal", group: "Projects" },
   { id: "inventory", label: "Inventory", group: "Inventory" },
   { id: "land-sales", label: "Land Sale Progress", group: "Sales" },
-  { id: "sales-bookings", label: "Sales & Bookings", group: "Sales" }
+  { id: "sales-bookings", label: "Sales & Bookings", group: "Sales" },
+  { id: "contractor-portal", label: "Contractor Portal", group: "Portals", externalOnly: true }
 ];
 
 export const MODULE_LABELS = Object.fromEntries(
@@ -109,6 +123,8 @@ const CUSTOM_ROLES_KEY = "saas-custom-roles";
 const ARCHITECT_WORKFLOW_PERMISSION_MIGRATION = "estatepro_architect_workflow_permissions_v1";
 const HR_WORKFLOW_PERMISSION_MIGRATION = "estatepro_hr_workflow_permissions_v1";
 const LEGAL_ANALYTICS_PERMISSION_MIGRATION = "estatepro_legal_analytics_permissions_v1";
+const PROJECT_FINAL_PERMISSION_MIGRATION = "estatepro_project_final_permissions_v1";
+const CONTRACTOR_PORTAL_PERMISSION_MIGRATION = "estatepro_contractor_portal_permissions_v1";
 
 function createEmptyMatrix(roleList = ROLES) {
   const matrix = {};
@@ -179,6 +195,8 @@ function createDefaultMatrix(roleList = ROLES) {
     procurement: {
       dashboard: ["view"],
       architect: ["view", "approve"],
+      boq: ["view"],
+      contractors: ["view"],
       documents: ["view"],
       procurement: ["view", "create", "edit", "approve", "export"],
       vendors: ["view", "create", "edit", "export"],
@@ -192,6 +210,8 @@ function createDefaultMatrix(roleList = ROLES) {
       dashboard: ["view"],
       payroll: ["view", "export"],
       "petty-cash": ["view", "approve", "export"],
+      "project-financials": ["view", "create", "edit", "export"],
+      "project-reports": ["view", "export"],
       reports: ["view", "export"],
       notifications: ["view"],
       esign: ["view", "create", "approve"]
@@ -217,7 +237,11 @@ function createDefaultMatrix(roleList = ROLES) {
       dashboard: ["view"],
       architect: ["view", "create", "edit", "export"],
       projects: ["view"],
+      "project-setup": ["view"],
       milestones: ["view"],
+      tasks: ["view"],
+      "daily-updates": ["view"],
+      "project-issues": ["view"],
       documents: ["view"],
       notifications: ["view"],
       esign: ["view", "create"]
@@ -226,8 +250,49 @@ function createDefaultMatrix(roleList = ROLES) {
     engineer: {
       dashboard: ["view"],
       projects: ["view"],
+      "project-setup": ["view"],
       milestones: ["view", "create", "edit", "approve"],
+      tasks: ["view", "create", "edit"],
+      "daily-updates": ["view", "create", "edit"],
+      "project-issues": ["view", "create", "edit"],
+      boq: ["view"],
+      "approval-gate": ["view", "approve"],
       architect: ["view", "create"],
+      documents: ["view"],
+      notifications: ["view"]
+    },
+
+    civil_engineer: {
+      dashboard: ["view"],
+      projects: ["view", "create", "edit"],
+      "project-setup": ["view"],
+      milestones: ["view", "create", "edit"],
+      tasks: ["view", "create", "edit"],
+      "daily-updates": ["view", "create", "edit"],
+      "project-issues": ["view", "create", "edit"],
+      boq: ["view"],
+      "approval-gate": ["view", "approve"],
+      architect: ["view", "create", "edit"],
+      procurement: ["view", "create"],
+      documents: ["view"],
+      notifications: ["view"]
+    },
+
+    site_engineer: {
+      dashboard: ["view"],
+      projects: ["view", "create", "edit"],
+      "project-setup": ["view"],
+      milestones: ["view"],
+      tasks: ["view", "create", "edit"],
+      contractors: ["view"],
+      "daily-updates": ["view", "create", "edit"],
+      "project-issues": ["view", "create", "edit"],
+      boq: ["view"],
+      "project-reports": ["view"],
+      "approval-gate": ["view", "approve"],
+      architect: ["view", "create"],
+      inventory: ["view", "create"],
+      procurement: ["view", "create"],
       documents: ["view"],
       notifications: ["view"]
     },
@@ -235,8 +300,18 @@ function createDefaultMatrix(roleList = ROLES) {
     project_manager: {
       dashboard: ["view"],
       projects: ["view", "create", "edit", "approve", "export"],
-      milestones: ["view", "create", "edit", "approve"],
-      procurement: ["view"],
+      "project-setup": ["view", "create", "edit", "export"],
+      milestones: ["view", "create", "edit", "approve", "export"],
+      tasks: ["view", "create", "edit", "export"],
+      contractors: ["view", "create", "edit", "export"],
+      "daily-updates": ["view", "create", "edit", "export"],
+      "project-issues": ["view", "create", "edit", "export"],
+      boq: ["view", "create", "edit", "export"],
+      "project-land-sales": ["view", "create", "edit", "export"],
+      "project-financials": ["view", "create", "edit", "export"],
+      "project-reports": ["view", "export"],
+      "approval-gate": ["view", "approve"],
+      procurement: ["view", "create"],
       inventory: ["view", "approve", "export"],
       architect: ["view", "approve"],
       documents: ["view"],
@@ -256,18 +331,32 @@ function createDefaultMatrix(roleList = ROLES) {
       leave: ["view", "approve"],
       "hr-analytics": ["view", "export"],
       reports: ["view", "export"],
-      projects: ["view"],
+      projects: ["view", "create", "edit"],
+      "project-setup": ["view", "create", "edit"],
       milestones: ["view", "approve"],
+      tasks: ["view"],
+      contractors: ["view"],
+      "daily-updates": ["view"],
+      "project-issues": ["view", "create", "edit"],
+      boq: ["view"],
+      "project-land-sales": ["view", "edit"],
+      "project-financials": ["view", "export"],
+      "project-reports": ["view", "export"],
+      "approval-gate": ["view", "approve"],
       architect: ["view", "approve"],
       documents: ["view"],
       "sales-bookings": ["view"],
       notifications: ["view"],
       esign: ["view", "approve"]
+    },
+
+    contractor: {
+      "contractor-portal": ["view", "create"]
     }
   };
 
   Object.keys(grants).forEach(roleId => {
-    if (roleId !== "hr") {
+    if (roleId !== "hr" && roleId !== "contractor") {
       grants[roleId]["employee-self-service"] = ["view", "create"];
       grants[roleId]["internal-chat"] = [...new Set([...(grants[roleId]["internal-chat"] || []), "view", "create"])];
       grants[roleId]["meeting-rooms"] = [...new Set([...(grants[roleId]["meeting-rooms"] || []), "view", "create"])];
@@ -380,6 +469,8 @@ export class PermissionManager {
     this.migrateArchitectWorkflowPermissions();
     this.migrateHRWorkflowPermissions();
     this.migrateLegalAnalyticsPermissions();
+    this.migrateProjectFinalPermissions();
+    this.migrateContractorPortalPermissions();
     this.currentRole = "admin";
   }
 
@@ -418,7 +509,7 @@ export class PermissionManager {
         "hr-analytics": ["view", "export"]
       }
     };
-    this.roles.filter(role => !["admin", "hr"].includes(role.id)).forEach(role => {
+    this.roles.filter(role => !["admin", "hr", "contractor"].includes(role.id)).forEach(role => {
       grants[role.id] = {
         "employee-self-service": ["view", "create"],
         "internal-chat": ["view", "create"],
@@ -485,6 +576,113 @@ export class PermissionManager {
     });
     this.save();
     localStorage.setItem(LEGAL_ANALYTICS_PERMISSION_MIGRATION, "complete");
+  }
+
+  migrateProjectFinalPermissions() {
+    if (localStorage.getItem(PROJECT_FINAL_PERMISSION_MIGRATION)) return;
+    const grants = {
+      engineer: {
+        projects: ["view"],
+        "project-setup": ["view"],
+        milestones: ["view", "create", "edit", "approve"],
+        tasks: ["view", "create", "edit"],
+        "daily-updates": ["view", "create", "edit"],
+        "project-issues": ["view", "create", "edit"],
+        boq: ["view"],
+        "approval-gate": ["view", "approve"]
+      },
+      civil_engineer: {
+        projects: ["view", "create", "edit"],
+        "project-setup": ["view"],
+        milestones: ["view", "create", "edit"],
+        tasks: ["view", "create", "edit"],
+        "daily-updates": ["view", "create", "edit"],
+        "project-issues": ["view", "create", "edit"],
+        boq: ["view"],
+        "approval-gate": ["view", "approve"],
+        architect: ["view", "create", "edit"],
+        procurement: ["view", "create"],
+        documents: ["view"]
+      },
+      site_engineer: {
+        projects: ["view", "create", "edit"],
+        "project-setup": ["view"],
+        milestones: ["view"],
+        tasks: ["view", "create", "edit"],
+        contractors: ["view"],
+        "daily-updates": ["view", "create", "edit"],
+        "project-issues": ["view", "create", "edit"],
+        boq: ["view"],
+        "project-reports": ["view"],
+        "approval-gate": ["view", "approve"],
+        architect: ["view", "create"],
+        inventory: ["view", "create"],
+        procurement: ["view", "create"],
+        documents: ["view"]
+      },
+      project_manager: {
+        projects: ["view", "create", "edit", "approve", "export"],
+        "project-setup": ["view", "create", "edit", "export"],
+        milestones: ["view", "create", "edit", "approve", "export"],
+        tasks: ["view", "create", "edit", "export"],
+        contractors: ["view", "create", "edit", "export"],
+        "daily-updates": ["view", "create", "edit", "export"],
+        "project-issues": ["view", "create", "edit", "export"],
+        boq: ["view", "create", "edit", "export"],
+        "project-land-sales": ["view", "create", "edit", "export"],
+        "project-financials": ["view", "create", "edit", "export"],
+        "project-reports": ["view", "export"],
+        "approval-gate": ["view", "approve"],
+        procurement: ["view", "create"]
+      },
+      management: {
+        projects: ["view", "create", "edit"],
+        "project-setup": ["view", "create", "edit"],
+        milestones: ["view", "approve"],
+        tasks: ["view"],
+        contractors: ["view"],
+        "daily-updates": ["view"],
+        "project-issues": ["view", "create", "edit"],
+        boq: ["view"],
+        "project-land-sales": ["view", "edit"],
+        "project-financials": ["view", "export"],
+        "project-reports": ["view", "export"],
+        "approval-gate": ["view", "approve"]
+      }
+    };
+
+    Object.entries(grants).forEach(([roleId, modules]) => {
+      Object.entries(modules).forEach(([moduleId, actions]) => {
+        if (!this.matrix[roleId]?.[moduleId]) return;
+        actions.forEach(action => {
+          this.matrix[roleId][moduleId][action] = true;
+        });
+      });
+    });
+
+    this.save();
+    localStorage.setItem(PROJECT_FINAL_PERMISSION_MIGRATION, "complete");
+  }
+
+  migrateContractorPortalPermissions() {
+    if (localStorage.getItem(CONTRACTOR_PORTAL_PERMISSION_MIGRATION)) return;
+    if (this.matrix.contractor) {
+      PAGE_MODULES.forEach(module => {
+        ACTIONS.forEach(action => {
+          if (this.matrix.contractor[module.id]) {
+            this.matrix.contractor[module.id][action] =
+              module.id === "contractor-portal" && (action === "view" || action === "create");
+          }
+        });
+      });
+    }
+    if (this.matrix.admin?.["contractor-portal"]) {
+      ACTIONS.forEach(action => {
+        this.matrix.admin["contractor-portal"][action] = true;
+      });
+    }
+    this.save();
+    localStorage.setItem(CONTRACTOR_PORTAL_PERMISSION_MIGRATION, "complete");
   }
 
   loadMatrix() {

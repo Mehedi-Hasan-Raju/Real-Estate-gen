@@ -3,6 +3,7 @@ import { ROLES, ROLE_LABELS } from "../assets/js/core/permissions.js";
 
 const STORAGE_KEY = "saas-approval-workflows";
 const HISTORY_KEY = "saas-approval-history";
+const SEED_WORKFLOWS_MARKER = "estatepro_approval_workflows_seed_v1";
 
 const FALLBACK_ROLES = [
   { id: "admin", label: "Admin" },
@@ -12,7 +13,11 @@ const FALLBACK_ROLES = [
   { id: "accounts", label: "Accounts" },
   { id: "legal", label: "Legal" },
   { id: "architect", label: "Architect" },
+  { id: "engineer", label: "Engineer" },
+  { id: "civil_engineer", label: "Civil Engineer" },
+  { id: "site_engineer", label: "Site Engineer" },
   { id: "project_manager", label: "Project Manager" },
+  { id: "storekeeper", label: "Storekeeper" },
   { id: "management", label: "Management" }
 ];
 
@@ -165,6 +170,58 @@ function getSeedWorkflows() {
       updatedAt: new Date().toISOString()
     },
     {
+      id: "workflow_purchase_order",
+      name: "Purchase Order Approval",
+      transactionType: "Purchase Order",
+      description: "Sequential Procurement → Accounts → Management approval for purchase orders.",
+      minAmount: "",
+      maxAmount: "",
+      project: "All Projects",
+      budgetHead: "All Budget Heads",
+      status: "Active",
+      levels: [
+        { id: createId(), name: "Procurement Review", roleId: roleId("procurement") },
+        { id: createId(), name: "Accounts Verification", roleId: roleId("accounts") },
+        { id: createId(), name: "Management Approval", roleId: roleId("management") }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: "workflow_vendor_bill",
+      name: "Vendor Bill Approval",
+      transactionType: "Vendor Bill",
+      description: "Accounts → Management approval for vendor bills.",
+      minAmount: "",
+      maxAmount: "",
+      project: "All Projects",
+      budgetHead: "All Budget Heads",
+      status: "Active",
+      levels: [
+        { id: createId(), name: "Accounts Verification", roleId: roleId("accounts") },
+        { id: createId(), name: "Management Approval", roleId: roleId("management") }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: "workflow_payment_request",
+      name: "Payment Request Approval",
+      transactionType: "Payment Request",
+      description: "Accounts → Management approval for payment requests.",
+      minAmount: "",
+      maxAmount: "",
+      project: "All Projects",
+      budgetHead: "All Budget Heads",
+      status: "Active",
+      levels: [
+        { id: createId(), name: "Accounts Review", roleId: roleId("accounts") },
+        { id: createId(), name: "Management Approval", roleId: roleId("management") }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
       id: "workflow_leave",
       name: "Employee Leave Approval",
       transactionType: "Leave Request",
@@ -188,6 +245,18 @@ let workflows = readJSON(STORAGE_KEY, null);
 if (!Array.isArray(workflows)) {
   workflows = getSeedWorkflows();
   writeJSON(STORAGE_KEY, workflows);
+}
+if (!localStorage.getItem(SEED_WORKFLOWS_MARKER)) {
+  const seeds = getSeedWorkflows();
+  let changed = false;
+  seeds.forEach(seed => {
+    if (!workflows.some(item => item.transactionType === seed.transactionType && item.status === "Active")) {
+      workflows.push(seed);
+      changed = true;
+    }
+  });
+  if (changed) writeJSON(STORAGE_KEY, workflows);
+  localStorage.setItem(SEED_WORKFLOWS_MARKER, "seeded");
 }
 
 export function getActiveApprovalWorkflow(transactionType) {

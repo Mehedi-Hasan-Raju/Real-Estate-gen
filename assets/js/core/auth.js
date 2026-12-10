@@ -30,7 +30,7 @@ export class AuthService {
     return this.getSession()?.user || null;
   }
 
-  login({ name, roleId }) {
+  login({ name, roleId, contractorId = "" }) {
     const cleanName = String(name || "").trim();
     const role = ROLES.find(item => item.id === roleId);
 
@@ -48,6 +48,7 @@ export class AuthService {
       roleId: role.id,
       role: role.id,
       email: "",
+      ...(role.id === "contractor" && contractorId ? { contractorId } : {}),
       loginAt: new Date().toISOString()
     };
 

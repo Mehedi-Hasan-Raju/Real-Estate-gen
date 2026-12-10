@@ -65,7 +65,7 @@ function normalizeGroup(group) {
   return map[group] || group;
 }
 function getNavigationGroups(roleId) {
-  const accessible = PAGE_MODULES.filter(m=>permissions.canPage(roleId,m.id));
+  const accessible = PAGE_MODULES.filter(m=>!m.externalOnly && permissions.canPage(roleId,m.id));
   const groups={};
   accessible.forEach(m=>{
     if(m.id==="dashboard") return;
@@ -123,7 +123,17 @@ function iconForModule(id) {
     "project-analytics":'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2h8v2M8 10h8M8 14h5"/>',
     "custom-reports":'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
     projects:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2h8v2M8 10h8M8 14h5"/>',
+    "project-setup":'<path d="M12 3l8 4v10l-8 4-8-4V7l8-4Z"/><path d="M12 12l8-5M12 12v9M12 12L4 7"/>',
     milestones:'<path d="M5 21V4m0 0 14 3-14 4"/><circle cx="5" cy="4" r="1"/>',
+    tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    contractors:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11l2 2 4-4"/>',
+    "daily-updates":'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18M7 14h6"/>',
+    "project-issues":'<path d="M12 3 3 20h18L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
+    boq:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+    "project-land-sales":'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    "project-financials":'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    "project-reports":'<path d="M4 20V10m6 10V4m6 16v-7m6 7H2"/>',
+    "approval-gate":'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     architect:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M16 9h.01"/>',
     inventory:'<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/>',
     "sales-bookings":'<path d="M3 12h18M5 12l2-8h10l2 8M7 12v8h10v-8"/>'
@@ -215,6 +225,7 @@ function showAccessDenied(moduleId) {
         ${escapeHTML(title)}.
       </p>
       <span>Contact your administrator if you believe this is incorrect.</span>
+      ${getRoleId() === "contractor" ? `<button type="button" class="erp-btn erp-btn-primary" style="margin-top:14px" onclick="window.location.href='${escapeHTML(routeUrl("contractor-portal"))}'">Open Contractor Portal</button>` : ""}
     </section>
   `;
 }
