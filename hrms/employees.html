@@ -1,44 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Master | EstatePro</title>
-    <meta name="theme-color" content="#F6F6F6">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Master | EstatePro</title>
+  <meta name="theme-color" content="#F6F6F6">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Shared design system + app shell -->
-    <link rel="stylesheet" href="../assets/css/app.css?v=coral-theme-3">
-    <!-- Module styles -->
-    <link rel="stylesheet" href="hrms.css">
+  <link rel="stylesheet" href="../assets/css/app.css?v=coral-theme-3">
+  <link rel="stylesheet" href="hrms.css">
 </head>
+
 <body>
-    <div id="app" class="app-container">
-        <div class="erp-app-shell">
-            <div id="sidebar-container"></div>
-            <button class="erp-sidebar-scrim" type="button" data-sidebar-scrim aria-label="Close navigation"></button>
+  <div id="app" class="app-container">
+    <div class="erp-app-shell">
+      <div id="sidebar-container"></div>
 
-            <div class="erp-app-main">
-                <div id="navbar-container"></div>
+      <button
+        class="erp-sidebar-scrim"
+        type="button"
+        data-sidebar-scrim
+        aria-label="Close navigation"
+      ></button>
 
-                <!-- Module content is rendered here by employees's script -->
-                <main id="page-container" class="erp-page-container"></main>
+      <div class="erp-app-main">
+        <div id="navbar-container"></div>
 
-                <div id="footer-container"></div>
-            </div>
-        </div>
+        <main id="page-container" class="erp-page-container"></main>
 
-        <div id="notification-root" class="erp-notification-root" hidden></div>
+        <div id="footer-container"></div>
+      </div>
     </div>
 
-    <script type="module">
-        import { bootPage } from "../assets/js/shell.js";
-        import { initEmployeesModule } from "./hrms.js";
+    <div id="notification-root" class="erp-notification-root" hidden></div>
+  </div>
 
-        bootPage("employees", initEmployeesModule);
-    </script>
+  <script type="module">
+    import { bootPage } from "../assets/js/shell.js";
+    import { initEmployeesModule } from "./hrms.js";
+
+    bootPage("employees", initEmployeesModule);
+  </script>
 </body>
 </html>

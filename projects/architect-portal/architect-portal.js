@@ -13,7 +13,7 @@ import {
 const COLLECTION = "vault_documents";
 const APPROVALS_KEY = "saas-approval-workflows";
 const WORKFLOW_ID = "workflow_architect_design_release";
-const ACCESS_ROLES = ["admin", "architect", "civil_engineer", "site_engineer", "project_manager", "management", "procurement", "engineer"];
+const ACCESS_ROLES = ["admin", "architect", "project_manager", "management", "procurement", "engineer"];
 const REQUIRED_STEPS = ["project_manager", "management", "procurement"];
 const APPROVAL_LEVELS = [
   { id: "architect-release-pm", name: "Project Manager Review", roleId: "project_manager" },
@@ -107,7 +107,7 @@ export async function initArchitectPortal(root, roleId, user) {
       project: item.project
     }))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     const activeRecords = activeTab === "drawings" ? drawings : activeTab === "specs" ? specs : feedback;
-    const canUpload = permissions.can(roleId, "architect", "create") && ["architect", "civil_engineer", "admin"].includes(roleId);
+    const canUpload = permissions.can(roleId, "architect", "create") && (roleId === "architect" || roleId === "admin");
     const canApprove = permissions.can(roleId, "architect", "approve");
 
     root.innerHTML = `
@@ -150,13 +150,12 @@ export async function initArchitectPortal(root, roleId, user) {
 
   function renderDocuments(items, workflow, designType) {
     const canApprove = permissions.can(roleId, "architect", "approve");
-    const canUpload = permissions.can(roleId, "architect", "create") && ["architect", "civil_engineer", "admin"].includes(roleId);
-    const isSiteOnlyEngineer = roleId === "engineer" || roleId === "site_engineer";
+    const canUpload = permissions.can(roleId, "architect", "create") && (roleId === "architect" || roleId === "admin");
     const body = items.map(record => {
       const level = workflow.levels[Number(record.approvalLevel) || 0];
       const isApprover = canApprove && (roleId === "admin" || level?.roleId === roleId) && record.status?.startsWith("Awaiting");
       const release = currentRelease(record);
-      const canFeedback = isSiteOnlyEngineer && permissions.can(roleId, "architect", "create") && Boolean(release);
+      const canFeedback = roleId === "engineer" && permissions.can(roleId, "architect", "create") && Boolean(release);
       const fields = record.designType === "Material Spec Sheet"
         ? `<small>${esc(record.unitType)} · ${esc(record.material)} · ${esc(record.brand)} / ${esc(record.finish)}</small>`
         : `<small>${esc(record.drawingNumber || "Drawing")} · ${esc(record.revisionLabel || `v${record.version}`)}</small>`;
@@ -169,8 +168,8 @@ export async function initArchitectPortal(root, roleId, user) {
         <td>${release ? `v${release.version}` : "Not released"}</td>
         <td class="ap-actions">
           <button class="ap-button ap-small ap-secondary" data-action="details" data-id="${esc(record.id)}">History</button>
-          ${permissions.can(roleId, "documents", "view") && (!isSiteOnlyEngineer || release) ? `<button class="ap-button ap-small ap-secondary" data-action="download" data-id="${esc(record.id)}" data-version="${release && isSiteOnlyEngineer ? release.version : record.version}">${isSiteOnlyEngineer ? `Download v${release.version}` : "Download current"}</button>` : ""}
-          ${canUpload ? `<button class="ap-button ap-small ap-secondary" data-action="new-version" data-id="${esc(record.id)}">Upload revision</button>` : ""}
+          ${permissions.can(roleId, "documents", "view") && (roleId !== "engineer" || release) ? `<button class="ap-button ap-small ap-secondary" data-action="download" data-id="${esc(record.id)}" data-version="${release && roleId === "engineer" ? release.version : record.version}">${roleId === "engineer" ? `Download v${release.version}` : "Download current"}</button>` : ""}
+          ${canUpload && (roleId === "architect" || roleId === "admin") ? `<button class="ap-button ap-small ap-secondary" data-action="new-version" data-id="${esc(record.id)}">Upload revision</button>` : ""}
           ${isApprover ? `<button class="ap-button ap-small ap-primary" data-action="approve" data-id="${esc(record.id)}">Approve</button><button class="ap-button ap-small ap-warn" data-action="request-changes" data-id="${esc(record.id)}">Request changes</button>` : ""}
           ${canFeedback ? `<button class="ap-button ap-small ap-secondary" data-action="feedback" data-id="${esc(record.id)}">Site feedback</button>` : ""}
         </td>
@@ -236,8 +235,8 @@ export async function initArchitectPortal(root, roleId, user) {
   }
 
   function openUploadForm(designType, existing = null) {
-    if (!permissions.can(roleId, "architect", "create") || !["architect", "civil_engineer", "admin"].includes(roleId)) {
-      throw new Error("Only an architect or civil engineer can upload a drawing or revision.");
+    if (!permissions.can(roleId, "architect", "create") || (roleId !== "architect" && roleId !== "admin")) {
+      throw new Error("Only an architect can upload a drawing or revision.");
     }
     const isSpec = designType === "Material Spec Sheet";
     const input = (name, label, value = "", required = true, type = "text") => `<label class="ap-field">${esc(label)}${required ? " *" : ""}<input name="${name}" type="${type}" value="${esc(value)}" ${required ? "required" : ""} maxlength="160"></label>`;
@@ -388,7 +387,7 @@ export async function initArchitectPortal(root, roleId, user) {
 
   function openFeedbackForm(record) {
     const release = currentRelease(record);
-    if (!release || !["engineer", "site_engineer"].includes(roleId)) throw new Error("Only an engineer can comment on a released design.");
+    if (!release || roleId !== "engineer") throw new Error("Only an engineer can comment on a released design.");
     const body = `<p>${esc(record.name)} · released v${release.version}</p>
       <label class="ap-field">Feedback type<select name="type"><option>Comment</option><option>Change Request</option></select></label>
       <label class="ap-field ap-field-wide">Comment / requested change *<textarea name="comment" required maxlength="1000" rows="4"></textarea></label>`;
@@ -429,7 +428,7 @@ export async function initArchitectPortal(root, roleId, user) {
 
   async function download(record, version) {
     const target = Number(version);
-    if (["engineer", "site_engineer"].includes(roleId) && Number(record.releasedVersion) !== target) {
+    if (roleId === "engineer" && Number(record.releasedVersion) !== target) {
       throw new Error("Site engineers can download only the currently released revision.");
     }
     const item = target === Number(record.version)

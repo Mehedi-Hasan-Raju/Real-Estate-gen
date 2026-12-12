@@ -7,6 +7,7 @@ export const MODULE_ROUTES = {
   dashboard: "dashboard/dashboard.html",
   "hrms-overview": "hrms/hrms.html",
 
+  // Administration
   team: "administration/team.html",
   branches: "administration/branches.html",
   roles: "administration/roles.html",
@@ -16,6 +17,13 @@ export const MODULE_ROUTES = {
   audit: "administration/audit.html",
   documents: "administration/documents.html",
 
+  // Import / Export
+  "import-export": "administration/import-export.html",
+
+  // Templates
+  templates: "templates/templates.html",
+
+  // HRMS
   employees: "hrms/employees.html",
   attendance: "hrms/attendance.html",
   leave: "hrms/leave.html",
@@ -29,27 +37,36 @@ export const MODULE_ROUTES = {
   "internal-chat": "hrms/internal-chat.html",
   "hr-analytics": "hrms/hr-analytics.html",
 
+  // CRM
   leads: "crm/leads.html",
-  "lead-pipeline": "crm/lead-pipeline.html",
+  followups: "crm/followups.html",
+  "communication-log": "crm/communication-log.html",
+  "lead-scoring": "crm/lead-scoring.html",
+  quotations: "crm/quotations.html",
   customers: "crm/customers.html",
   "seller-intake": "crm/seller-intake.html",
   visits: "crm/visits.html",
 
+  // Legal
   "legal-verification": "legal/legal-verification.html",
   "documents-review": "legal/documents-review.html",
   "document-checklist": "legal/document-checklist.html",
   "legal-approvals": "legal/approvals.html",
   "risk-management": "legal/risk-management.html",
+
+  // Analytics
   "analytics-overview": "analytics/analytics.html",
   "finance-analytics": "analytics/analytics.html?page=finance",
   "sales-analytics": "analytics/analytics.html?page=sales",
   "project-analytics": "analytics/analytics.html?page=projects",
   "custom-reports": "analytics/analytics.html?page=reports",
 
+  // Procurement
   procurement: "procurement/procurement.html",
   vendors: "procurement/vendors.html",
   "purchase-orders": "procurement/purchase-orders.html",
 
+  // Finance
   accounts: "finance/journal-entries.html",
   payments: "finance/accounts-payable.html",
   invoices: "finance/accounts-receivable.html",
@@ -62,25 +79,28 @@ export const MODULE_ROUTES = {
   "revenue-recognition": "finance/revenue-recognition.html",
   "financial-statements": "finance/financial-statements.html",
 
+  // Reports
   reports: "analytics/reports/reports.html",
-  projects: "projects/overview/overview.html",
-  "project-setup": "projects/project-setup/project-setup.html",
+
+  // Projects
+  projects: "projects/project-management/project-management.html",
   milestones: "projects/project-milestones/project-milestones.html",
-  tasks: "projects/tasks/tasks.html",
-  contractors: "projects/contractors/contractors.html",
-  "daily-updates": "projects/daily-updates/daily-updates.html",
-  "project-issues": "projects/issues/issues.html",
-  boq: "projects/boq/boq.html",
-  "project-land-sales": "projects/land-sales/land-sales.html",
-  "project-financials": "projects/financials/financials.html",
-  "project-reports": "projects/reports/reports.html",
-  "approval-gate": "projects/approval-gate/approval-gate.html",
   architect: "projects/architect-portal/architect-portal.html",
+
+  // Inventory
   inventory: "inventory/inventory-management/inventory-management.html",
+
+  // Sales
   "land-sales": "sales/land-sales.html",
   "sales-bookings": "sales/sales-bookings/sales-bookings.html",
-  "contractor-portal": "portals/contractor-portal.html",
+  "sales-units": "sales/units.html",
+  "sales-pricing": "sales/pricing.html",
+  "sales-installments": "sales/installments.html",
+  "sales-receipts": "sales/receipts.html",
+  "sales-documents": "sales/customer-documents.html",
+  "sales-handover": "sales/handover.html",
 
+  // Settings
   settings: "settings/settings.html"
 };
 
@@ -90,5 +110,8 @@ export const INDEX_URL = new URL("index.html", ROOT).href;
 
 export function routeUrl(moduleId) {
   const path = MODULE_ROUTES[moduleId];
-  return path ? new URL(path, ROOT).href : INDEX_URL;
+
+  return path
+    ? new URL(path, ROOT).href
+    : INDEX_URL;
 }

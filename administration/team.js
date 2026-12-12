@@ -1,5 +1,5 @@
 
-import { permissions, ROLES, ROLE_LABELS } from '../assets/js/core/permissions.js';
+import { ROLES, ROLE_LABELS } from '../assets/js/core/permissions.js';
 
 /* =========================================================
    TEAM MANAGEMENT MODULE
@@ -23,11 +23,7 @@ const FALLBACK_ROLES = [
     { id: 'accounts', label: 'Accounts' },
     { id: 'legal', label: 'Legal' },
     { id: 'architect', label: 'Architect' },
-    { id: 'engineer', label: 'Engineer' },
-    { id: 'civil_engineer', label: 'Civil Engineer' },
-    { id: 'site_engineer', label: 'Site Engineer' },
     { id: 'project_manager', label: 'Project Manager' },
-    { id: 'storekeeper', label: 'Storekeeper' },
     { id: 'management', label: 'Management' }
 ];
 
@@ -121,46 +117,6 @@ const DEMO_MEMBERS = [
         branchId: 'branch_dhaka',
         status: 'Active',
         createdAt: new Date().toISOString()
-    },
-    {
-        id: 'member_010',
-        name: 'Tariqul Islam',
-        email: 'tariqul@realestate.com',
-        roleId: 'civil_engineer',
-        role: 'Civil Engineer',
-        branchId: 'branch_dhaka',
-        status: 'Active',
-        createdAt: new Date().toISOString()
-    },
-    {
-        id: 'member_011',
-        name: 'Kamrul Hasan',
-        email: 'kamrul@realestate.com',
-        roleId: 'site_engineer',
-        role: 'Site Engineer',
-        branchId: 'branch_dhaka',
-        status: 'Active',
-        createdAt: new Date().toISOString()
-    },
-    {
-        id: 'member_012',
-        name: 'Nabil Chowdhury',
-        email: 'nabil@realestate.com',
-        roleId: 'engineer',
-        role: 'Engineer',
-        branchId: 'branch_chattogram',
-        status: 'Active',
-        createdAt: new Date().toISOString()
-    },
-    {
-        id: 'member_013',
-        name: 'Mina Akter',
-        email: 'mina@realestate.com',
-        roleId: 'storekeeper',
-        role: 'Storekeeper',
-        branchId: 'branch_dhaka',
-        status: 'Active',
-        createdAt: new Date().toISOString()
     }
 ];
 
@@ -216,8 +172,7 @@ function escapeHTML(value = '') {
 }
 
 function getRoleOptions() {
-    const dynamicRoles = permissions?.getRoles?.();
-    const source = Array.isArray(dynamicRoles) && dynamicRoles.length ? dynamicRoles : (Array.isArray(ROLES) ? ROLES : FALLBACK_ROLES);
+    const source = Array.isArray(ROLES) ? ROLES : FALLBACK_ROLES;
 
     const normalized = source.map(role => {
         if (typeof role === 'string') {
@@ -290,19 +245,6 @@ function loadInitialData() {
 
     if (!Array.isArray(members)) members = [];
     if (!Array.isArray(branches)) branches = [];
-
-    const existingIds = new Set(members.map(item => item?.id).filter(Boolean));
-    const existingRoles = new Set(members.map(item => item?.roleId).filter(Boolean));
-    let seededMissing = false;
-    DEMO_MEMBERS.forEach(demo => {
-        if (!existingIds.has(demo.id) && !existingRoles.has(demo.roleId)) {
-            members.push({ ...demo });
-            existingIds.add(demo.id);
-            existingRoles.add(demo.roleId);
-            seededMissing = true;
-        }
-    });
-    if (seededMissing) saveMembers();
 }
 
 /* =========================

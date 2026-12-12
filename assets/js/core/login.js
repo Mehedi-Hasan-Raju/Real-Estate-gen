@@ -12,25 +12,10 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-function getActiveContractorOptions() {
-  try {
-    const raw = JSON.parse(localStorage.getItem("estatepro_project_part_a_v1") || "null");
-    const list = Array.isArray(raw?.contractors) ? raw.contractors : [];
-    const active = list.filter(c => String(c.status || "Active").toLowerCase() !== "inactive");
-    if (active.length) return active.map(c => ({ id: c.id, name: c.name, trade: c.trade || "" }));
-  } catch {}
-  return [
-    { id: "CON-001", name: "Delta Builders", trade: "Civil & structure" },
-    { id: "CON-002", name: "Northstar Plumbing", trade: "Plumbing / MEP" }
-  ];
-}
-
 export function mountLogin(container, onSuccess = () => {}) {
   if (!container) {
     throw new Error("Login container was not found.");
   }
-
-  const contractorOptions = getActiveContractorOptions();
 
   container.innerHTML = `
     <main class="erp-login">
@@ -83,18 +68,6 @@ export function mountLogin(container, onSuccess = () => {}) {
             `).join("")}
           </select>
 
-          <div id="erp-login-contractor-wrap" hidden>
-            <label for="erp-login-contractor">Contractor company</label>
-            <select id="erp-login-contractor" name="contractorId">
-              <option value="">Select your contractor company</option>
-              ${contractorOptions.map(c => `
-                <option value="${escapeHTML(c.id)}">
-                  ${escapeHTML(c.name)}${c.trade ? ` — ${escapeHTML(c.trade)}` : ""}
-                </option>
-              `).join("")}
-            </select>
-          </div>
-
           <p class="erp-login__error" id="erp-login-error" role="alert"></p>
 
           <button class="erp-button erp-button--primary erp-login__submit" type="submit">
@@ -109,23 +82,6 @@ export function mountLogin(container, onSuccess = () => {}) {
 
   const form = container.querySelector("#erp-login-form");
   const error = container.querySelector("#erp-login-error");
-  const roleSelect = container.querySelector("#erp-login-role");
-  const contractorWrap = container.querySelector("#erp-login-contractor-wrap");
-  const contractorSelect = container.querySelector("#erp-login-contractor");
-  const nameInput = container.querySelector("#erp-login-name");
-
-  roleSelect.addEventListener("change", () => {
-    const isContractor = roleSelect.value === "contractor";
-    contractorWrap.hidden = !isContractor;
-    contractorSelect.required = isContractor;
-  });
-
-  contractorSelect.addEventListener("change", () => {
-    if (roleSelect.value === "contractor" && contractorSelect.value && !nameInput.value.trim()) {
-      const selected = contractorOptions.find(c => c.id === contractorSelect.value);
-      if (selected) nameInput.value = selected.name;
-    }
-  });
 
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -136,8 +92,7 @@ export function mountLogin(container, onSuccess = () => {}) {
     try {
       const user = auth.login({
         name: formData.get("name"),
-        roleId: formData.get("roleId"),
-        contractorId: formData.get("contractorId") || ""
+        roleId: formData.get("roleId")
       });
 
       onSuccess(user);

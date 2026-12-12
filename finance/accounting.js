@@ -2176,8 +2176,7 @@ function renderArea(root, area, role, user) {
           "Period",
           "Budget",
           "Actual",
-          "Variance",
-          "Action"
+          "Variance"
         ]
       : area === "revenue-recognition"
       ? [
@@ -2390,7 +2389,6 @@ function renderArea(root, area, role, user) {
           <td class="${variance < 0 ? "fin-bad" : "fin-good"}">
             ${money(variance)}
           </td>
-          <td>${can(role, "budgets", "edit") ? `<button class="fin-btn" data-budget-edit="${escapeHTML(record.id)}">Edit</button>` : "—"}</td>
         </tr>
       `;
     }
@@ -2659,14 +2657,6 @@ function renderArea(root, area, role, user) {
       } catch (error) {
         alert(error.message);
       }
-    };
-  });
-
-  /* Budget edit */
-  root.querySelectorAll("[data-budget-edit]").forEach(button => {
-    button.onclick = () => {
-      const record = read("budgets").find(item => item.id === button.dataset.budgetEdit);
-      if (record) openEditBudgetForm(root, record, role, user);
     };
   });
 
@@ -3277,46 +3267,29 @@ function openForm(root, area, role, user) {
             throw new Error("Budget period must use YYYY or YYYY-MM format.");
           }
 
-          const existingRows = read("budgets");
-          const existingSetup = String(data.budgetHead || "").trim().toLowerCase() === "project budget"
-            ? existingRows.find(item =>
-                String(item.budgetHead || "").trim().toLowerCase() === "project budget" &&
-                String(item.project || "").trim().toLowerCase() === String(data.project || "").trim().toLowerCase()
-              )
-            : null;
+          const duplicate = read("budgets").some(
+            item =>
+              item.project === data.project &&
+              item.tower === data.tower &&
+              item.budgetHead === data.budgetHead &&
+              item.period === data.period
+          );
 
-          if (existingSetup) {
-            const updatedBudget = updateRecord("budgets", existingSetup.id, {
-              ...data,
-              actual: actualForBudget(data.project, data.budgetHead, data.tower, data.period)
-            });
-            syncProjectSetupBudgetFromFinance(updatedBudget || { ...existingSetup, ...data });
-          } else {
-            const duplicate = existingRows.some(
-              item =>
-                item.project === data.project &&
-                item.tower === data.tower &&
-                item.budgetHead === data.budgetHead &&
-                item.period === data.period
+          if (duplicate) {
+            throw new Error(
+              "A budget already exists for this project, tower, budget head and period."
             );
-
-            if (duplicate) {
-              throw new Error(
-                "A budget already exists for this project, tower, budget head and period."
-              );
-            }
-
-            const created = createRecord("budgets", {
-              ...data,
-              actual: actualForBudget(
-                data.project,
-                data.budgetHead,
-                data.tower,
-                data.period
-              )
-            });
-            syncProjectSetupBudgetFromFinance(created);
           }
+
+          createRecord("budgets", {
+            ...data,
+            actual: actualForBudget(
+              data.project,
+              data.budgetHead,
+              data.tower,
+              data.period
+            )
+          });
         }
 
         /* REVENUE RECOGNITION POLICY */
@@ -3385,77 +3358,9 @@ function openForm(root, area, role, user) {
   );
 }
 
-function syncProjectSetupBudgetFromFinance(budgetRecord) {
-  if (!budgetRecord || String(budgetRecord.budgetHead || "").trim().toLowerCase() !== "project budget") {
-    return;
-  }
-  try {
-    const raw = localStorage.getItem("estatepro_project_part_a_v1");
-    if (!raw) return;
-    const state = JSON.parse(raw);
-    if (!state || !Array.isArray(state.projects)) return;
-    const project = state.projects.find(item =>
-      (budgetRecord.projectId && item.id === budgetRecord.projectId) ||
-      String(item.name || "").trim().toLowerCase() === String(budgetRecord.project || "").trim().toLowerCase()
-    );
-    if (project) {
-      project.budget = num(budgetRecord.budgetAmount);
-      localStorage.setItem("estatepro_project_part_a_v1", JSON.stringify(state));
-    }
-  } catch (error) {
-    console.warn("Could not sync Project Budget back to Project Setup:", error);
-  }
-}
-
 /* -------------------------------------------------------
    BUDGET CALCULATION
 ------------------------------------------------------- */
-
-function openEditBudgetForm(root, record, role, user) {
-  if (!can(role, "budgets", "edit")) return;
-  const modal = document.createElement("div");
-  modal.className = "fin-modal-bg";
-  modal.innerHTML = `
-    <form class="fin-modal" data-budget-edit-form>
-      <header>
-        <h2>Edit Budget · ${escapeHTML(record.project)}</h2>
-        <button type="button" data-close aria-label="Close">×</button>
-      </header>
-      <div class="fin-form-grid">
-        <label>Project<input name="project" value="${escapeHTML(record.project)}" required></label>
-        <label>Tower<input name="tower" value="${escapeHTML(record.tower || "")}"></label>
-        <label>Budget Head<input name="budgetHead" value="${escapeHTML(record.budgetHead)}" required></label>
-        <label>Period<input name="period" value="${escapeHTML(record.period)}" required></label>
-        <label>Approved budget (৳)<input name="budgetAmount" type="number" min="0" step="0.01" value="${escapeHTML(record.budgetAmount)}" required></label>
-      </div>
-      <footer>
-        <button type="button" class="fin-btn" data-close>Cancel</button>
-        <button type="submit" class="fin-btn fin-primary">Save changes</button>
-      </footer>
-    </form>
-  `;
-  root.append(modal);
-  modal.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = () => modal.remove(); });
-  modal.addEventListener("click", event => { if (event.target === modal) modal.remove(); });
-  modal.querySelector("form").addEventListener("submit", event => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const updates = {
-      project: String(formData.get("project") || "").trim(),
-      tower: String(formData.get("tower") || "").trim(),
-      budgetHead: String(formData.get("budgetHead") || "").trim(),
-      period: String(formData.get("period") || "").trim(),
-      budgetAmount: num(formData.get("budgetAmount"))
-    };
-    const updated = updateRecord("budgets", record.id, {
-      ...updates,
-      actual: actualForBudget(updates.project, updates.budgetHead, updates.tower, updates.period)
-    });
-    syncProjectSetupBudgetFromFinance(updated || { ...record, ...updates });
-    modal.remove();
-    renderArea(root, "budgets", role, user);
-  });
-}
 
 function actualForBudget(project, budgetHead, tower = "", period = "") {
   return read("costs")

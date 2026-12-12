@@ -468,7 +468,7 @@ function renderStock(state, roleId) {
     return `<tr><td><span class="inv-primary-cell">${escapeHTML(item.code)}</span><span class="inv-secondary">${escapeHTML(item.name)} · ${escapeHTML(item.category)}</span></td><td>${quantity} ${escapeHTML(item.unit)}</td><td>${byStore || "—"}</td><td>${lots || "No available batch"}</td><td>${Number(item.reorderLevel || 0)} / ${Number(item.minStock || 0)} ${escapeHTML(item.unit)}</td><td>${money(itemRate)}</td><td>${money(stockValue(item, state.valuationMethod))}</td><td><span class="inv-pill ${tone}">${label}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-item="${escapeHTML(item.id)}">Edit item</button>` : ""}</td></tr>`;
   }).join("");
   const rateHistory = [...state.rateHistory].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8).map(rate => `<tr><td>${escapeHTML(rate.date)}</td><td>${escapeHTML(itemName(state, rate.itemId))}</td><td>${money(rate.unitCost)}</td><td>${escapeHTML(rate.source)}</td></tr>`).join("");
-  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batch lots</h2><p>Accepted GRNs add batches automatically; use Procurement → GRN to receive stock</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") && roleId !== "site_engineer" ? '<button class="inv-btn inv-btn-primary" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Record stock adjustment</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","On hand","Stock by store","Batch / lot and received date","Reorder / minimum","Valuation rate","Stock value","Alert",""], rows, "No catalog items.")}</section>
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batch lots</h2><p>Accepted GRNs add batches automatically; use Procurement → GRN to receive stock</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Record stock adjustment</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","On hand","Stock by store","Batch / lot and received date","Reorder / minimum","Valuation rate","Stock value","Alert",""], rows, "No catalog items.")}</section>
     <section class="inv-panel"><div class="inv-panel-head"><div><h2>Rate history</h2><p>Unit cost history captured from opening balances and accepted GRNs</p></div></div>${table(["Date","Item","Rate","Source"], rateHistory, "No rates recorded.")}</section>`;
 }
 
@@ -486,7 +486,7 @@ function renderAssets(state, roleId) {
     const overdue = asset.maintenanceDue && asset.maintenanceDue < today();
     return `<tr><td><span class="inv-primary-cell">${escapeHTML(asset.tag)}</span><span class="inv-secondary">${escapeHTML(asset.name)}</span></td><td>${escapeHTML(asset.category)}</td><td>${escapeHTML(storeName(state, asset.storeId))}</td><td>${escapeHTML(asset.assignedTo)}</td><td>${escapeHTML(asset.maintenanceDue || "Not scheduled")} ${overdue ? '<span class="inv-pill bad">Overdue</span>' : ""}</td><td><span class="inv-pill ${asset.status === "Maintenance due" || overdue ? "warn" : "ok"}">${escapeHTML(asset.status)}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-asset="${escapeHTML(asset.id)}">Edit</button> <button class="inv-btn inv-btn-sm" data-maintain="${escapeHTML(asset.id)}">Log maintenance</button>` : ""}</td></tr>`;
   }).join("");
-  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Tools & equipment</h2><p>Track asset assignment and planned maintenance</p></div>${permissions.can(roleId, "inventory", "create") && roleId !== "site_engineer" ? '<button class="inv-btn inv-btn-primary" data-create="asset">Add asset</button>' : ""}</div>${table(["Asset tag","Asset","Category","Store","Assigned to","Maintenance due","Status",""], rows, "No assets registered.")}</section>`;
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Tools & equipment</h2><p>Track asset assignment and planned maintenance</p></div>${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="asset">Add asset</button>' : ""}</div>${table(["Asset tag","Asset","Category","Store","Assigned to","Maintenance due","Status",""], rows, "No assets registered.")}</section>`;
 }
 
 function renderAnalytics(state) {
@@ -636,9 +636,8 @@ export async function initInventoryModule(container, roleId, user = {}) {
     container.querySelector("[data-form]")?.addEventListener("submit", saveForm);
   };
 
-  function openForm(kind, record = null, prefill = null) {
-    if (!permissions.can(roleId, "inventory", record ? "edit" : "create")) return;
-    if (roleId === "site_engineer" && kind !== "issue") return;
+  function openForm(kind, record = null) {
+    if (!permissions.can(roleId, record ? "inventory" : "inventory", record ? "edit" : "create")) return;
     const state = loadState();
     const dialog = container.querySelector("[data-dialog]");
     const form = container.querySelector("[data-form]");
@@ -648,7 +647,7 @@ export async function initInventoryModule(container, roleId, user = {}) {
     container.querySelector("[data-dialog-title]").textContent = title;
     const fields = getFormFields(kind, state, record);
     const defaults = kind === "issue"
-      ? { issueDate: today(), requestedBy: user?.name || "Storekeeper", wastageQty: 0, ...(prefill || {}) }
+      ? { issueDate: today(), requestedBy: user?.name || "Storekeeper", wastageQty: 0 }
       : kind === "adjustment" ? { direction: "Decrease", quantity: 1, unitCost: 0, date: today() }
       : kind === "store" ? { status: "Active" }
       : kind === "asset" ? { status: "Available" }
@@ -864,27 +863,6 @@ export async function initInventoryModule(container, roleId, user = {}) {
   }
 
   render();
-  try {
-    const rawIssuePrefill = localStorage.getItem("estatepro_boq_issue_prefill");
-    if (rawIssuePrefill) {
-      localStorage.removeItem("estatepro_boq_issue_prefill");
-      const prefill = JSON.parse(rawIssuePrefill);
-      if (prefill && typeof prefill === "object" && permissions.can(roleId, "inventory", "create")) {
-        const st = loadState();
-        const matchedItem = st.items.find(item => String(item.code || "").toLowerCase() === String(prefill.itemCode || "").toLowerCase());
-        const matchedStore = st.stores.find(store => String(store.project || "").toLowerCase() === String(prefill.issueTo || "").toLowerCase()) || st.stores[0];
-        activeTab = "issues";
-        render();
-        openForm("issue", null, {
-          ...prefill,
-          itemId: matchedItem?.id || "",
-          storeId: matchedStore?.id || ""
-        });
-      }
-    }
-  } catch (error) {
-    console.warn("Could not load BOQ issue prefill:", error);
-  }
   const onStorage = event => {
     if ([STATE_KEY, `${PROCUREMENT_PREFIX}grn`].includes(event.key)) render();
   };

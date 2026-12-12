@@ -251,90 +251,6 @@ const getWorkflows = () => {
     }
 };
 
-const FALLBACK_WORKFLOW_TEMPLATES = {
-    "Purchase Requisition": {
-        id: "workflow_purchase_request",
-        name: "Purchase Requisition Approval",
-        levels: [
-            { name: "Department Review", roleId: "procurement" },
-            { name: "Accounts Review", roleId: "accounts" },
-            { name: "Final Approval", roleId: "management" }
-        ]
-    },
-    "Purchase Order": {
-        id: "workflow_purchase_order",
-        name: "Purchase Order Approval",
-        levels: [
-            { name: "Procurement Review", roleId: "procurement" },
-            { name: "Accounts Verification", roleId: "accounts" },
-            { name: "Management Approval", roleId: "management" }
-        ]
-    },
-    "Vendor Bill": {
-        id: "workflow_vendor_bill",
-        name: "Vendor Bill Approval",
-        levels: [
-            { name: "Accounts Verification", roleId: "accounts" },
-            { name: "Management Approval", roleId: "management" }
-        ]
-    },
-    "Payment Request": {
-        id: "workflow_payment_request",
-        name: "Payment Request Approval",
-        levels: [
-            { name: "Accounts Review", roleId: "accounts" },
-            { name: "Management Approval", roleId: "management" }
-        ]
-    }
-};
-
-function ensureFallbackWorkflow(transactionType) {
-    const workflows = getWorkflows();
-    const existingActive = workflows.find(item =>
-        item.transactionType === transactionType &&
-        item.status === "Active" &&
-        Array.isArray(item.levels) &&
-        item.levels.length > 0
-    );
-    if (existingActive) return existingActive;
-
-    const tpl = FALLBACK_WORKFLOW_TEMPLATES[transactionType] || {
-        id: `workflow_${String(transactionType).toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
-        name: `${transactionType} Approval`,
-        levels: [
-            { name: "Procurement Review", roleId: "procurement" },
-            { name: "Accounts Verification", roleId: "accounts" },
-            { name: "Management Approval", roleId: "management" }
-        ]
-    };
-    const workflow = {
-        id: tpl.id,
-        name: tpl.name,
-        transactionType,
-        description: `Standard fallback workflow for ${transactionType}.`,
-        minAmount: "",
-        maxAmount: "",
-        project: "All Projects",
-        budgetHead: "All Budget Heads",
-        status: "Active",
-        levels: tpl.levels.map((level, index) => ({
-            id: `${tpl.id}_lvl_${index + 1}`,
-            name: level.name,
-            roleId: level.roleId
-        })),
-        createdAt: now(),
-        updatedAt: now()
-    };
-    const existingIdx = workflows.findIndex(item => item.id === workflow.id);
-    if (existingIdx >= 0) {
-        workflows[existingIdx] = workflow;
-    } else {
-        workflows.push(workflow);
-    }
-    localStorage.setItem(APPROVAL_WORKFLOW_KEY, JSON.stringify(workflows));
-    return workflow;
-}
-
 const generateNumber = (prefix, records, field) => {
     const year = new Date().getFullYear();
     const sequence = records.length + 1;
@@ -508,7 +424,7 @@ export function initProcurementModule(
             record.netPayable
         );
 
-        const matched = workflows.find(workflow => {
+        return workflows.find(workflow => {
             if (workflow.status !== "Active") return false;
 
             if (workflow.transactionType !== transactionType) {
@@ -548,20 +464,17 @@ export function initProcurementModule(
             return Array.isArray(workflow.levels) &&
                 workflow.levels.length > 0;
         });
-
-        return matched || ensureFallbackWorkflow(transactionType);
     }
 
     function submitForApproval(areaName, recordId, transactionType) {
-        const record = findRecord(areaName, recordId);
-
-        if (!record) return;
-
-        const canSubmitDraftPR = areaName === "requisitions" && record.status === "Draft" && allowed("create", areaName);
-        if (!allowed("edit", areaName) && !canSubmitDraftPR) {
+        if (!allowed("edit", areaName)) {
             alert("You do not have permission to submit this record.");
             return;
         }
+
+        const record = findRecord(areaName, recordId);
+
+        if (!record) return;
 
         const submitableStatuses = areaName === "payments"
             ? ["Requested", "Rejected"]
@@ -613,15 +526,9 @@ export function initProcurementModule(
 
         if (!record || record.status !== "Pending Approval") return;
 
-        const txTypeByArea = {
-            requisitions: "Purchase Requisition",
-            orders: "Purchase Order",
-            bills: "Vendor Bill",
-            payments: "Payment Request"
-        };
         const workflow = getWorkflows().find(
             item => item.id === record.workflowId
-        ) || (txTypeByArea[areaName] ? ensureFallbackWorkflow(txTypeByArea[areaName]) : null);
+        );
 
         if (!workflow || workflow.status !== "Active") {
             alert("The linked approval workflow is missing or inactive.");
@@ -747,15 +654,9 @@ export function initProcurementModule(
     function approvalActionButtons(record, areaName) {
         if (record.status !== "Pending Approval") return "";
 
-        const txTypeByArea = {
-            requisitions: "Purchase Requisition",
-            orders: "Purchase Order",
-            bills: "Vendor Bill",
-            payments: "Payment Request"
-        };
         const workflow = getWorkflows().find(
             item => item.id === record.workflowId
-        ) || (txTypeByArea[areaName] ? ensureFallbackWorkflow(txTypeByArea[areaName]) : null);
+        );
 
         if (!workflow || workflow.status !== "Active") {
             return `<span class="erp-note">Workflow unavailable</span>`;
@@ -1286,7 +1187,7 @@ export function initProcurementModule(
 
                                             ${active === "requisitions" &&
                                                 ["Draft", "Rejected"].includes(record.status) &&
-                                                (allowed("edit") || (record.status === "Draft" && allowed("create")))
+                                                allowed("edit")
                                                 ? `<button
                                                     type="button"
                                                     class="erp-btn erp-btn-small"
@@ -1749,13 +1650,12 @@ export function initProcurementModule(
        CREATE / EDIT FORM
     ----------------------------------------------------- */
 
-    function openForm(record = null, prefill = null) {
-        const isEdit = Boolean(record && record.id);
-        const sourceValues = isEdit ? record : (prefill || {});
+    function openForm(record = null) {
+        const isEdit = Boolean(record);
 
         if (
             active === "requisitions" &&
-            isEdit &&
+            record &&
             !["Draft", "Rejected"].includes(record.status)
         ) {
             alert("Only draft or rejected purchase requisitions can be edited.");
@@ -1782,7 +1682,7 @@ export function initProcurementModule(
 
         const fieldsHTML = formFields.map(field => {
             const [name, label, type, required] = field;
-            let value = sourceValues?.[name] ?? "";
+            let value = record?.[name] ?? "";
 
             if (name === "prNo" && active === "requisitions" && !isEdit) {
                 value = generateNumber("PR", read("requisitions"), "prNo");
@@ -2014,7 +1914,6 @@ export function initProcurementModule(
                 } else {
                     savedRecord = {
                         id: createId(),
-                        ...(prefill?.boqRef ? { boqRef: prefill.boqRef } : {}),
                         ...formData,
                         createdAt: now(),
                         createdBy: actor
@@ -2104,23 +2003,6 @@ export function initProcurementModule(
     ----------------------------------------------------- */
 
     render();
-
-    try {
-        const rawPrefill = localStorage.getItem("estatepro_boq_pr_prefill");
-        if (rawPrefill) {
-            localStorage.removeItem("estatepro_boq_pr_prefill");
-            const prefill = JSON.parse(rawPrefill);
-            if (prefill && typeof prefill === "object") {
-                active = "requisitions";
-                render();
-                if (allowed("create", "requisitions")) {
-                    openForm(null, prefill);
-                }
-            }
-        }
-    } catch (error) {
-        console.warn("Could not load BOQ PR prefill:", error);
-    }
 
     return {
         refresh: render,

@@ -37,7 +37,7 @@
     color: white;
     background: var(--green-grad);
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     cursor: pointer;
     font-weight: 700;
 }
@@ -51,7 +51,7 @@
 .audit-stats article {
     background: white;
     border: 1px solid #e7eaf0;
-    border-radius: 12px;
+    border-radius: 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -78,7 +78,7 @@
 .audit-reset {
     border: 1px solid #e0e5ed;
     padding: 11px;
-    border-radius: 8px;
+    border-radius: 0;
     background: white;
 }
 
@@ -95,7 +95,7 @@
     overflow-x: auto;
     background: white;
     border: 1px solid #e7eaf0;
-    border-radius: 12px;
+    border-radius: 0;
 }
 
 .audit-table {
@@ -120,7 +120,7 @@
 .audit-action {
     display: inline-block;
     padding: 5px 9px;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 11px;
     font-weight: 700;
 }
