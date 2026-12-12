@@ -96,10 +96,9 @@ export const MODULE_ROUTES = {
   reports: "analytics/reports/reports.html",
 
   // Projects
-  projects: "projects/project-management/project-management.html",
+  projects: "projects/overview/overview.html",
   "project-setup": "projects/project-setup/project-setup.html",
   milestones: "projects/project-milestones/project-milestones.html",
-  architect: "projects/architect-portal/architect-portal.html",
   tasks: "projects/tasks/tasks.html",
   contractors: "projects/contractors/contractors.html",
   "daily-updates": "projects/daily-updates/daily-updates.html",
@@ -109,6 +108,7 @@ export const MODULE_ROUTES = {
   "project-financials": "projects/financials/financials.html",
   "project-reports": "projects/reports/reports.html",
   "approval-gate": "projects/approval-gate/approval-gate.html",
+  architect: "projects/architect-portal/architect-portal.html",
   "contractor-portal": "portals/contractor-portal.html",
 
   // Inventory
