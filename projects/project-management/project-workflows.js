@@ -617,6 +617,7 @@ function cleanPhone(value) {
   return String(value || "").replace(/\D/g, "");
 }
 
+function migrateContractorMaster(state) {
   if (!Array.isArray(state.contractors)) state.contractors = [];
   let changed = false;
   const migratedIds = new Set();
@@ -1900,7 +1901,8 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         const item = (readInventoryState().items || []).find(row => row.code === code);
         if (item && rateNote) {
           const itemRate = inventoryItemRate(readInventoryState(), item);
-          rateNote.textContent = rate && rate !== itemRate
+          const roundedRate = Number(itemRate.toFixed(2));
+          rateNote.textContent = rate && Number(rate.toFixed(2)) !== roundedRate
             ? `Item rate is ৳${itemRate.toLocaleString("en-BD", { maximumFractionDigits: 2 })} — you entered ৳${rate.toLocaleString("en-BD", { maximumFractionDigits: 2 })}`
             : "";
         } else if (rateNote) rateNote.textContent = "";
