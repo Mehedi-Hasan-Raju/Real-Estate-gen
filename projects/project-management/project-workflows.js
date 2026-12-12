@@ -1,6 +1,9 @@
 import { permissions } from "../../assets/js/core/permissions.js";
+<<<<<<< HEAD
 import { storage } from "../../assets/js/core/storage.js";
 import { routeUrl } from "../../assets/js/core/routes.js";
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 import {
   createReceivable,
   postTransaction,
@@ -10,6 +13,7 @@ import {
 const STATE_KEY = "estatepro_project_part_a_v1";
 const INVENTORY_KEY = "estatepro_inventory_state_v2";
 const FINANCE_PREFIX = "estatepro_phase5_";
+<<<<<<< HEAD
 const TEAM_KEY = "saas-team";
 const KATHA_TO_ACRE = 0.0165;
 const BOQ_MIGRATION_KEY = "estatepro_boq_dynamic_fields_migration_v1";
@@ -66,10 +70,25 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
 
+=======
+const APPROVAL_STEPS = [
+  { role: "engineer", label: "Engineer" },
+  { role: "project_manager", label: "Project Manager" },
+  { role: "management", label: "Management" }
+];
+const LAND_STAGES = ["Lead", "Negotiation", "Legal Check", "Booking", "Sold"];
+const CONSTRUCTION_TEMPLATE = [
+  "Piling", "Structure", "Brickwork", "Plaster", "MEP", "Finishing"
+];
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+>>>>>>> 7249f9c (create real-estate inventory)
 const money = value => `৳${Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 const newId = prefix => `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`}`;
 const today = () => new Date().toISOString().slice(0, 10);
 
+<<<<<<< HEAD
 function addDays(isoDate, days) {
   const base = isoDate ? new Date(`${isoDate}T00:00:00`) : new Date();
   if (Number.isNaN(base.getTime())) return today();
@@ -141,13 +160,21 @@ function isMilestoneLate(item) {
   );
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function demoState() {
   const legacy = JSON.parse(localStorage.getItem("estatepro_workspace_projects") || "null");
   const legacyProjects = Array.isArray(legacy) ? legacy : [];
   const seededProjects = [
+<<<<<<< HEAD
     { id: "PRJ-001", code: "PRJ-001", name: "Lakeview Residence", location: "Uttara, Dhaka", manager: "Imran Hossain", landSize: 4.2, landSizeValue: 4.2, landSizeUnit: "acre", approvals: "RAJUK approved", phases: "Piling, Structure, Brickwork, Plaster, MEP, Finishing", towers: "A, B", startDate: "2026-01-10", endDate: "2027-12-30", budget: 185000000, status: "In Progress" },
     { id: "PRJ-002", code: "PRJ-002", name: "Green Heights", location: "Bashundhara, Dhaka", manager: "Imran Hossain", landSize: 2.8, landSizeValue: 2.8, landSizeUnit: "acre", approvals: "RAJUK review", phases: "Structure, MEP, Finishing", towers: "A", startDate: "2026-03-01", endDate: "2028-03-31", budget: 142000000, status: "Planning" },
     { id: "PRJ-003", code: "PRJ-003", name: "Riverside Villas", location: "Purbachal, Dhaka", manager: "Imran Hossain", landSize: 6.1, landSizeValue: 6.1, landSizeUnit: "acre", approvals: "Environmental clearance pending", phases: "Land development, Structure, Finishing", towers: "Villas", startDate: "2025-05-01", endDate: "2026-12-30", budget: 96000000, status: "On Hold" }
+=======
+    { id: "PRJ-001", code: "PRJ-001", name: "Lakeview Residence", location: "Uttara, Dhaka", manager: "A. Rahman", landSize: 4.2, approvals: "RAJUK approved", phases: "Piling, Structure, Brickwork, Plaster, MEP, Finishing", towers: "A, B", startDate: "2026-01-10", endDate: "2027-12-30", budget: 185000000, status: "In Progress" },
+    { id: "PRJ-002", code: "PRJ-002", name: "Green Heights", location: "Bashundhara, Dhaka", manager: "S. Ahmed", landSize: 2.8, approvals: "RAJUK review", phases: "Structure, MEP, Finishing", towers: "A", startDate: "2026-03-01", endDate: "2028-03-31", budget: 142000000, status: "Planning" },
+    { id: "PRJ-003", code: "PRJ-003", name: "Riverside Villas", location: "Purbachal, Dhaka", manager: "M. Karim", landSize: 6.1, approvals: "Environmental clearance pending", phases: "Land development, Structure, Finishing", towers: "Villas", startDate: "2025-05-01", endDate: "2026-12-30", budget: 96000000, status: "On Hold" }
+>>>>>>> 7249f9c (create real-estate inventory)
   ];
   const projects = seededProjects.map(project => {
     const saved = legacyProjects.find(row => row.code === project.code);
@@ -157,6 +184,7 @@ function demoState() {
     version: 1,
     projects,
     milestones: [
+<<<<<<< HEAD
       { id: "MS-001", projectId: "PRJ-001", name: "Piling", tower: "A", floor: "Foundation", unit: "", owner: "Kamrul Hasan", plannedDate: "2026-12-20", progress: 100, status: "Awaiting Engineer Approval", approvals: [], approvalHistory: [] },
       { id: "MS-002", projectId: "PRJ-001", name: "Structure", tower: "A", floor: "5", unit: "", owner: "Tariqul Islam", plannedDate: "2027-01-18", progress: 62, status: "In Progress", approvals: [], approvalHistory: [] },
       { id: "MS-003", projectId: "PRJ-001", name: "Brickwork", tower: "B", floor: "3", unit: "B-3A", owner: "Nabil Chowdhury", plannedDate: "2027-02-14", progress: 25, status: "In Progress", approvals: [], approvalHistory: [] },
@@ -165,18 +193,37 @@ function demoState() {
     tasks: [
       { id: "TSK-001", projectId: "PRJ-001", milestoneId: "MS-001", title: "Complete pile integrity test", scope: "Tower A / Foundation", assignedTo: "Kamrul Hasan", contractorId: "", dueDate: "2026-12-12", dependsOn: "", status: "In Progress" },
       { id: "TSK-002", projectId: "PRJ-001", milestoneId: "MS-002", title: "Prepare basement pour work order", scope: "Tower A / B1", assignedTo: "Tariqul Islam", contractorId: "CON-001", dueDate: "2026-12-18", dependsOn: "TSK-001", status: "Open" }
+=======
+      { id: "MS-001", projectId: "PRJ-001", name: "Piling", tower: "A", floor: "Foundation", unit: "", owner: "Site Engineer", plannedDate: "2026-12-20", progress: 100, status: "Awaiting Engineer Approval", approvals: [], approvalHistory: [] },
+      { id: "MS-002", projectId: "PRJ-001", name: "Structure", tower: "A", floor: "5", unit: "", owner: "Civil Team", plannedDate: "2027-01-18", progress: 62, status: "In Progress", approvals: [], approvalHistory: [] },
+      { id: "MS-003", projectId: "PRJ-001", name: "Brickwork", tower: "B", floor: "3", unit: "B-3A", owner: "Delta Builders", plannedDate: "2027-02-14", progress: 25, status: "In Progress", approvals: [], approvalHistory: [] },
+      { id: "MS-004", projectId: "PRJ-002", name: "Structure", tower: "A", floor: "2", unit: "", owner: "Civil Team", plannedDate: "2027-02-20", progress: 10, status: "In Progress", approvals: [], approvalHistory: [] }
+    ],
+    tasks: [
+      { id: "TSK-001", projectId: "PRJ-001", title: "Complete pile integrity test", scope: "Tower A / Foundation", assignedTo: "Site Engineer", contractorId: "", dueDate: "2026-12-12", dependsOn: "", status: "In Progress" },
+      { id: "TSK-002", projectId: "PRJ-001", title: "Prepare basement pour work order", scope: "Tower A / B1", assignedTo: "Civil Team", contractorId: "CON-001", dueDate: "2026-12-18", dependsOn: "TSK-001", status: "Open" }
+>>>>>>> 7249f9c (create real-estate inventory)
     ],
     contractors: [
       { id: "CON-001", name: "Delta Builders", trade: "Civil & structure", contact: "01711-000001", contractRef: "CTR-2026-014", projectId: "PRJ-001", contractValue: 24000000, paidAmount: 8200000, approvedBillAmount: 3200000, performance: 88, status: "Active", measurementBills: [{ id: "MB-DEMO-001", date: "2026-12-02", work: "Piling measurement 01", amount: 3200000, approvedAmount: 3200000, status: "Approved" }] },
       { id: "CON-002", name: "Northstar Plumbing", trade: "Plumbing / MEP", contact: "01819-000002", contractRef: "CTR-2026-021", projectId: "PRJ-001", contractValue: 8600000, paidAmount: 0, approvedBillAmount: 0, performance: 91, status: "Active", measurementBills: [] }
     ],
     siteUpdates: [
+<<<<<<< HEAD
       { id: "UPD-DEMO-001", projectId: "PRJ-001", milestoneId: "MS-002", engineer: "Tariqul Islam", tower: "A", floor: "5", unit: "", date: "2026-12-06", labourCount: 34, weather: "Clear", issues: "Rebar delivery shifted by one day", materials: "Rebar 16mm — 1.2 Ton; cement — 28 bags", progress: 62, photoName: "structure-progress-demo.jpg", photoData: "" },
       { id: "UPD-DEMO-002", projectId: "PRJ-001", milestoneId: "MS-003", engineer: "Kamrul Hasan", tower: "B", floor: "3", unit: "B-3A", date: "2026-12-05", labourCount: 18, weather: "Cloudy", issues: "No safety incident", materials: "Brick — 850 pcs", progress: 25, photoName: "brickwork-progress-demo.jpg", photoData: "" }
     ],
     risks: [
       { id: "RSK-001", projectId: "PRJ-001", kind: "Delay", title: "Rebar delivery slippage", severity: "Medium", owner: "Imran Hossain", dueDate: "2026-12-10", mitigation: "Confirm split delivery with vendor", status: "Open" },
       { id: "RSK-002", projectId: "PRJ-003", kind: "Approval", title: "Environmental clearance", severity: "High", owner: "Imran Hossain", dueDate: "2026-12-20", mitigation: "Submit revised drainage plan", status: "Escalated" }
+=======
+      { id: "UPD-DEMO-001", projectId: "PRJ-001", milestoneId: "MS-002", tower: "A", floor: "5", unit: "", date: "2026-12-06", labourCount: 34, weather: "Clear", issues: "Rebar delivery shifted by one day", materials: "Rebar 16mm — 1.2 Ton; cement — 28 bags", progress: 62, photoName: "structure-progress-demo.jpg", photoData: "" },
+      { id: "UPD-DEMO-002", projectId: "PRJ-001", milestoneId: "MS-003", tower: "B", floor: "3", unit: "B-3A", date: "2026-12-05", labourCount: 18, weather: "Cloudy", issues: "No safety incident", materials: "Brick — 850 pcs", progress: 25, photoName: "brickwork-progress-demo.jpg", photoData: "" }
+    ],
+    risks: [
+      { id: "RSK-001", projectId: "PRJ-001", kind: "Delay", title: "Rebar delivery slippage", severity: "Medium", owner: "Procurement Lead", dueDate: "2026-12-10", mitigation: "Confirm split delivery with vendor", status: "Open" },
+      { id: "RSK-002", projectId: "PRJ-003", kind: "Approval", title: "Environmental clearance", severity: "High", owner: "M. Karim", dueDate: "2026-12-20", mitigation: "Submit revised drainage plan", status: "Escalated" }
+>>>>>>> 7249f9c (create real-estate inventory)
     ],
     boq: [
       { id: "BOQ-001", projectId: "PRJ-001", boqRef: "BOQ-CIV-014", itemCode: "MAT-101", description: "Foundation concrete cement", tower: "A", phase: "Piling", unit: "Bag", plannedQty: 180, rate: 535 },
@@ -204,10 +251,15 @@ function ensureMinimumProjectCollections(state) {
     code: `PRJ-DEMO-${String(index).padStart(3, "0")}`,
     name: `Demo Development Project ${index}`,
     location: "Dhaka",
+<<<<<<< HEAD
     manager: "Imran Hossain",
     landSize: 1,
     landSizeValue: 1,
     landSizeUnit: "acre",
+=======
+    manager: "Demo Project Manager",
+    landSize: 1,
+>>>>>>> 7249f9c (create real-estate inventory)
     approvals: "Planning review",
     phases: "Piling, Structure, Finishing",
     towers: "A",
@@ -223,13 +275,18 @@ function ensureMinimumProjectCollections(state) {
     name: `Demo milestone ${index}`,
     tower: "A",
     floor: "1",
+<<<<<<< HEAD
     owner: "Kamrul Hasan",
+=======
+    owner: "Site Engineer",
+>>>>>>> 7249f9c (create real-estate inventory)
     plannedDate: "2027-01-15",
     progress: 0,
     status: "Planned",
     approvals: [],
     approvalHistory: []
   }));
+<<<<<<< HEAD
   const firstMilestoneId = state.milestones[0]?.id || "MS-001";
   topUp(state.tasks, index => ({
     id: `TSK-DEMO-${String(index).padStart(3, "0")}`,
@@ -238,6 +295,14 @@ function ensureMinimumProjectCollections(state) {
     title: `Demo project task ${index}`,
     scope: "Tower A",
     assignedTo: "Kamrul Hasan",
+=======
+  topUp(state.tasks, index => ({
+    id: `TSK-DEMO-${String(index).padStart(3, "0")}`,
+    projectId,
+    title: `Demo project task ${index}`,
+    scope: "Tower A",
+    assignedTo: "Site Team",
+>>>>>>> 7249f9c (create real-estate inventory)
     contractorId: "",
     dueDate: "2026-12-20",
     dependsOn: "",
@@ -260,8 +325,12 @@ function ensureMinimumProjectCollections(state) {
   topUp(state.siteUpdates, index => ({
     id: `UPD-DEMO-${String(index).padStart(3, "0")}`,
     projectId,
+<<<<<<< HEAD
     milestoneId: firstMilestoneId,
     engineer: "Kamrul Hasan",
+=======
+    milestoneId: state.milestones[0]?.id || "",
+>>>>>>> 7249f9c (create real-estate inventory)
     tower: "A",
     floor: String(index),
     date: "2026-12-08",
@@ -279,7 +348,11 @@ function ensureMinimumProjectCollections(state) {
     kind: "Other",
     title: `Demo project risk ${index}`,
     severity: "Low",
+<<<<<<< HEAD
     owner: "Imran Hossain",
+=======
+    owner: "Project Manager",
+>>>>>>> 7249f9c (create real-estate inventory)
     dueDate: "2026-12-30",
     mitigation: "Review and update during project meeting.",
     status: "Open"
@@ -310,6 +383,7 @@ function ensureMinimumProjectCollections(state) {
   return changed;
 }
 
+<<<<<<< HEAD
 function readRows(key) {
   const raw = localStorage.getItem(FINANCE_PREFIX + key);
   if (!raw) return [];
@@ -381,6 +455,8 @@ function syncProjectSetupBudgets(state, preferredProjectId = "") {
   if (stateChanged) localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function seedFinanceDemo(currentState) {
   const marker = "estatepro_project_finance_demo_v1";
   const policies = readRows("revenue_policies");
@@ -396,7 +472,11 @@ function seedFinanceDemo(currentState) {
       notes: "Seeded demonstration policy.",
       createdAt: new Date().toISOString()
     });
+<<<<<<< HEAD
     writeFinanceRows("revenue_policies", policies);
+=======
+    localStorage.setItem(FINANCE_PREFIX + "revenue_policies", JSON.stringify(policies));
+>>>>>>> 7249f9c (create real-estate inventory)
   }
   if (localStorage.getItem(marker)) return;
   const collections = ["financial_log", "costs", "budgets"];
@@ -404,9 +484,15 @@ function seedFinanceDemo(currentState) {
     localStorage.setItem(marker, "skipped");
     return;
   }
+<<<<<<< HEAD
   writeFinanceRows("budgets", [
     { id: "BUD-DEMO-001", project: "Lakeview Residence", tower: "A", budgetHead: "Structure", period: "2026", budgetAmount: 18000000, createdAt: new Date().toISOString() }
   ]);
+=======
+  localStorage.setItem(FINANCE_PREFIX + "budgets", JSON.stringify([
+    { id: "BUD-DEMO-001", project: "Lakeview Residence", tower: "A", budgetHead: "Structure", period: "2026", budgetAmount: 18000000, createdAt: new Date().toISOString() }
+  ]));
+>>>>>>> 7249f9c (create real-estate inventory)
   postTransaction({
     date: "2026-12-02", reference: "PROJECT-DEMO-COST-001",
     description: "Demonstration structural work cost", project: "Lakeview Residence",
@@ -522,6 +608,7 @@ function ensureBookedParcelFinance(currentState) {
   if (changed) saveState(currentState);
 }
 
+<<<<<<< HEAD
 function readInventoryState() {
   try {
     const raw = JSON.parse(localStorage.getItem(INVENTORY_KEY) || "null");
@@ -699,12 +786,17 @@ function migrateContractorMaster(state) {
   return changed;
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function loadState() {
   const stored = localStorage.getItem(STATE_KEY);
   if (!stored) {
     const state = demoState();
+<<<<<<< HEAD
     migrateContractorMaster(state);
     migrateBoqDynamicFields(state);
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     saveState(state);
     return state;
   }
@@ -714,8 +806,11 @@ function loadState() {
     throw new Error("Project workspace data is invalid. Export or repair the saved project data before continuing.");
   }
   if (ensureMinimumProjectCollections(state)) saveState(state);
+<<<<<<< HEAD
   if (migrateContractorMaster(state)) saveState(state);
   if (migrateBoqDynamicFields(state)) saveState(state);
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   return state;
 }
 
@@ -724,6 +819,17 @@ function saveState(state) {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+<<<<<<< HEAD
+=======
+function readRows(key) {
+  const raw = localStorage.getItem(FINANCE_PREFIX + key);
+  if (!raw) return [];
+  const rows = JSON.parse(raw);
+  if (!Array.isArray(rows)) throw new Error(`Saved ${key} records are invalid.`);
+  return rows;
+}
+
+>>>>>>> 7249f9c (create real-estate inventory)
 function projectName(state, id) {
   return state.projects.find(project => project.id === id)?.name || id || "—";
 }
@@ -735,6 +841,7 @@ function approvedUsage() {
   return Array.isArray(inventory.issues) ? inventory.issues.filter(issue => issue.status === "Approved") : [];
 }
 
+<<<<<<< HEAD
 function issueForLine(line, state) {
   const lineRef = String(line.boqRef || "").trim().toLowerCase();
   const projName = projectName(state, line.projectId);
@@ -745,6 +852,20 @@ function issueForLine(line, state) {
   );
 }
 
+=======
+function issueForLine(line) {
+  return approvedUsage().filter(issue =>
+    issue.boqRef === line.boqRef &&
+    (!issue.projectId || issue.projectId === line.projectId) &&
+    (!issue.project || issue.project === line.projectId || issue.project === projectName(loadState(), line.projectId))
+  );
+}
+
+function actualQty(line) {
+  return issueForLine(line).reduce((sum, issue) => sum + Number(issue.quantity || 0), 0);
+}
+
+>>>>>>> 7249f9c (create real-estate inventory)
 function scopeProgress(state, projectId, tower = "", floor = "", unit = "") {
   const rows = state.milestones.filter(item =>
     (!projectId || item.projectId === projectId) &&
@@ -755,6 +876,7 @@ function scopeProgress(state, projectId, tower = "", floor = "", unit = "") {
   return rows.length ? Math.round(rows.reduce((sum, item) => sum + Number(item.progress || 0), 0) / rows.length) : 0;
 }
 
+<<<<<<< HEAD
 function syncProjectCompletion(state, projectId) {
   const project = state.projects.find(item => item.id === projectId);
   if (!project) return;
@@ -768,6 +890,8 @@ function syncProjectCompletion(state, projectId) {
   }
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function financialSummary() {
   const log = readRows("financial_log");
   const costs = readRows("costs");
@@ -778,9 +902,13 @@ function financialSummary() {
 
 function actualForBudget(budget, costs) {
   return costs.filter(cost => {
+<<<<<<< HEAD
     if (cost.project !== budget.project) return false;
     const isSetupBudget = String(budget.budgetHead || "").trim().toLowerCase() === "project budget";
     if (!isSetupBudget && cost.budgetHead !== budget.budgetHead) return false;
+=======
+    if (cost.project !== budget.project || cost.budgetHead !== budget.budgetHead) return false;
+>>>>>>> 7249f9c (create real-estate inventory)
     if (budget.tower && cost.tower !== budget.tower) return false;
     const period = String(budget.period || "");
     if (/^\d{4}$/.test(period)) return String(cost.date || "").startsWith(period);
@@ -793,6 +921,7 @@ const PROJECT_FIELDS = [
   { key: "name", label: "Project name", required: true },
   { key: "code", label: "Project code", required: true },
   { key: "location", label: "Location", required: true },
+<<<<<<< HEAD
   { key: "landSizeArea", label: "Total area", type: "area", required: true },
   { key: "approvals", label: "Approvals status", required: true },
   { key: "towers", label: "Towers / blocks (comma separated)", required: true },
@@ -821,10 +950,38 @@ const TASK_FIELDS = [
   { key: "title", label: "Task / work order", required: true },
   { key: "scope", label: "Tower / floor / unit", required: true },
   { key: "assignedTo", label: "Assigned engineer", type: "staff", required: true },
+=======
+  { key: "landSize", label: "Land size (acres)", type: "number", min: 0, required: true },
+  { key: "approvals", label: "Approvals status", required: true },
+  { key: "phases", label: "Phases (comma separated)", type: "textarea", wide: true },
+  { key: "towers", label: "Towers / blocks (comma separated)" },
+  { key: "manager", label: "Project manager", required: true },
+  { key: "startDate", label: "Start date", type: "date" },
+  { key: "endDate", label: "Target completion", type: "date" },
+  { key: "budget", label: "Approved budget (৳)", type: "number", min: 0 },
+  { key: "status", label: "Project status", type: "select", options: ["Planning", "In Progress", "On Hold", "Completed"] }
+];
+const MILESTONE_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "name", label: "Milestone", type: "select", options: CONSTRUCTION_TEMPLATE, required: true },
+  { key: "tower", label: "Tower / block", required: true },
+  { key: "floor", label: "Floor / level" },
+  { key: "unit", label: "Unit (optional)" },
+  { key: "owner", label: "Engineer / contractor", required: true },
+  { key: "plannedDate", label: "Planned date", type: "date", required: true },
+  { key: "progress", label: "Progress (%)", type: "number", min: 0, max: 100, required: true }
+];
+const TASK_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "title", label: "Task / work order", required: true },
+  { key: "scope", label: "Tower / floor / unit", required: true },
+  { key: "assignedTo", label: "Assigned engineer", required: true },
+>>>>>>> 7249f9c (create real-estate inventory)
   { key: "contractorId", label: "Contractor", type: "contractor" },
   { key: "dueDate", label: "Due date", type: "date", required: true },
   { key: "dependsOn", label: "Depends on", type: "task" }
 ];
+<<<<<<< HEAD
 
 const CONTRACTOR_FIELDS = [
   { key: "name", label: "Contractor name", required: true },
@@ -845,10 +1002,30 @@ const UPDATE_FIELDS = [
   { key: "labourCount", label: "Labour count", type: "number", unit: "workers", min: 0, required: true },
   { key: "weather", label: "Weather", type: "select", options: ["Clear", "Cloudy", "Rain", "Hot", "Other"] },
   { key: "progress", label: "Milestone progress", type: "number", unit: "%", min: 0, max: 100, required: true },
+=======
+const CONTRACTOR_FIELDS = [
+  { key: "name", label: "Contractor name", required: true },
+  { key: "trade", label: "Trade / specialty", required: true },
+  { key: "contact", label: "Contact", required: true },
+  { key: "contractRef", label: "Contract reference", required: true },
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "contractValue", label: "Contract value (৳)", type: "number", min: 0 },
+  { key: "performance", label: "Performance score (%)", type: "number", min: 0, max: 100 },
+  { key: "status", label: "Status", type: "select", options: ["Active", "On Hold", "Completed"] }
+];
+const UPDATE_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "milestoneId", label: "Milestone", type: "milestone", required: true },
+  { key: "date", label: "Update date", type: "date", required: true },
+  { key: "labourCount", label: "Labour count", type: "number", min: 0, required: true },
+  { key: "weather", label: "Weather", type: "select", options: ["Clear", "Cloudy", "Rain", "Hot", "Other"] },
+  { key: "progress", label: "Milestone progress (%)", type: "number", min: 0, max: 100, required: true },
+>>>>>>> 7249f9c (create real-estate inventory)
   { key: "issues", label: "Issues / delay reasons", type: "textarea", wide: true },
   { key: "materials", label: "Materials used", type: "textarea", wide: true },
   { key: "photo", label: "Photo proof", type: "file", accept: "image/*" }
 ];
+<<<<<<< HEAD
 
 const RISK_FIELDS = [
   { key: "projectId", label: "Project", type: "project", required: true },
@@ -856,10 +1033,19 @@ const RISK_FIELDS = [
   { key: "title", label: "Issue / risk", required: true },
   { key: "severity", label: "Severity", type: "select", options: ["Low", "Medium", "High", "Critical"], required: true },
   { key: "owner", label: "Action owner", type: "staff", required: true },
+=======
+const RISK_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "kind", label: "Issue / risk type", type: "select", options: ["Safety", "Delay", "Shortage", "Quality", "Approval", "Escalation"], required: true },
+  { key: "title", label: "Issue / risk", required: true },
+  { key: "severity", label: "Severity", type: "select", options: ["Low", "Medium", "High", "Critical"], required: true },
+  { key: "owner", label: "Action owner", required: true },
+>>>>>>> 7249f9c (create real-estate inventory)
   { key: "dueDate", label: "Action due date", type: "date", required: true },
   { key: "mitigation", label: "Mitigation / action", type: "textarea", wide: true },
   { key: "status", label: "Status", type: "select", options: ["Open", "In Progress", "Escalated", "Resolved"] }
 ];
+<<<<<<< HEAD
 
 const BOQ_FIELDS = [
   { key: "projectId", label: "Project", type: "project", required: true },
@@ -873,10 +1059,24 @@ const BOQ_FIELDS = [
   { key: "rate", label: "Budget rate (৳)", type: "number", unit: "৳", min: 0, required: true }
 ];
 
+=======
+const BOQ_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "boqRef", label: "BOQ reference", required: true },
+  { key: "itemCode", label: "Inventory item code", required: true },
+  { key: "description", label: "BOQ item", required: true },
+  { key: "tower", label: "Tower / block" },
+  { key: "phase", label: "Phase", required: true },
+  { key: "unit", label: "Unit", required: true },
+  { key: "plannedQty", label: "BOQ quantity", type: "number", min: 0, required: true },
+  { key: "rate", label: "Budget rate (৳)", type: "number", min: 0 }
+];
+>>>>>>> 7249f9c (create real-estate inventory)
 const PARCEL_FIELDS = [
   { key: "projectId", label: "Project", type: "project", required: true },
   { key: "parcel", label: "Land parcel / plot", required: true },
   { key: "customer", label: "Lead / customer", required: true },
+<<<<<<< HEAD
   { key: "area", label: "Area", type: "number", unit: "sq ft", min: 1, required: true },
   { key: "price", label: "Agreed price", type: "number", unit: "৳", min: 0, required: true }
 ];
@@ -894,35 +1094,77 @@ const POLICY_FIELDS = [
   { key: "bookingPercent", label: "Booking recognition", type: "number", unit: "%", min: 0, max: 100, required: true },
   { key: "installmentPercent", label: "Installment recognition", type: "number", unit: "%", min: 0, max: 100, required: true },
   { key: "handoverPercent", label: "Handover recognition", type: "number", unit: "%", min: 0, max: 100, required: true },
+=======
+  { key: "area", label: "Area (sq ft)", type: "number", min: 0, required: true },
+  { key: "price", label: "Agreed price (৳)", type: "number", min: 0, required: true }
+];
+const BUDGET_FIELDS = [
+  { key: "project", label: "Project name", required: true },
+  { key: "tower", label: "Tower / block" },
+  { key: "budgetHead", label: "Budget head", required: true },
+  { key: "period", label: "Period (YYYY or YYYY-MM)", required: true },
+  { key: "budgetAmount", label: "Approved budget (৳)", type: "number", min: 0, required: true }
+];
+const POLICY_FIELDS = [
+  { key: "name", label: "Policy name", required: true },
+  { key: "bookingPercent", label: "Booking recognition (%)", type: "number", min: 0, max: 100, required: true },
+  { key: "installmentPercent", label: "Installment recognition (%)", type: "number", min: 0, max: 100, required: true },
+  { key: "handoverPercent", label: "Handover recognition (%)", type: "number", min: 0, max: 100, required: true },
+>>>>>>> 7249f9c (create real-estate inventory)
   { key: "effectiveFrom", label: "Effective from", type: "date", required: true },
   { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] },
   { key: "notes", label: "Notes", type: "textarea", wide: true }
 ];
+<<<<<<< HEAD
 
 const COST_FIELDS = [
   { key: "projectId", label: "Project", type: "project", required: true },
   { key: "tower", label: "Tower / block", type: "tower" },
+=======
+const COST_FIELDS = [
+  { key: "projectId", label: "Project", type: "project", required: true },
+  { key: "tower", label: "Tower / block" },
+>>>>>>> 7249f9c (create real-estate inventory)
   { key: "unit", label: "Unit (optional)" },
   { key: "phase", label: "Phase", required: true },
   { key: "budgetHead", label: "Budget head", required: true },
   { key: "vendor", label: "Vendor / contractor", required: true },
   { key: "reference", label: "Invoice / source reference", required: true },
+<<<<<<< HEAD
   { key: "amount", label: "Cost amount", type: "number", unit: "৳", min: 0.01, required: true },
   { key: "date", label: "Cost date", type: "date", required: true },
   { key: "note", label: "Note", type: "textarea", wide: true }
 ];
 
+=======
+  { key: "amount", label: "Cost amount (৳)", type: "number", min: 0.01, required: true },
+  { key: "date", label: "Cost date", type: "date", required: true },
+  { key: "note", label: "Note", type: "textarea", wide: true }
+];
+>>>>>>> 7249f9c (create real-estate inventory)
 const REVENUE_FIELDS = [
   { key: "event", label: "Revenue event", type: "select", options: ["Booking", "Installment", "Handover"], required: true },
   { key: "projectId", label: "Project", type: "project", required: true },
   { key: "unit", label: "Unit / parcel reference" },
   { key: "customer", label: "Customer", required: true },
   { key: "reference", label: "Booking / installment reference", required: true },
+<<<<<<< HEAD
   { key: "amount", label: "Event amount", type: "number", unit: "৳", min: 0.01, required: true }
+=======
+  { key: "amount", label: "Event amount (৳)", type: "number", min: 0.01, required: true }
+];
+
+const SECTION_LABELS = [
+  ["overview", "Overview"], ["projects", "Project Setup"], ["milestones", "Milestones"],
+  ["tasks", "Tasks & Work Orders"], ["contractors", "Contractors"], ["updates", "Daily Site Updates"],
+  ["risks", "Issue / Risk Register"], ["boq", "BOQ Tracking"], ["parcels", "Land Sales"],
+  ["finance", "Financials"], ["reports", "Project Reports"]
+>>>>>>> 7249f9c (create real-estate inventory)
 ];
 
 export async function initProjectWorkspace(root, roleId, user, moduleId = "projects", startSection = "") {
   let state = loadState();
+<<<<<<< HEAD
   syncProjectSetupBudgets(state);
   seedFinanceDemo(state);
   ensureBookedParcelFinance(state);
@@ -981,17 +1223,40 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
   const refresh = () => {
     state = loadState();
     syncProjectSetupBudgets(state);
+=======
+  seedFinanceDemo(state);
+  ensureBookedParcelFinance(state);
+  state = loadState();
+  let activeSection = startSection || (moduleId === "milestones" ? "milestones" : moduleId === "land-sales" ? "parcels" : "overview");
+  let notice = "";
+  const can = (module, action) => permissions.can(roleId, module, action);
+  const canCreate = can(moduleId, "create");
+
+  const refresh = () => {
+    state = loadState();
+>>>>>>> 7249f9c (create real-estate inventory)
     root.innerHTML = renderPage();
     bindPage();
   };
 
   function renderPage() {
+<<<<<<< HEAD
     const meta = SECTION_META[activeSection] || SECTION_META.overview;
     const pageTitle = activeSection === "parcels" && moduleId === "land-sales" ? "Land Sale Progress" : meta.title;
+=======
+    const pageTitle = moduleId === "milestones" ? "Project Milestones" : moduleId === "land-sales" ? "Land Sale Progress" : "Project Management";
+    const visibleSections = moduleId === "land-sales"
+      ? SECTION_LABELS.filter(([id]) => id === "parcels")
+      : moduleId === "milestones"
+      ? SECTION_LABELS.filter(([id]) => ["overview", "milestones", "tasks", "updates", "risks", "boq", "reports"].includes(id))
+      : SECTION_LABELS;
+    const tabs = visibleSections.map(([id, label]) => `<button class="pw-tab ${activeSection === id ? "is-active" : ""}" type="button" data-section="${id}">${esc(label)}</button>`).join("");
+>>>>>>> 7249f9c (create real-estate inventory)
     const overallProgress = scopeProgress(state, "");
     const pendingApprovals = state.milestones.filter(item => item.progress >= 100 && item.status !== "Completed").length;
     const activeRisks = state.risks.filter(risk => risk.status !== "Resolved").length;
     const totalCost = financialSummary().costs.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+<<<<<<< HEAD
     const canExport = canPerm(activeSection, "export");
     const actions = `${canExport ? '<button class="pw-button pw-light" data-action="export">Export CSV</button>' : ""}${sectionAddButton()}`;
 
@@ -1001,6 +1266,16 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         <div class="pw-toolbar">${actions}</div>
       </header>
       ${notice ? `<div class="pw-notice" role="status" aria-live="polite">${esc(notice)}</div>` : '<div class="pw-notice" role="status" aria-live="polite"></div>'}
+=======
+    const actions = `${can(moduleId, "export") ? '<button class="pw-button pw-light" data-action="export">Export CSV</button>' : ""}${sectionAddButton()}`;
+    return `<section class="pw-page">
+      <header class="pw-header">
+        <div><span class="pw-eyebrow">REAL ESTATE ERP / PROJECT DELIVERY</span><h1>${esc(pageTitle)}</h1><p>Construction, land-sale, approval and project financial progress in one workspace.</p></div>
+        <div class="pw-toolbar">${actions}</div>
+      </header>
+      <nav class="pw-tabs" aria-label="Project workflow sections">${tabs}</nav>
+      <div class="pw-notice" role="status" aria-live="polite">${esc(notice)}</div>
+>>>>>>> 7249f9c (create real-estate inventory)
       ${activeSection === "overview" ? renderOverview(overallProgress, pendingApprovals, activeRisks, totalCost) : ""}
       ${activeSection === "projects" ? renderProjects() : ""}
       ${activeSection === "milestones" ? renderMilestones() : ""}
@@ -1012,12 +1287,17 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       ${activeSection === "parcels" ? renderParcels() : ""}
       ${activeSection === "finance" ? renderFinance() : ""}
       ${activeSection === "reports" ? renderReports() : ""}
+<<<<<<< HEAD
       ${activeSection === "approval-gate" ? renderApprovalGate() : ""}
       <p class="pw-footnote">All project sections share the same browser-local store. Financial postings append to the shared accounting log.</p>
+=======
+      <p class="pw-footnote">Project workflow and demo records are saved in this browser. Finance postings use the shared append-only accounting log; this prototype is not a production ERP database.</p>
+>>>>>>> 7249f9c (create real-estate inventory)
     </section>`;
   }
 
   function sectionAddButton() {
+<<<<<<< HEAD
     const actions = {
       projects: ["project", "＋ Add project", "projects"],
       milestones: ["milestone", "＋ Add milestone", "milestones"],
@@ -1099,6 +1379,51 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     </div>
     ${renderProgressScopes()}
     <section class="pw-panel"><header class="pw-panel-head"><div><h2>Land-sale pipeline</h2><p>Lead → Negotiation → Legal Check → Booking → Sold</p></div>${permissions.canPage(roleId, "project-land-sales") ? '<button class="pw-button pw-light" data-nav="project-land-sales">Open parcels</button>' : ""}</header>${renderLandSummary()}</section>`;
+=======
+    if (!canCreate) return "";
+    const actions = {
+      projects: ["project", "＋ Add project"],
+      milestones: ["milestone", "＋ Add milestone"],
+      tasks: ["task", "＋ New work order"],
+      contractors: ["contractor", "＋ Add contractor"],
+      updates: ["update", "＋ Daily update"],
+      risks: ["risk", "＋ Log issue / risk"],
+      boq: ["boq", "＋ Add BOQ line"],
+      parcels: ["parcel", "＋ Add land lead"],
+      finance: ["cost", "＋ Record project cost"]
+    };
+    const selected = actions[activeSection];
+    if (!selected) return "";
+    if (activeSection === "finance" && !permissions.can(roleId, "project-costing", "create")) return "";
+    return `<button class="pw-button pw-primary" data-action="add" data-kind="${selected[0]}">${selected[1]}</button>`;
+  }
+
+  function renderOverview(overallProgress, pendingApprovals, activeRisks, totalCost) {
+    return `<div class="pw-kpis">
+      ${kpi("Projects", state.projects.length, "Active portfolio")}
+      ${kpi("Construction progress", `${overallProgress}%`, "Weighted milestone average")}
+      ${kpi("Approval gates", pendingApprovals, "Awaiting staged approvals")}
+      ${kpi("Open risks", activeRisks, "Requires action owner")}
+      ${kpi("Actual project costs", money(totalCost), "Posted to financial log")}
+    </div>
+    <div class="pw-grid-two">
+      <section class="pw-panel"><header class="pw-panel-head"><div><h2>Project progress</h2><p>Milestone completion by project, tower and floor</p></div><button class="pw-button pw-light" data-section="milestones">View milestones</button></header>
+        <div class="pw-project-progress">${state.projects.map(project => {
+          const progress = scopeProgress(state, project.id);
+          return `<article class="pw-progress-card"><div class="pw-split"><strong>${esc(project.name)}</strong><span>${progress}%</span></div><div class="pw-progress"><i style="width:${progress}%"></i></div><small>${esc(project.location)} · Target ${esc(project.endDate || "—")}</small></article>`;
+        }).join("")}</div>
+      </section>
+      <section class="pw-panel"><header class="pw-panel-head"><div><h2>Approval gate queue</h2><p>Engineer → Project Manager → Management</p></div></header>
+        ${state.milestones.filter(item => item.progress >= 100 && item.status !== "Completed").slice(0, 5).map(item => {
+          const next = APPROVAL_STEPS[item.approvals?.length || 0];
+          return `<article class="pw-queue-row"><div><strong>${esc(item.name)} · ${esc(item.tower || "Project")}</strong><small>${esc(projectName(state, item.projectId))} · awaiting ${esc(next?.label || "review")}</small></div><span class="pw-badge warning">${esc(item.status)}</span></article>`;
+        }).join("") || '<p class="pw-empty">No milestone is waiting for approval.</p>'}
+      </section>
+    </div>
+    ${renderProgressScopes()}
+    <div class="pw-grid-two"><section class="pw-panel"><header class="pw-panel-head"><div><h2>Land-sale pipeline</h2><p>Lead → Negotiation → Legal check → Booking → Sold</p></div><button class="pw-button pw-light" data-section="parcels">Open parcels</button></header>${renderLandSummary()}</section>
+    <section class="pw-panel"><header class="pw-panel-head"><div><h2>Open project risks</h2><p>Safety, delay, shortage and escalation</p></div><button class="pw-button pw-light" data-section="risks">Open register</button></header>${state.risks.filter(item => item.status !== "Resolved").slice(0, 4).map(item => `<article class="pw-queue-row"><div><strong>${esc(item.title)}</strong><small>${esc(projectName(state, item.projectId))} · owner ${esc(item.owner)}</small></div><span class="pw-badge ${item.severity === "High" || item.severity === "Critical" ? "danger" : "warning"}">${esc(item.severity)}</span></article>`).join("") || '<p class="pw-empty">No active risks.</p>'}</section></div>`;
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   function renderProgressScopes() {
@@ -1112,6 +1437,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     });
     const rows = [...groups.values()].map(group => {
       const progress = Math.round(group.progress / group.count);
+<<<<<<< HEAD
       return `<tr><td>${esc(projectName(state, group.projectId))}</td><td>${esc(group.tower || "Project")}</td><td>${esc(group.floor || "All floors")}</td><td>${progressCell(progress)}</td></tr>`;
     }).join("");
     return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>Progress by scope</h2><p>Computed from milestone progress across projects, towers and floors</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Tower / block</th><th>Floor / level</th><th>Progress</th></tr></thead><tbody>${rows || emptyRow(4, "No milestone scope records yet.")}</tbody></table></div></section>`;
@@ -1434,10 +1760,80 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       ${renderFilterBar({ statuses: LAND_STAGES, statusLabel: "All Stages", searchPlaceholder: "Search plot, customer, project..." })}
       <div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Parcel / project</th><th>Lead / customer</th><th>Agreed value</th><th>Pipeline progress</th><th>Current stage</th><th>Next step</th></tr></thead><tbody>${rows || emptyRow(6, "No land parcels yet — Add land lead")}</tbody></table></div>
     </section>`;
+=======
+      return `<tr><td>${esc(projectName(state, group.projectId))}</td><td>${esc(group.tower || "Project")}</td><td>${esc(group.floor || "All floors")}</td><td><div class="pw-progress"><i style="width:${progress}%"></i></div> ${progress}%</td></tr>`;
+    }).join("");
+    return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>Progress by scope</h2><p>Computed from the latest milestone progress, not manually entered project totals</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Tower / block</th><th>Floor / level</th><th>Progress</th></tr></thead><tbody>${rows || emptyRow(4)}</tbody></table></div></section>`;
+  }
+
+  function renderProjects() {
+    return panel("Project Setup", "Location, land size, approvals, phases, ownership and timeline.", ["Project", "Location", "Land acres", "Approvals", "Phases", "Timeline", "Progress", "Status", "Actions"],
+      state.projects.map(project => `<tr><td><strong>${esc(project.name)}</strong><small>${esc(project.code)}</small></td><td>${esc(project.location)}</td><td>${esc(project.landSize)}</td><td>${esc(project.approvals)}</td><td>${esc(project.phases)}</td><td>${esc(project.startDate)} – ${esc(project.endDate)}</td><td>${progressCell(scopeProgress(state, project.id))}</td><td>${badge(project.status)}</td><td>${editButton("project", project.id)}</td></tr>`).join(""));
+  }
+
+  function renderMilestones() {
+    const rows = state.milestones.map(item => {
+      const next = APPROVAL_STEPS[item.approvals?.length || 0];
+      const canApprove = item.progress >= 100 && item.status !== "Completed" && next?.role === roleId;
+      return `<tr><td><strong>${esc(item.name)}</strong><small>${esc(item.owner)}</small></td><td>${esc(projectName(state, item.projectId))}</td><td>${esc(item.tower || "—")} / ${esc(item.floor || "—")} ${item.unit ? `· ${esc(item.unit)}` : ""}</td><td>${esc(item.plannedDate || "—")}</td><td>${progressCell(item.progress)}</td><td>${badge(item.status)}</td><td>${approvalTrack(item.approvals)}</td><td>${canApprove ? `<button class="pw-button pw-small pw-primary" data-action="approve" data-id="${esc(item.id)}">Approve as ${esc(next.label)}</button> <button class="pw-button pw-small pw-light" data-action="reject" data-id="${esc(item.id)}">Request changes</button>` : "—"}</td></tr>`;
+    }).join("");
+    return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>Milestone plan & approval gate</h2><p>Completion requires sequential Engineer → Project Manager → Management approval.</p></div><button class="pw-button pw-light" data-action="template">Load construction template</button></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Milestone / owner</th><th>Project</th><th>Tower / level / unit</th><th>Planned date</th><th>Progress</th><th>Status</th><th>Approval trail</th><th>Gate action</th></tr></thead><tbody>${rows || emptyRow(8)}</tbody></table></div></section>`;
+  }
+
+  function renderTasks() {
+    const rows = state.tasks.map(task => {
+      const dependency = state.tasks.find(item => item.id === task.dependsOn);
+      const blocked = dependency && dependency.status !== "Completed";
+      const canMove = can(moduleId, "edit") && task.status !== "Completed" && !blocked;
+      return `<tr><td><strong>${esc(task.title)}</strong><small>${esc(task.scope)}</small></td><td>${esc(projectName(state, task.projectId))}</td><td>${esc(task.assignedTo)}</td><td>${esc(state.contractors.find(item => item.id === task.contractorId)?.name || "—")}</td><td>${esc(task.dueDate)}</td><td>${esc(dependency?.title || "—")}${blocked ? '<small class="pw-text-danger">Dependency incomplete</small>' : ""}</td><td>${badge(task.status)}</td><td>${canMove ? `<button class="pw-button pw-small pw-light" data-action="task-next" data-id="${esc(task.id)}">${task.status === "Open" ? "Start" : "Complete"}</button>` : "—"}</td></tr>`;
+    }).join("");
+    return panel("Tasks & Work Orders", "Assign work to engineers and contractors with due dates and dependency checks.", ["Task / work order", "Project", "Engineer", "Contractor", "Due", "Dependency", "Status", "Action"], rows);
+  }
+
+  function renderContractors() {
+    const rows = state.contractors.map(contractor => `<tr><td><strong>${esc(contractor.name)}</strong><small>${esc(contractor.trade)}</small></td><td>${esc(contractor.contact)}</td><td>${esc(contractor.contractRef)}</td><td>${esc(projectName(state, contractor.projectId))}</td><td>${money(contractor.contractValue)}</td><td>${money(contractor.approvedBillAmount || 0)}</td><td>${contractor.performance}%</td><td>${(contractor.measurementBills || []).length} bill(s)</td><td>${editButton("contractor", contractor.id)} ${can(moduleId, "edit") ? `<button class="pw-button pw-small pw-light" data-action="bill" data-id="${esc(contractor.id)}">Measure bill</button>` : ""}</td></tr>`).join("");
+    return panel("Contractor Management", "Profiles, contracts, approved measurement bills and performance tracking.", ["Contractor / trade", "Contact", "Contract", "Project", "Contract value", "Approved bills", "Performance", "Bills", "Actions"], rows);
+  }
+
+  function renderUpdates() {
+    const rows = [...state.siteUpdates].sort((a, b) => b.date.localeCompare(a.date)).map(update => {
+      const milestone = state.milestones.find(item => item.id === update.milestoneId);
+      const image = update.photoData ? `<a href="${esc(update.photoData)}" target="_blank" rel="noopener"><img class="pw-photo" src="${esc(update.photoData)}" alt="Site proof: ${esc(update.photoName)}"></a>` : esc(update.photoName || "No photo");
+      return `<tr><td>${esc(update.date)}</td><td>${esc(projectName(state, update.projectId))}</td><td>${esc(milestone?.name || "—")} · ${esc(update.tower || "—")} / ${esc(update.floor || "—")}</td><td>${update.labourCount}</td><td>${esc(update.weather)}</td><td>${esc(update.materials)}</td><td>${esc(update.issues)}</td><td>${progressCell(update.progress)}</td><td>${image}</td></tr>`;
+    }).join("");
+    return panel("Daily Site Updates", "Labour, weather, issues, materials used and photo proof. Each update refreshes its milestone progress.", ["Date", "Project", "Milestone / scope", "Labour", "Weather", "Materials used", "Issues / delay", "Progress", "Photo"], rows);
+  }
+
+  function renderRisks() {
+    const rows = state.risks.map(risk => `<tr><td>${esc(risk.kind)}</td><td><strong>${esc(risk.title)}</strong><small>${esc(risk.mitigation)}</small></td><td>${esc(projectName(state, risk.projectId))}</td><td>${badge(risk.severity)}</td><td>${esc(risk.owner)}</td><td>${esc(risk.dueDate)}</td><td>${badge(risk.status)}</td><td>${editButton("risk", risk.id)} ${risk.status !== "Resolved" ? `<button class="pw-button pw-small pw-light" data-action="resolve-risk" data-id="${esc(risk.id)}">Resolve</button>` : ""}</td></tr>`).join("");
+    return panel("Issue / Risk Register", "Track safety, delays, material shortages and escalations with an action owner.", ["Type", "Issue / mitigation", "Project", "Severity", "Owner", "Due", "Status", "Actions"], rows);
+  }
+
+  function renderBoq() {
+    const rows = state.boq.map(line => {
+      const issues = issueForLine(line);
+      const actual = issues.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+      const wastage = issues.reduce((sum, item) => sum + Number(item.wastageQty || 0), 0);
+      const variance = actual - Number(line.plannedQty || 0);
+      return `<tr><td>${esc(line.boqRef)}</td><td><strong>${esc(line.description)}</strong><small>${esc(line.itemCode)}</small></td><td>${esc(projectName(state, line.projectId))}</td><td>${esc(line.tower || "—")} · ${esc(line.phase)}</td><td>${line.plannedQty} ${esc(line.unit)}</td><td>${actual} ${esc(line.unit)}<small>${issues.length} approved issue(s)</small></td><td class="${variance > 0 ? "pw-text-danger" : ""}">${variance > 0 ? "+" : ""}${variance} ${esc(line.unit)}</td><td>${wastage} ${esc(line.unit)}</td><td>${editButton("boq", line.id)}</td></tr>`;
+    }).join("");
+    return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>BOQ vs actual usage</h2><p>Actuals read only approved material issue notes from Inventory, matched by BOQ reference.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>BOQ ref</th><th>Item / code</th><th>Project</th><th>Scope</th><th>BOQ quantity</th><th>Issued actual</th><th>Variance</th><th>Reported wastage</th><th>Actions</th></tr></thead><tbody>${rows || emptyRow(9)}</tbody></table></div><p class="pw-footnote">Pending/rejected inventory issues are excluded. BOQ reference must match the issue note’s consumption reference.</p></section>`;
+  }
+
+  function renderParcels() {
+    const rows = state.parcels.map(parcel => {
+      const step = LAND_STAGES.indexOf(parcel.stage);
+      const next = LAND_STAGES[step + 1];
+      const canMove = can("sales-bookings", "edit") || can("land-sales", "edit") || can(moduleId, "edit");
+      return `<tr><td><strong>${esc(parcel.parcel)}</strong><small>${esc(projectName(state, parcel.projectId))} · ${Number(parcel.area).toLocaleString()} sq ft</small></td><td>${esc(parcel.customer)}</td><td>${money(parcel.price)}</td><td><div class="pw-stage-track">${LAND_STAGES.map((stage, index) => `<span class="${index <= step ? "done" : ""}">${esc(stage)}</span>`).join("")}</div></td><td>${badge(parcel.stage)}</td><td>${next && canMove ? `<button class="pw-button pw-small pw-primary" data-action="land-next" data-id="${esc(parcel.id)}">Move to ${esc(next)}</button>` : "—"}</td></tr>`;
+    }).join("");
+    return panel("Land Sale Progress", "Move parcels through Lead → Negotiation → Legal Check → Booking → Sold.", ["Parcel / project", "Lead / customer", "Agreed value", "Progress", "Current stage", "Next step"], rows);
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   function renderFinance() {
     const finance = financialSummary();
+<<<<<<< HEAD
     const canCost = permissions.can(roleId, "project-financials", "create") || permissions.can(roleId, "project-costing", "create");
     const canBudget = permissions.can(roleId, "project-financials", "create") || permissions.can(roleId, "budgets", "create");
     const canRevenue = permissions.can(roleId, "project-financials", "create") || permissions.can(roleId, "revenue-recognition", "create");
@@ -1458,29 +1854,51 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     );
 
     const budgetRows = filteredBudgets.map(budget => {
+=======
+    const canCost = permissions.can(roleId, "project-costing", "create");
+    const canBudget = permissions.can(roleId, "budgets", "create");
+    const canRevenue = permissions.can(roleId, "revenue-recognition", "create");
+    const budgetRows = finance.budgets.map(budget => {
+>>>>>>> 7249f9c (create real-estate inventory)
       const actual = actualForBudget(budget, finance.costs);
       const variance = Number(budget.budgetAmount || 0) - actual;
       return `<tr><td>${esc(budget.project)}</td><td>${esc(budget.tower || "All")}</td><td>${esc(budget.budgetHead)}</td><td>${esc(budget.period)}</td><td>${money(budget.budgetAmount)}</td><td>${money(actual)}</td><td class="${variance < 0 ? "pw-text-danger" : "pw-text-good"}">${money(variance)}</td></tr>`;
     }).join("");
+<<<<<<< HEAD
     const costRows = filteredCosts.slice(0, 40).map(cost => `<tr><td>${esc(cost.date)}</td><td>${esc(cost.project)}</td><td>${esc(cost.tower || "—")} · ${esc(cost.phase || "—")}</td><td>${esc(cost.budgetHead || "—")}</td><td>${esc(cost.reference || "—")}</td><td>${money(cost.amount)}</td></tr>`).join("");
     const logRows = filteredLog.slice(0, 30).map(entry => `<tr><td>${esc(entry.date)}</td><td>${esc(entry.reference)}</td><td>${esc(entry.project || "—")}</td><td>${esc(entry.tower || "—")} · ${esc(entry.unit || "—")}</td><td>${esc(entry.customer || entry.vendor || "—")}</td><td>${esc(entry.account)}</td><td>${money(entry.debit)}</td><td>${money(entry.credit)}</td><td>${entry.immutable ? '<span class="pw-badge success">Immutable</span>' : '<span class="pw-badge warning">Review</span>'}</td></tr>`).join("");
     const policy = finance.policies.find(item => item.status === "Active");
     const soldCount = state.parcels.filter(item => item.stage === "Sold").length;
 
+=======
+    const costRows = finance.costs.slice(0, 40).map(cost => `<tr><td>${esc(cost.date)}</td><td>${esc(cost.project)}</td><td>${esc(cost.tower || "—")} · ${esc(cost.phase || "—")}</td><td>${esc(cost.budgetHead || "—")}</td><td>${esc(cost.reference || "—")}</td><td>${money(cost.amount)}</td></tr>`).join("");
+    const logRows = finance.log.slice(0, 30).map(entry => `<tr><td>${esc(entry.date)}</td><td>${esc(entry.reference)}</td><td>${esc(entry.project || "—")}</td><td>${esc(entry.tower || "—")} · ${esc(entry.unit || "—")}</td><td>${esc(entry.customer || entry.vendor || "—")}</td><td>${esc(entry.account)}</td><td>${money(entry.debit)}</td><td>${money(entry.credit)}</td><td>${entry.immutable ? '<span class="pw-badge success">Immutable</span>' : '<span class="pw-badge warning">Review</span>'}</td></tr>`).join("");
+    const policy = finance.policies.find(item => item.status === "Active");
+    const progress = state.parcels.filter(item => item.stage === "Sold").length;
+>>>>>>> 7249f9c (create real-estate inventory)
     return `${canBudget || canRevenue ? `<div class="pw-finance-actions">
       ${canBudget ? '<button class="pw-button pw-primary" data-action="add" data-kind="budget">＋ Set project budget</button>' : ""}
       ${canRevenue ? '<button class="pw-button pw-primary" data-action="add" data-kind="policy">＋ Configure revenue policy</button><button class="pw-button pw-light" data-action="add" data-kind="revenue">Recognize booking / installment / handover</button>' : ""}
     </div>` : ""}
+<<<<<<< HEAD
     <div class="pw-kpis">${kpi("Posted costs", money(finance.costs.reduce((sum, item) => sum + Number(item.amount || 0), 0)), "By project and tower")}${kpi("Financial events", finance.log.length, "Append-only log entries")}${kpi("Budget lines", finance.budgets.length, "Includes Project Setup sync")}${kpi("Active revenue policy", policy?.name || "Not configured", policy ? `${policy.bookingPercent}% / ${policy.installmentPercent}% / ${policy.handoverPercent}%` : "Configure to recognize")}</div>
     <section class="pw-panel">${renderFilterBar({ searchPlaceholder: "Search budget, cost reference, account..." })}<header class="pw-panel-head"><div><h2>Budget vs Actual</h2><p>Includes synced Project Setup budgets (BUD-SETUP-*) and head-level budgets.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Tower</th><th>Budget head</th><th>Period</th><th>Budget</th><th>Actual</th><th>Variance</th></tr></thead><tbody>${budgetRows || emptyRow(7, "No budget lines yet.")}</tbody></table></div></section>
     <section class="pw-panel"><header class="pw-panel-head"><div><h2>Project costing</h2><p>Every posted expense is classified by project, tower, phase and budget head.</p></div>${canCost ? '<button class="pw-button pw-light" data-action="add" data-kind="cost">＋ Record cost</button>' : ""}</header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Date</th><th>Project</th><th>Tower / phase</th><th>Budget head</th><th>Reference</th><th>Amount</th></tr></thead><tbody>${costRows || emptyRow(6, "No project costs recorded yet.")}</tbody></table></div></section>
     <section class="pw-panel"><header class="pw-panel-head"><div><h2>Immutable Financial Log</h2><p>Entries cannot be edited or deleted; corrections must be posted as reversals.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Date</th><th>Reference</th><th>Project</th><th>Tower / unit</th><th>Customer / vendor</th><th>Account</th><th>Debit</th><th>Credit</th><th>Control</th></tr></thead><tbody>${logRows || emptyRow(9, "No financial log entries yet.")}</tbody></table></div></section>
     <p class="pw-note">${soldCount} land parcel(s) sold. Revenue policy: ${esc(policy?.name || "No active policy")}.</p>`;
+=======
+    <div class="pw-kpis">${kpi("Posted costs", money(finance.costs.reduce((sum, item) => sum + Number(item.amount || 0), 0)), "By project and tower")}${kpi("Financial events", finance.log.length, "Append-only log entries")}${kpi("Budget lines", finance.budgets.length, "Actuals from posted costs")}${kpi("Active revenue policy", policy?.name || "Not configured", policy ? `${policy.bookingPercent}% / ${policy.installmentPercent}% / ${policy.handoverPercent}%` : "Configure to recognize")}</div>
+    <section class="pw-panel"><header class="pw-panel-head"><div><h2>Budget vs Actual</h2><p>Actual cost is matched by project, tower, budget head and period.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Tower</th><th>Budget head</th><th>Period</th><th>Budget</th><th>Actual</th><th>Variance</th></tr></thead><tbody>${budgetRows || emptyRow(7)}</tbody></table></div></section>
+    <section class="pw-panel"><header class="pw-panel-head"><div><h2>Project costing</h2><p>Every posted expense is classified by project, tower, phase and budget head.</p></div>${canCost ? '<button class="pw-button pw-light" data-action="add" data-kind="cost">＋ Record cost</button>' : ""}</header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Date</th><th>Project</th><th>Tower / phase</th><th>Budget head</th><th>Reference</th><th>Amount</th></tr></thead><tbody>${costRows || emptyRow(6)}</tbody></table></div></section>
+    <section class="pw-panel"><header class="pw-panel-head"><div><h2>Immutable Financial Log</h2><p>Entries cannot be edited or deleted; corrections must be posted as reversals.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Date</th><th>Reference</th><th>Project</th><th>Tower / unit</th><th>Customer / vendor</th><th>Account</th><th>Debit</th><th>Credit</th><th>Control</th></tr></thead><tbody>${logRows || emptyRow(9)}</tbody></table></div></section>
+    <p class="pw-note">${progress} land parcel(s) sold. Revenue policy: ${esc(policy?.name || "No active policy")}.</p>`;
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   function renderReports() {
     const finance = financialSummary();
     const todayDate = new Date(`${today()}T00:00:00`);
+<<<<<<< HEAD
     const filteredProjects = state.projects.filter(project =>
       matchesFilters(project, {
         projectField: "id",
@@ -1523,6 +1941,21 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       <div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Progress</th><th>Late milestones</th><th>Delay reasons</th><th>Actual / Project Setup Budget</th><th>Cost variance</th><th>Completion forecast*</th></tr></thead><tbody>${reportRows || emptyRow(7, "No matching projects found.")}</tbody></table></div>
       <p class="pw-footnote">* Budget uses the single source of truth from Project Setup (synced as BUD-SETUP-*). Forecast extrapolates elapsed days against milestone progress.</p>
     </section>`;
+=======
+    const reportRows = state.projects.map(project => {
+      const progress = scopeProgress(state, project.id);
+      const costs = finance.costs.filter(item => item.project === project.name).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const budget = finance.budgets.filter(item => item.project === project.name).reduce((sum, item) => sum + Number(item.budgetAmount || 0), 0);
+      const late = state.milestones.filter(item => item.projectId === project.id && item.status !== "Completed" && item.plannedDate && new Date(`${item.plannedDate}T00:00:00`) < todayDate).length;
+      const delays = state.risks.filter(item => item.projectId === project.id && item.kind === "Delay" && item.status !== "Resolved").map(item => item.title).join("; ");
+      const start = new Date(`${project.startDate || today()}T00:00:00`);
+      const elapsedDays = Math.max(1, Math.ceil((todayDate - start) / 86400000));
+      const forecastDate = progress > 0 ? new Date(todayDate.getTime() + elapsedDays * ((100 - progress) / progress) * 86400000).toISOString().slice(0, 10) : "Not enough data";
+      const variance = budget - costs;
+      return `<tr><td><strong>${esc(project.name)}</strong><small>${esc(project.code)}</small></td><td>${progressCell(progress)}</td><td>${late}</td><td>${esc(delays || "—")}</td><td>${money(costs)} / ${money(budget)}</td><td class="${variance < 0 ? "pw-text-danger" : ""}">${money(variance)}</td><td>${esc(forecastDate)}</td></tr>`;
+    }).join("");
+    return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>Project delivery report</h2><p>Timeline, delay reasons, cost variance and completion forecast.</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr><th>Project</th><th>Progress</th><th>Late milestones</th><th>Delay reasons</th><th>Actual / budget</th><th>Cost variance</th><th>Completion forecast*</th></tr></thead><tbody>${reportRows || emptyRow(7)}</tbody></table></div><p class="pw-footnote">* Forecast extrapolates elapsed calendar days against current average milestone progress; it is an operational estimate, not a committed completion date.</p></section>`;
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   function renderLandSummary() {
@@ -1533,6 +1966,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     }).join("") || '<p class="pw-empty">No land parcels yet.</p>';
   }
 
+<<<<<<< HEAD
   function kpi(label, value, note) {
     return `<article class="pw-kpi"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`;
   }
@@ -1545,6 +1979,18 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       : /risk|hold|change|required|negotiation|pending|awaiting|high|critical|escalated/i.test(String(value))
       ? "warning"
       : "";
+=======
+  function panel(title, subtitle, headers, rows) {
+    return `<section class="pw-panel"><header class="pw-panel-head"><div><h2>${esc(title)}</h2><p>${esc(subtitle)}</p></div></header><div class="pw-table-wrap"><table class="pw-table"><thead><tr>${headers.map(item => `<th>${esc(item)}</th>`).join("")}</tr></thead><tbody>${rows || emptyRow(headers.length)}</tbody></table></div></section>`;
+  }
+
+  function kpi(label, value, note) {
+    return `<article class="pw-kpi"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`;
+  }
+  function emptyRow(columns) { return `<tr><td class="pw-empty" colspan="${columns}">No records yet.</td></tr>`; }
+  function badge(value) {
+    const tone = /completed|approved|sold|resolved|active/i.test(String(value)) ? "success" : /risk|hold|change|required|negotiation|pending|high|critical|escalated/i.test(String(value)) ? "warning" : "";
+>>>>>>> 7249f9c (create real-estate inventory)
     return `<span class="pw-badge ${tone}">${esc(value || "—")}</span>`;
   }
   function progressCell(value) {
@@ -1554,6 +2000,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
   function approvalTrack(approvals = []) {
     return `<div class="pw-approval-track">${APPROVAL_STEPS.map((step, index) => `<span class="${approvals[index]?.role === step.role ? "approved" : ""}">${esc(step.label)}</span>`).join("")}</div>`;
   }
+<<<<<<< HEAD
   function editButton(kind, id, section) {
     return canPerm(section, "edit")
       ? `<button class="pw-button pw-small pw-light" data-action="edit" data-kind="${kind}" data-id="${esc(id)}">Edit</button>`
@@ -1585,11 +2032,24 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       refresh();
     });
 
+=======
+  function editButton(kind, id) {
+    return can(moduleId, "edit") ? `<button class="pw-button pw-small pw-light" data-action="edit" data-kind="${kind}" data-id="${esc(id)}">Edit</button>` : "—";
+  }
+
+  function bindPage() {
+    root.querySelectorAll("[data-section]").forEach(button => button.addEventListener("click", () => {
+      activeSection = button.dataset.section;
+      notice = "";
+      refresh();
+    }));
+>>>>>>> 7249f9c (create real-estate inventory)
     root.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click", () => {
       const { action, kind, id } = button.dataset;
       try {
         if (action === "add") openForm(kind);
         else if (action === "edit") openForm(kind, findRecord(kind, id));
+<<<<<<< HEAD
         else if (action === "approve-modal") openGateDecisionModal(id, "Approve");
         else if (action === "reject-modal") openGateDecisionModal(id, "Reject");
         else if (action === "task-next") moveTask(id);
@@ -1604,6 +2064,18 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         else if (action === "export") exportCurrent();
       } catch (error) {
         showNotice(error.message || "Unable to complete that action.", true);
+=======
+        else if (action === "approve") approveMilestone(id);
+        else if (action === "reject") rejectMilestone(id);
+        else if (action === "task-next") moveTask(id);
+        else if (action === "resolve-risk") resolveRisk(id);
+        else if (action === "land-next") advanceParcel(id);
+        else if (action === "template") chooseTemplateProject();
+        else if (action === "bill") openBillForm(id);
+        else if (action === "export") exportCurrent();
+      } catch (error) {
+        showNotice(error.message || "Unable to complete that action.");
+>>>>>>> 7249f9c (create real-estate inventory)
       }
     }));
   }
@@ -1611,8 +2083,13 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
   function findRecord(kind, id) {
     const source = {
       project: state.projects, milestone: state.milestones, task: state.tasks,
+<<<<<<< HEAD
       contractor: state.contractors, update: state.siteUpdates, risk: state.risks,
       boq: state.boq, parcel: state.parcels
+=======
+      contractor: state.contractors, risk: state.risks, boq: state.boq,
+      parcel: state.parcels
+>>>>>>> 7249f9c (create real-estate inventory)
     }[kind];
     return source?.find(item => item.id === id) || null;
   }
@@ -1626,6 +2103,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     }[kind] || [];
   }
 
+<<<<<<< HEAD
   function projectTowers(projectId) {
     if (!projectId) return [];
     const proj = state.projects.find(item => item.id === projectId) || state.projects[0];
@@ -1976,6 +2454,60 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
           data[field.key] = field.type === "number" ? Number(input.value || 0) : String(input.value || "").trim();
         });
 
+=======
+  function fieldOptions(field) {
+    if (field.type === "project") return state.projects.map(item => ({ value: item.id, label: item.name }));
+    if (field.type === "contractor") return state.contractors.map(item => ({ value: item.id, label: item.name }));
+    if (field.type === "milestone") return state.milestones.map(item => ({ value: item.id, label: `${item.name} · ${projectName(state, item.projectId)} · ${item.tower || "Project"}` }));
+    if (field.type === "task") return state.tasks.filter(item => item.status !== "Completed").map(item => ({ value: item.id, label: `${item.title} (${item.status})` }));
+    return (field.options || []).map(value => ({ value, label: value }));
+  }
+
+  function fieldMarkup(field, value = "") {
+    const required = field.required ? "required" : "";
+    const wide = field.wide ? "pw-field-wide" : "";
+    const valueAttr = `value="${esc(value)}"`;
+    if (field.type === "textarea") return `<label class="pw-field ${wide}"><span>${esc(field.label)}${field.required ? " *" : ""}</span><textarea name="${esc(field.key)}" ${required}>${esc(value)}</textarea></label>`;
+    if (field.type === "select" || ["project", "contractor", "milestone", "task"].includes(field.type)) {
+      const options = fieldOptions(field);
+      return `<label class="pw-field ${wide}"><span>${esc(field.label)}${field.required ? " *" : ""}</span><select name="${esc(field.key)}" ${required}><option value="">Select…</option>${options.map(option => `<option value="${esc(option.value)}" ${String(value) === String(option.value) ? "selected" : ""}>${esc(option.label)}</option>`).join("")}</select></label>`;
+    }
+    if (field.type === "file") return `<label class="pw-field ${wide}"><span>${esc(field.label)}</span><input name="${esc(field.key)}" type="file" accept="${esc(field.accept || "*/*")}"><small>Image only; maximum file size 400 KB.</small></label>`;
+    const min = field.min !== undefined ? `min="${field.min}"` : "";
+    const max = field.max !== undefined ? `max="${field.max}"` : "";
+    const step = field.type === "number" ? 'step="any"' : "";
+    return `<label class="pw-field ${wide}"><span>${esc(field.label)}${field.required ? " *" : ""}</span><input name="${esc(field.key)}" type="${esc(field.type || "text")}" ${valueAttr} ${min} ${max} ${step} ${required}></label>`;
+  }
+
+  function openForm(kind, record = null) {
+    const requiredPermission = kind === "budget"
+      ? "budgets"
+      : ["policy", "revenue"].includes(kind)
+      ? "revenue-recognition"
+      : kind === "cost"
+      ? "project-costing"
+      : moduleId;
+    if (!permissions.can(roleId, requiredPermission, record ? "edit" : "create")) {
+      throw new Error("You do not have permission to change this project record.");
+    }
+    const fields = fieldsFor(kind);
+    const initial = { date: today(), status: kind === "project" ? "Planning" : "Active", ...record };
+    const title = record ? "Edit record" : `Add ${kind === "cost" ? "project cost" : kind === "budget" ? "budget" : kind === "policy" ? "revenue policy" : kind === "revenue" ? "revenue event" : kind}`;
+    const overlay = document.createElement("div");
+    overlay.className = "pw-modal-backdrop";
+    overlay.innerHTML = `<section class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title"><form data-modal-form><header class="pw-modal-head"><div><span class="pw-eyebrow">PROJECT WORKFLOW</span><h2 id="pw-modal-title">${esc(title)}</h2></div><button type="button" class="pw-close" data-close aria-label="Close dialog">×</button></header><div class="pw-form-grid">${fields.map(field => fieldMarkup(field, initial[field.key] ?? "")).join("")}</div><p class="pw-modal-error" role="alert"></p><footer class="pw-modal-actions"><button type="button" class="pw-button pw-light" data-close>Cancel</button><button class="pw-button pw-primary" type="submit">Save record</button></footer></form></section>`;
+    document.body.append(overlay);
+    const form = overlay.querySelector("[data-modal-form]");
+    overlay.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => overlay.remove()));
+    overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        const data = Object.fromEntries(fields.filter(field => field.type !== "file").map(field => {
+          const input = form.elements.namedItem(field.key);
+          return [field.key, field.type === "number" ? Number(input.value || 0) : String(input.value || "").trim()];
+        }));
+>>>>>>> 7249f9c (create real-estate inventory)
         const file = form.elements.namedItem("photo")?.files?.[0];
         if (file) {
           if (!file.type.startsWith("image/")) throw new Error("Select an image file for photo proof.");
@@ -1983,6 +2515,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
           data.photoData = await fileToDataUrl(file);
           data.photoName = file.name;
         }
+<<<<<<< HEAD
 
         saveRecord(kind, data, record);
         overlay.remove();
@@ -1999,6 +2532,14 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
             openAssignContractorForm(contractorId);
           });
         }
+=======
+        saveRecord(kind, data, record);
+        overlay.remove();
+        notice = "Record saved.";
+        refresh();
+      } catch (error) {
+        overlay.querySelector(".pw-modal-error").textContent = error.message || "Unable to save record.";
+>>>>>>> 7249f9c (create real-estate inventory)
       }
     });
   }
@@ -2013,6 +2554,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
   }
 
   function saveRecord(kind, data, record) {
+<<<<<<< HEAD
     const sectionMap = {
       project: "projects", milestone: "milestones", task: "tasks",
       contractor: "contractors", update: "updates", risk: "risks",
@@ -2073,11 +2615,23 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
           throw new Error("Inactive contractors cannot be assigned to a new task.");
         }
       }
+=======
+    if (kind === "project") {
+      if (state.projects.some(item => item.code.toLowerCase() === data.code.toLowerCase() && item.id !== record?.id)) throw new Error("Project code must be unique.");
+      if (record) Object.assign(record, data);
+      else state.projects.unshift({ id: newId("PRJ"), ...data });
+    } else if (kind === "milestone") {
+      if (data.progress < 0 || data.progress > 100) throw new Error("Milestone progress must be between 0 and 100.");
+      const milestone = { id: newId("MS"), ...data, status: data.progress >= 100 ? "Awaiting Engineer Approval" : "In Progress", approvals: [], approvalHistory: [] };
+      state.milestones.unshift(milestone);
+    } else if (kind === "task") {
+>>>>>>> 7249f9c (create real-estate inventory)
       if (data.dependsOn) {
         const dependency = state.tasks.find(item => item.id === data.dependsOn);
         if (!dependency || dependency.projectId !== data.projectId) throw new Error("A task dependency must exist in the same project.");
         if (record && createsTaskCycle(record.id, data.dependsOn)) throw new Error("Task dependency would create a cycle.");
       }
+<<<<<<< HEAD
       if (record) {
         Object.assign(record, data);
         recalcMilestoneFromTasks(state, record.milestoneId);
@@ -2108,10 +2662,18 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         assignments: []
       });
       saveState(state);
+=======
+      if (record) Object.assign(record, data);
+      else state.tasks.unshift({ id: newId("TSK"), ...data, status: "Open" });
+    } else if (kind === "contractor") {
+      if (record) Object.assign(record, data);
+      else state.contractors.unshift({ id: newId("CON"), ...data, paidAmount: 0, measurementBills: [] });
+>>>>>>> 7249f9c (create real-estate inventory)
     } else if (kind === "update") {
       const milestone = state.milestones.find(item => item.id === data.milestoneId);
       if (!milestone || milestone.projectId !== data.projectId) throw new Error("Choose a milestone belonging to the selected project.");
       if (data.progress < 0 || data.progress > 100) throw new Error("Progress must be between 0 and 100.");
+<<<<<<< HEAD
       if (record) {
         Object.assign(record, data, {
           tower: milestone.tower,
@@ -2145,10 +2707,23 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         }
       }
       syncProjectCompletion(state, data.projectId);
+=======
+      const update = { id: newId("UPD"), ...data, tower: milestone.tower, floor: milestone.floor, unit: milestone.unit, photoData: data.photoData || "", photoName: data.photoName || "" };
+      state.siteUpdates.unshift(update);
+      milestone.progress = data.progress;
+      if (data.progress >= 100) {
+        milestone.status = "Awaiting Engineer Approval";
+        milestone.approvals = [];
+      } else {
+        milestone.status = "In Progress";
+        milestone.approvals = [];
+      }
+>>>>>>> 7249f9c (create real-estate inventory)
     } else if (kind === "risk") {
       if (record) Object.assign(record, data);
       else state.risks.unshift({ id: newId("RSK"), ...data });
     } else if (kind === "boq") {
+<<<<<<< HEAD
       if (state.boq.some(item => item.boqRef.toLowerCase() === data.boqRef.toLowerCase() && item.id !== record?.id)) {
         throw new Error("BOQ reference must be unique.");
       }
@@ -2174,11 +2749,15 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       data.plannedQty = Number(data.plannedQty || 0);
       if (!data.unit) throw new Error("Unit is required.");
       if (data.plannedQty < 0) throw new Error("BOQ quantity must be 0 or greater.");
+=======
+      if (state.boq.some(item => item.boqRef.toLowerCase() === data.boqRef.toLowerCase() && item.id !== record?.id)) throw new Error("BOQ reference must be unique.");
+>>>>>>> 7249f9c (create real-estate inventory)
       if (record) Object.assign(record, data);
       else state.boq.unshift({ id: newId("BOQ"), ...data });
     } else if (kind === "parcel") {
       state.parcels.unshift({ id: newId("PAR"), ...data, stage: "Lead", updatedAt: today(), bookingRevenuePosted: false });
     } else if (kind === "budget") {
+<<<<<<< HEAD
       if (!/^\d{4}(?:-(0[1-9]|1[0-2]))?$/.test(String(data.period || ""))) {
         throw new Error("Budget period must use YYYY or YYYY-MM format.");
       }
@@ -2198,6 +2777,13 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         rows.unshift({ id: newId("BUD"), ...data, createdAt: new Date().toISOString() });
         writeFinanceRows("budgets", rows);
       }
+=======
+      if (!/^\d{4}(?:-(0[1-9]|1[0-2]))?$/.test(String(data.period || ""))) throw new Error("Budget period must use YYYY or YYYY-MM format.");
+      const rows = readRows("budgets");
+      if (rows.some(item => item.project === data.project && item.tower === data.tower && item.budgetHead === data.budgetHead && item.period === data.period)) throw new Error("A budget already exists for that project, tower, head and period.");
+      rows.unshift({ id: newId("BUD"), ...data, createdAt: new Date().toISOString() });
+      localStorage.setItem(FINANCE_PREFIX + "budgets", JSON.stringify(rows));
+>>>>>>> 7249f9c (create real-estate inventory)
     } else if (kind === "policy") {
       const total = data.bookingPercent + data.installmentPercent + data.handoverPercent;
       if (Math.abs(total - 100) > 0.001) throw new Error("Booking, installment and handover recognition percentages must total 100%.");
@@ -2205,7 +2791,11 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       if (rows.some(item => item.name.toLowerCase() === data.name.toLowerCase())) throw new Error("A policy with this name already exists.");
       if (data.status === "Active") rows.forEach(item => { item.status = "Inactive"; });
       rows.unshift({ id: newId("POL"), ...data, createdAt: new Date().toISOString() });
+<<<<<<< HEAD
       writeFinanceRows("revenue_policies", rows);
+=======
+      localStorage.setItem(FINANCE_PREFIX + "revenue_policies", JSON.stringify(rows));
+>>>>>>> 7249f9c (create real-estate inventory)
     } else if (kind === "cost") {
       const project = state.projects.find(item => item.id === data.projectId);
       if (!project) throw new Error("Select a valid project.");
@@ -2225,6 +2815,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     saveState(state);
   }
 
+<<<<<<< HEAD
   function recalcMilestoneFromTasks(currentState, milestoneId) {
     if (!milestoneId) return;
     const milestone = currentState.milestones.find(item => item.id === milestoneId);
@@ -2246,6 +2837,8 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     syncProjectCompletion(currentState, milestone.projectId);
   }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   function createsTaskCycle(taskId, dependencyId) {
     let current = dependencyId;
     const seen = new Set([taskId]);
@@ -2257,6 +2850,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     return false;
   }
 
+<<<<<<< HEAD
   function openGateDecisionModal(id, decision) {
     const item = state.milestones.find(row => row.id === id);
     if (!item) throw new Error("Milestone not found.");
@@ -2319,10 +2913,14 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
   }
 
   function approveMilestone(id, comment = "") {
+=======
+  function approveMilestone(id) {
+>>>>>>> 7249f9c (create real-estate inventory)
     const item = state.milestones.find(row => row.id === id);
     if (!item) throw new Error("Milestone not found.");
     const step = APPROVAL_STEPS[item.approvals?.length || 0];
     if (item.progress < 100 || item.status === "Completed") throw new Error("Milestone must reach 100% before the approval gate.");
+<<<<<<< HEAD
     if (!step || !canApproveStep(roleId, step)) {
       throw new Error("This approval step must be completed by the assigned role, in order.");
     }
@@ -2338,12 +2936,20 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     item.approvals = [...(item.approvals || []), approval];
     item.approvalHistory = [...(item.approvalHistory || []), { ...approval, action: "Approved" }];
     item.rejectionReason = "";
+=======
+    if (!step || step.role !== roleId) throw new Error("This approval step must be completed by the assigned role, in order.");
+    const actor = user?.name || permissions.getRoleLabel(roleId);
+    const approval = { role: step.role, label: step.label, approvedBy: actor, approvedAt: new Date().toISOString() };
+    item.approvals = [...(item.approvals || []), approval];
+    item.approvalHistory = [...(item.approvalHistory || []), { ...approval, action: "Approved" }];
+>>>>>>> 7249f9c (create real-estate inventory)
     if (item.approvals.length === APPROVAL_STEPS.length) {
       item.status = "Completed";
       item.actualDate = today();
     } else {
       item.status = `Awaiting ${APPROVAL_STEPS[item.approvals.length].label} Approval`;
     }
+<<<<<<< HEAD
     syncProjectCompletion(state, item.projectId);
     saveState(state);
     auditAction("APPROVE_MILESTONE", "project_milestones", item.id, `${step.label} approved milestone ${item.name} (${projectName(state, item.projectId)})`, { comment: approval.comment, status: item.status });
@@ -2380,27 +2986,57 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     auditAction("REJECT_MILESTONE", "project_milestones", item.id, `${step.label} rejected milestone ${item.name}: ${cleanReason}`, { reason: cleanReason });
     showToast("Milestone returned to In Progress (99%).");
     showNotice("Milestone returned to In Progress (99%).");
+=======
+    saveState(state);
+    notice = `${step.label} approval recorded.`;
+    refresh();
+  }
+
+  function rejectMilestone(id) {
+    const item = state.milestones.find(row => row.id === id);
+    if (!item) throw new Error("Milestone not found.");
+    const step = APPROVAL_STEPS[item.approvals?.length || 0];
+    if (!step || step.role !== roleId || item.progress < 100) throw new Error("Only the current approver can request changes.");
+    const reason = window.prompt("Enter the reason for requesting changes:");
+    if (!reason?.trim()) return;
+    item.status = "Changes Required";
+    item.progress = 99;
+    item.approvals = [];
+    item.approvalHistory = [...(item.approvalHistory || []), { role: step.role, label: step.label, approvedBy: user?.name || step.label, approvedAt: new Date().toISOString(), action: "Changes Required", reason: reason.trim() }];
+    saveState(state);
+>>>>>>> 7249f9c (create real-estate inventory)
     refresh();
   }
 
   function moveTask(id) {
+<<<<<<< HEAD
     if (!canPerm("tasks", "edit")) throw new Error("You do not have permission to update work orders.");
     const task = state.tasks.find(item => item.id === id);
     if (!task) throw new Error("Task not found.");
     if (task.status === "Completed") return;
+=======
+    const task = state.tasks.find(item => item.id === id);
+    if (!task) throw new Error("Task not found.");
+    if (!can(moduleId, "edit")) throw new Error("You do not have permission to update work orders.");
+>>>>>>> 7249f9c (create real-estate inventory)
     if (task.dependsOn) {
       const dependency = state.tasks.find(item => item.id === task.dependsOn);
       if (dependency && dependency.status !== "Completed") throw new Error(`Complete prerequisite "${dependency.title}" first.`);
     }
     task.status = task.status === "Open" ? "In Progress" : "Completed";
+<<<<<<< HEAD
     recalcMilestoneFromTasks(state, task.milestoneId);
     saveState(state);
     auditAction("UPDATE_TASK", "project_tasks", task.id, `Task "${task.title}" moved to ${task.status}`);
     showToast(`Task marked ${task.status}.`);
+=======
+    saveState(state);
+>>>>>>> 7249f9c (create real-estate inventory)
     refresh();
   }
 
   function resolveRisk(id) {
+<<<<<<< HEAD
     if (!canPerm("risks", "edit")) throw new Error("You do not have permission to update risks.");
     const risk = state.risks.find(item => item.id === id);
     if (!risk) throw new Error("Issue / risk not found.");
@@ -2408,14 +3044,26 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     saveState(state);
     auditAction("RESOLVE_RISK", "project_risks", risk.id, `Resolved issue/risk: ${risk.title}`);
     showToast("Issue / risk resolved.");
+=======
+    if (!can(moduleId, "edit")) throw new Error("You do not have permission to update risks.");
+    const risk = state.risks.find(item => item.id === id);
+    if (risk) risk.status = "Resolved";
+    saveState(state);
+>>>>>>> 7249f9c (create real-estate inventory)
     refresh();
   }
 
   function advanceParcel(id) {
+<<<<<<< HEAD
     const canMove = permissions.can(roleId, "sales-bookings", "edit") || permissions.can(roleId, "land-sales", "edit") || permissions.can(roleId, "project-land-sales", "edit") || canPerm("parcels", "edit");
     if (!canMove) throw new Error("You do not have permission to move this parcel.");
     const parcel = state.parcels.find(item => item.id === id);
     if (!parcel) throw new Error("Land parcel not found.");
+=======
+    const parcel = state.parcels.find(item => item.id === id);
+    if (!parcel) throw new Error("Land parcel not found.");
+    if (!can("sales-bookings", "edit") && !can(moduleId, "edit")) throw new Error("You do not have permission to move this parcel.");
+>>>>>>> 7249f9c (create real-estate inventory)
     const index = LAND_STAGES.indexOf(parcel.stage);
     if (index < 0 || index >= LAND_STAGES.length - 1) return;
     const next = LAND_STAGES[index + 1];
@@ -2455,6 +3103,7 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     parcel.stage = next;
     parcel.updatedAt = today();
     saveState(state);
+<<<<<<< HEAD
     auditAction("ADVANCE_LAND_STAGE", "land_parcels", parcel.id, `Moved ${parcel.parcel} to ${next}`);
     showToast(`${parcel.parcel} moved to ${next}.`);
     refresh();
@@ -2751,11 +3400,44 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     document.body.append(overlay);
     overlay.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => overlay.remove()));
     overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+=======
+    refresh();
+  }
+
+  function chooseTemplateProject() {
+    if (!can(moduleId, "create")) throw new Error("You do not have permission to add milestone templates.");
+    const projectId = window.prompt(`Project code for the construction template:\n${state.projects.map(item => `${item.code} — ${item.name}`).join("\n")}`);
+    if (!projectId) return;
+    const project = state.projects.find(item => item.id === projectId || item.code === projectId);
+    if (!project) throw new Error("Project code not found.");
+    const towers = String(project.towers || "A").split(",").map(value => value.trim()).filter(Boolean);
+    const created = [];
+    towers.forEach(tower => CONSTRUCTION_TEMPLATE.forEach(name => {
+      if (state.milestones.some(item => item.projectId === project.id && item.tower === tower && item.name === name)) return;
+      created.push({ id: newId("MS"), projectId: project.id, name, tower, floor: "", unit: "", owner: project.manager, plannedDate: project.endDate || "", progress: 0, status: "In Progress", approvals: [], approvalHistory: [] });
+    }));
+    state.milestones.unshift(...created);
+    saveState(state);
+    refresh();
+    showNotice(`${created.length} milestone(s) added from the construction template.`);
+  }
+
+  function openBillForm(contractorId) {
+    const contractor = state.contractors.find(item => item.id === contractorId);
+    if (!contractor) throw new Error("Contractor not found.");
+    if (!can(moduleId, "edit")) throw new Error("You do not have permission to record measurement bills.");
+    const overlay = document.createElement("div");
+    overlay.className = "pw-modal-backdrop";
+    overlay.innerHTML = `<section class="pw-modal" role="dialog" aria-modal="true"><form data-bill-form><header class="pw-modal-head"><div><span class="pw-eyebrow">CONTRACTOR MEASUREMENT</span><h2>${esc(contractor.name)} · New bill</h2></div><button type="button" class="pw-close" data-close>×</button></header><div class="pw-form-grid"><label class="pw-field"><span>Bill date *</span><input name="date" type="date" value="${today()}" required></label><label class="pw-field"><span>Measured work *</span><input name="work" required></label><label class="pw-field"><span>Claimed amount (৳) *</span><input name="amount" type="number" min="0.01" step="0.01" required></label><label class="pw-field"><span>Approved amount (৳) *</span><input name="approvedAmount" type="number" min="0" step="0.01" value="0" required></label></div><p class="pw-modal-error" role="alert"></p><footer class="pw-modal-actions"><button type="button" class="pw-button pw-light" data-close>Cancel</button><button class="pw-button pw-primary">Save bill</button></footer></form></section>`;
+    document.body.append(overlay);
+    overlay.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => overlay.remove()));
+>>>>>>> 7249f9c (create real-estate inventory)
     overlay.querySelector("form").addEventListener("submit", event => {
       event.preventDefault();
       const form = event.currentTarget;
       const amount = Number(form.elements.amount.value);
       const approvedAmount = Number(form.elements.approvedAmount.value);
+<<<<<<< HEAD
       const work = form.elements.work.value.trim();
       try {
         const assignmentId = form.elements.assignmentId.value;
@@ -2786,12 +3468,36 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
         showToast("Measurement bill saved.");
         showNotice("Measurement bill saved.");
         refresh();
+=======
+      try {
+        if (approvedAmount > amount) throw new Error("Approved amount cannot exceed the claimed amount.");
+        const bill = { id: newId("MB"), date: form.elements.date.value, work: form.elements.work.value.trim(), amount, approvedAmount, status: approvedAmount > 0 ? "Approved" : "Submitted" };
+        contractor.measurementBills ||= [];
+        contractor.measurementBills.unshift(bill);
+        if (approvedAmount > 0) {
+          const project = state.projects.find(item => item.id === contractor.projectId);
+          postTransaction({
+            date: bill.date, reference: bill.id, description: `Contractor measurement bill — ${bill.work}`,
+            project: project?.name || "", phase: "Contractor Works", vendor: contractor.name, source: "Contractor Measurement",
+            lines: [
+              { account: "Construction Expense", debit: approvedAmount, credit: 0, budgetHead: "Contractor Works" },
+              { account: "Accounts Payable", debit: 0, credit: approvedAmount, budgetHead: "Contractor Works" }
+            ]
+          });
+          contractor.approvedBillAmount = Number(contractor.approvedBillAmount || 0) + approvedAmount;
+        }
+        saveState(state);
+        overlay.remove();
+        refresh();
+        showNotice("Measurement bill saved.");
+>>>>>>> 7249f9c (create real-estate inventory)
       } catch (error) {
         overlay.querySelector(".pw-modal-error").textContent = error.message || "Unable to save measurement bill.";
       }
     });
   }
 
+<<<<<<< HEAD
   function showNotice(message, isError = false) {
     notice = message;
     const target = root.querySelector(".pw-notice");
@@ -2808,6 +3514,19 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
       projects: state.projects, milestones: state.milestones, "approval-gate": state.milestones,
       tasks: state.tasks, contractors: state.contractors, updates: state.siteUpdates,
       risks: state.risks, boq: state.boq, parcels: state.parcels, reports: state.projects
+=======
+  function showNotice(message) {
+    notice = message;
+    const target = root.querySelector(".pw-notice");
+    if (target) target.textContent = message;
+  }
+
+  function exportCurrent() {
+    const rowsBySection = {
+      projects: state.projects, milestones: state.milestones, tasks: state.tasks,
+      contractors: state.contractors, updates: state.siteUpdates, risks: state.risks,
+      boq: state.boq, parcels: state.parcels
+>>>>>>> 7249f9c (create real-estate inventory)
     };
     const rows = rowsBySection[activeSection] || state.projects;
     const columns = [...new Set(rows.flatMap(row => Object.keys(row).filter(key => !["photoData", "approvalHistory"].includes(key))))];
@@ -2818,7 +3537,10 @@ export async function initProjectWorkspace(root, roleId, user, moduleId = "proje
     anchor.download = `project-${activeSection}-${today()}.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
+<<<<<<< HEAD
     showToast("CSV exported.");
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   refresh();

@@ -25,6 +25,7 @@
         import { mountLogin } from "./assets/js/core/login.js";
         import { routeUrl } from "./assets/js/core/routes.js";
 
+<<<<<<< HEAD
         const openHome = (user = auth.getUser()) => window.location.replace(
             routeUrl(user?.roleId === "contractor" ? "contractor-portal" : "dashboard")
         );
@@ -34,6 +35,14 @@
             openHome(existingUser);
         } else {
             mountLogin(document.getElementById("login-container"), openHome);
+=======
+        const openDashboard = () => window.location.replace(routeUrl("dashboard"));
+
+        if (auth.getSession()?.user) {
+            openDashboard();
+        } else {
+            mountLogin(document.getElementById("login-container"), openDashboard);
+>>>>>>> 7249f9c (create real-estate inventory)
         }
     </script>
 </body>

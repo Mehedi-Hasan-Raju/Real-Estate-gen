@@ -1,6 +1,11 @@
 
 import { notifications } from "../core/notifications.js";
 
+<<<<<<< HEAD
+=======
+const REQUEST_MODULES = new Set(["comparison", "payment-requests", "bills", "requisitions"]);
+
+>>>>>>> 7249f9c (create real-estate inventory)
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -96,6 +101,18 @@ export function mountNotificationPanel(container, user = {}) {
                     <strong>${escapeHTML(item.title)}</strong>
                     <p>${escapeHTML(item.message)}</p>
                     <time>${escapeHTML(formatTime(item.createdAt))}</time>
+<<<<<<< HEAD
+=======
+                    ${REQUEST_MODULES.has(item.module) ? `
+                      <button
+                        type="button"
+                        class="erp-text-button"
+                        data-panel-action="open-request"
+                        data-module="${escapeHTML(item.module)}"
+                        data-id="${escapeHTML(item.id)}"
+                      >Review request</button>
+                    ` : ""}
+>>>>>>> 7249f9c (create real-estate inventory)
                   </div>
 
                   <button
@@ -157,6 +174,17 @@ export function mountNotificationPanel(container, user = {}) {
           notifications.markAsRead(button.dataset.id);
           render();
         }
+<<<<<<< HEAD
+=======
+
+        if (action === "open-request") {
+          notifications.markAsRead(button.dataset.id);
+          window.dispatchEvent(new CustomEvent("erp:navigate", {
+            detail: { moduleId: button.dataset.module }
+          }));
+          destroy();
+        }
+>>>>>>> 7249f9c (create real-estate inventory)
       });
     });
   }

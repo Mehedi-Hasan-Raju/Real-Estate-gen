@@ -2,10 +2,15 @@ import { permissions } from "../assets/js/core/permissions.js";
 import { storage } from "../assets/js/core/storage.js";
 import {
   deleteVaultFile,
+<<<<<<< HEAD
+=======
+  getVaultFile,
+>>>>>>> 7249f9c (create real-estate inventory)
   isVaultFileTypeAllowed,
   saveVaultFile,
   VAULT_FILE_MAX_SIZE
 } from "../assets/js/core/document-vault-files.js";
+<<<<<<< HEAD
 
 const KEY = "estatepro_phase5_";
 const FINANCE_DEMO_MARKER = "estatepro_accounting_demo_v1";
@@ -14,6 +19,35 @@ const FINANCE_APPROVAL_WORKFLOW_ID = "workflow_finance_posting";
 const MODULES = {
   "journal-entries": {
     title: "Journal / Contra Entries",
+=======
+import { ensureProcurementApprovalWorkflows } from "../administration/approvals.js";
+
+const KEY = "estatepro_phase5_";
+const PROCUREMENT_KEY = "erp_proc_";
+const FINANCE_DEMO_MARKER = "estatepro_accounting_demo_v1";
+const FINANCE_APPROVAL_WORKFLOW_ID = "workflow_finance_posting";
+const DEFAULT_LEDGER_ACCOUNTS = [
+  "Cash on Hand",
+  "Petty Cash",
+  "Bank - Operating Account",
+  "Bank - Project Account",
+  "Construction Expense",
+  "Site Expense",
+  "Construction in Progress",
+  "Inventory - Construction Materials",
+  "Accounts Receivable",
+  "Accounts Payable",
+  "Customer Advances",
+  "Deferred Revenue",
+  "Input VAT",
+  "VAT Payable",
+  "Retained Earnings"
+];
+
+const MODULES = {
+  "journal-entries": {
+    title: "Journal & Contra Entries",
+>>>>>>> 7249f9c (create real-estate inventory)
     group: "Accounting",
     collection: "journals",
     fields: [
@@ -36,6 +70,7 @@ const MODULES = {
     title: "Accounts Payable",
     group: "Accounting",
     collection: "ap",
+<<<<<<< HEAD
     fields: [
       ["vendor", "Vendor", "text", true],
       ["invoiceNo", "Vendor invoice no.", "text", true],
@@ -48,6 +83,9 @@ const MODULES = {
       ["amount", "Invoice amount", "number", true],
       ["attachmentRef", "Document Vault ID", "text"]
     ]
+=======
+    fields: []
+>>>>>>> 7249f9c (create real-estate inventory)
   },
 
   "accounts-receivable": {
@@ -239,6 +277,12 @@ function updateRecord(collection, recordId, patch) {
   if (collection === "journals" && rows[index].status === "Posted") {
     throw new Error("Posted journal entries are immutable; create a reversal instead.");
   }
+<<<<<<< HEAD
+=======
+  if (collection === "contra_entries" && rows[index].status === "Posted") {
+    throw new Error("Posted contra entries are immutable.");
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 
   rows[index] = {
     ...rows[index],
@@ -262,7 +306,11 @@ function can(role, moduleId, action = "view") {
   return permissions.can(role, moduleId, action);
 }
 
+<<<<<<< HEAD
 async function createFinanceVaultAttachment(file, data, user, role) {
+=======
+export async function createFinanceVaultAttachment(file, data, user, role) {
+>>>>>>> 7249f9c (create real-estate inventory)
   if (file.size > VAULT_FILE_MAX_SIZE) {
     throw new Error("Finance attachments must be 10 MB or smaller.");
   }
@@ -325,12 +373,22 @@ function postTransaction({
   attachmentRef = "",
   workflowId = "",
   approvalHistory = [],
+<<<<<<< HEAD
+=======
+  history = [],
+>>>>>>> 7249f9c (create real-estate inventory)
   reversalOf = null,
   lines
 }) {
   if (!Array.isArray(lines) || lines.length < 2) {
     throw new Error("At least two journal lines are required.");
   }
+<<<<<<< HEAD
+=======
+  if (!Array.isArray(history)) {
+    throw new Error("Journal history must be a list.");
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 
   const normalizedLines = lines.map(line => ({
     account: String(line.account || "").trim(),
@@ -372,6 +430,17 @@ function postTransaction({
 
   const journalReference =
     String(reference || `JE-${Date.now()}`).trim();
+<<<<<<< HEAD
+=======
+  const postingHistory = [
+    ...history,
+    {
+      action: "Posted to General Ledger",
+      actor: window.__erpAccountingUser?.name || "System",
+      date: timestamp()
+    }
+  ];
+>>>>>>> 7249f9c (create real-estate inventory)
 
   if (
     read("journals").some(
@@ -397,6 +466,10 @@ function postTransaction({
     attachmentRef,
     workflowId,
     approvalHistory,
+<<<<<<< HEAD
+=======
+    history: postingHistory,
+>>>>>>> 7249f9c (create real-estate inventory)
     reversalOf,
     lines: normalizedLines,
     totalDebit,
@@ -552,7 +625,21 @@ function postVendorBill(bill) {
     ? rows.find(item => item.sourceId === sourceId)
     : null;
 
+<<<<<<< HEAD
   if (imported) return imported;
+=======
+  if (imported) {
+    if (
+      imported.invoiceNo !== invoiceNo ||
+      String(imported.vendor || "").toLowerCase() !==
+        String(bill.vendor || "Unknown vendor").toLowerCase() ||
+      Math.abs(num(imported.amount) - amount) > 0.005
+    ) {
+      throw new Error("This Procurement bill is already posted with different details.");
+    }
+    return imported;
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 
   const vendor = bill.vendor || "Unknown vendor";
   const duplicate = rows.find(item =>
@@ -642,7 +729,29 @@ function postVendorBill(bill) {
     throw new Error("Vendor bill tax and deduction totals do not reconcile to the net payable.");
   }
 
+<<<<<<< HEAD
   const journal = postTransaction({
+=======
+  const source = bill.source || "Procurement Bill";
+  const existingJournal = read("journals").find(item =>
+    item.reference === invoiceNo && item.status === "Posted"
+  );
+  let journal;
+  if (existingJournal) {
+    const postedPayable = (existingJournal.lines || [])
+      .filter(line => line.account === "Accounts Payable")
+      .reduce((sum, line) => sum + num(line.credit) - num(line.debit), 0);
+    if (
+      existingJournal.source !== source ||
+      String(existingJournal.vendor || "").toLowerCase() !== vendor.toLowerCase() ||
+      Math.abs(postedPayable - amount) > 0.005
+    ) {
+      throw new Error("This invoice journal already exists with different bill details.");
+    }
+    journal = existingJournal;
+  } else {
+    journal = postTransaction({
+>>>>>>> 7249f9c (create real-estate inventory)
     date: bill.billDate || today(),
     reference: invoiceNo,
     description: `Vendor bill ${invoiceNo}`,
@@ -651,12 +760,21 @@ function postVendorBill(bill) {
     phase: bill.phase || "",
     unit: bill.unit || "",
     vendor,
+<<<<<<< HEAD
     source: bill.source || "Procurement Bill",
+=======
+    source,
+>>>>>>> 7249f9c (create real-estate inventory)
     workflowId: bill.workflowId,
     approvalHistory: bill.approvalHistory || [],
     attachmentRef: bill.attachmentRef || "",
     lines
+<<<<<<< HEAD
   });
+=======
+    });
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 
   return createRecord("ap", {
     vendor,
@@ -676,7 +794,11 @@ function postVendorBill(bill) {
     paidAmount: 0,
     balance: amount,
     status: "Open",
+<<<<<<< HEAD
     source: bill.source || "Procurement",
+=======
+    source,
+>>>>>>> 7249f9c (create real-estate inventory)
     sourceId,
     journalId: journal.id,
     attachmentRef: bill.attachmentRef || "",
@@ -694,11 +816,19 @@ function postVendorPayment(payment) {
     item => item.reference === reference && item.status === "Posted"
   );
 
+<<<<<<< HEAD
   if (existingJournal) {
     if (existingJournal.entryType !== "Payment Voucher") {
       throw new Error("This payment reference is already used by another journal.");
     }
     return existingJournal;
+=======
+  if (
+    existingJournal &&
+    existingJournal.entryType !== "Payment Voucher"
+  ) {
+    throw new Error("This payment reference is already used by another journal.");
+>>>>>>> 7249f9c (create real-estate inventory)
   }
 
   const target =
@@ -711,14 +841,28 @@ function postVendorPayment(payment) {
   if (!target) {
     throw new Error("The vendor bill for this payment could not be found.");
   }
+<<<<<<< HEAD
 
   const amount = num(payment.amount);
   const balance = num(target.balance);
+=======
+  if (payment.cashAccount && !cashBankKind(payment.cashAccount)) {
+    throw new Error("Vendor payments must use a Cash or Bank account.");
+  }
+
+  const amount = num(payment.amount);
+  const balance = num(target.balance);
+  const alreadyApplied = Boolean(existingJournal && (
+    target.lastPaymentJournalId === existingJournal.id ||
+    target.lastVoucher === reference
+  ));
+>>>>>>> 7249f9c (create real-estate inventory)
 
   if (amount <= 0) {
     throw new Error("Payment amount must be positive.");
   }
 
+<<<<<<< HEAD
   if (amount > balance) {
     throw new Error("Payment exceeds the outstanding vendor balance.");
   }
@@ -727,6 +871,37 @@ function postVendorPayment(payment) {
     date: payment.date || today(),
     reference,
     description: `Payment voucher for ${target.invoiceNo}`,
+=======
+  if (existingJournal && Math.abs(num(existingJournal.totalDebit) - amount) > 0.005) {
+    throw new Error("The posted payment amount does not match this voucher.");
+  }
+  if (existingJournal) {
+    const postedAPDebit = (existingJournal.lines || [])
+      .filter(line => line.account === "Accounts Payable")
+      .reduce((sum, line) => sum + num(line.debit) - num(line.credit), 0);
+    if (
+      existingJournal.vendor !== target.vendor ||
+      Math.abs(postedAPDebit - amount) > 0.005 ||
+      !String(existingJournal.description || "").includes(target.invoiceNo)
+    ) {
+      throw new Error("This payment reference is already posted against a different payable.");
+    }
+  }
+
+  if (!alreadyApplied && amount > balance) {
+    throw new Error("Payment exceeds the outstanding vendor balance.");
+  }
+
+  const transactionReference = String(
+    payment.transactionReference || payment.bankReference || ""
+  ).trim();
+  const journal = existingJournal || postTransaction({
+    date: payment.date || today(),
+    reference,
+    description: transactionReference
+      ? `Payment voucher for ${target.invoiceNo} · Transaction: ${transactionReference}`
+      : `Payment voucher for ${target.invoiceNo}`,
+>>>>>>> 7249f9c (create real-estate inventory)
     project: target.project,
     tower: target.tower,
     phase: target.phase,
@@ -736,6 +911,10 @@ function postVendorPayment(payment) {
     entryType: "Payment Voucher",
     workflowId: payment.workflowId,
     approvalHistory: payment.approvalHistory || [],
+<<<<<<< HEAD
+=======
+    attachmentRef: payment.attachmentRef || "",
+>>>>>>> 7249f9c (create real-estate inventory)
     lines: [
       {
         account: "Accounts Payable",
@@ -752,6 +931,7 @@ function postVendorPayment(payment) {
     ]
   });
 
+<<<<<<< HEAD
   const paidAmount = num(target.paidAmount) + amount;
   const nextBalance = Math.max(0, balance - amount);
 
@@ -763,6 +943,21 @@ function postVendorPayment(payment) {
     lastPaidDate: payment.date || today(),
     lastPaymentJournalId: journal.id
   });
+=======
+  if (!alreadyApplied) {
+    const paidAmount = num(target.paidAmount) + amount;
+    const nextBalance = Math.max(0, balance - amount);
+
+    updateRecord("ap", target.id, {
+      paidAmount,
+      balance: nextBalance,
+      status: nextBalance <= 0 ? "Paid" : "Partially Paid",
+      lastVoucher: reference,
+      lastPaidDate: payment.date || today(),
+      lastPaymentJournalId: journal.id
+    });
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 
   const existingVoucher = read("payment_vouchers").find(
     item => item.voucherNo === reference
@@ -772,7 +967,13 @@ function postVendorPayment(payment) {
     updateRecord("payment_vouchers", existingVoucher.id, {
       status: "Paid",
       journalId: journal.id,
+<<<<<<< HEAD
       paidAt: timestamp()
+=======
+      paidAt: timestamp(),
+      transactionReference,
+      attachmentRef: payment.attachmentRef || existingVoucher.attachmentRef || ""
+>>>>>>> 7249f9c (create real-estate inventory)
     });
   } else {
     createRecord("payment_vouchers", {
@@ -783,6 +984,12 @@ function postVendorPayment(payment) {
       amount,
       date: payment.date || today(),
       method: payment.method || "Bank Transfer",
+<<<<<<< HEAD
+=======
+      cashAccount: payment.cashAccount || "Cash / Bank",
+      transactionReference,
+      attachmentRef: payment.attachmentRef || "",
+>>>>>>> 7249f9c (create real-estate inventory)
       status: "Paid",
       source: payment.source || "AP Payment Voucher",
       sourceId: payment.sourceId || null,
@@ -1253,6 +1460,12 @@ window.estateAccounting = Object.freeze({
   postTransaction,
   postVendorBill,
   postVendorPayment,
+<<<<<<< HEAD
+=======
+  getOpenVendorPayables,
+  createVendorPaymentRequest,
+  submitVendorPaymentRequest,
+>>>>>>> 7249f9c (create real-estate inventory)
   createReceivable,
   createInstallmentReceivable,
   postCustomerReceipt,
@@ -1336,6 +1549,11 @@ function summary() {
 }
 
 function ensureFinanceDemoData() {
+<<<<<<< HEAD
+=======
+  ensureContraDemoData();
+
+>>>>>>> 7249f9c (create real-estate inventory)
   if (localStorage.getItem(FINANCE_DEMO_MARKER)) {
     ensureExistingSalesFinance();
     ensureFinanceCollectionMinimums();
@@ -1368,7 +1586,10 @@ function ensureFinanceDemoData() {
     });
   }
 
+<<<<<<< HEAD
   let demoBill;
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   if (!read("ap").length) {
     const journals = read("journals");
     const projectDemoJournal = journals.find(item =>
@@ -1381,7 +1602,11 @@ function ensureFinanceDemoData() {
       .reduce((sum, line) => sum + num(line.credit) - num(line.debit), 0);
 
     if (projectDemoJournal && projectDemoPayable > 0) {
+<<<<<<< HEAD
       demoBill = createRecord("ap", {
+=======
+      createRecord("ap", {
+>>>>>>> 7249f9c (create real-estate inventory)
         vendor: projectDemoJournal.vendor || "Delta Builders",
         invoiceNo: projectDemoJournal.reference,
         billDate: projectDemoJournal.date,
@@ -1401,7 +1626,11 @@ function ensureFinanceDemoData() {
         journalId: projectDemoJournal.id
       });
     } else {
+<<<<<<< HEAD
       demoBill = postVendorBill({
+=======
+      postVendorBill({
+>>>>>>> 7249f9c (create real-estate inventory)
         id: "FIN-DEMO-BILL-001",
         invoiceNo: "DEMO-INV-001",
         vendor: "Delta Builders",
@@ -1417,6 +1646,7 @@ function ensureFinanceDemoData() {
     }
   }
 
+<<<<<<< HEAD
   if (demoBill) {
     createPaymentVoucher(
       demoBill,
@@ -1425,6 +1655,8 @@ function ensureFinanceDemoData() {
     );
   }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   if (!read("journals").some(item => item.reference === "DEMO-JE-PENDING-001")) {
     submitJournalDraft({
       data: {
@@ -1470,6 +1702,59 @@ function ensureFinanceDemoData() {
   ensureFinanceCollectionMinimums();
 }
 
+<<<<<<< HEAD
+=======
+function ensureContraDemoData() {
+  const examples = [
+    {
+      contraNo: "CE-DEMO-001",
+      date: today(),
+      transferType: "Cash to Bank",
+      fromAccount: "Cash on Hand",
+      toAccount: "Bank - Operating Account",
+      amount: 250000,
+      transactionReference: "DEP-LVR-001",
+      description: "Deposit site collection into the Lakeview operating bank account."
+    },
+    {
+      contraNo: "CE-DEMO-002",
+      date: today(),
+      transferType: "Bank to Bank",
+      fromAccount: "Bank - Operating Account",
+      toAccount: "Bank - Project Account",
+      amount: 500000,
+      transactionReference: "TRF-LVR-002",
+      description: "Allocate approved project funds to the Lakeview project bank account."
+    },
+    {
+      contraNo: "CE-DEMO-003",
+      date: today(),
+      transferType: "Bank to Cash",
+      fromAccount: "Bank - Operating Account",
+      toAccount: "Petty Cash",
+      amount: 50000,
+      transactionReference: "PC-LVR-003",
+      description: "Withdraw operating funds for the site petty-cash float."
+    }
+  ];
+
+  examples.forEach(example => {
+    if (
+      read("contra_entries").some(item => item.contraNo === example.contraNo) ||
+      read("journals").some(item =>
+        String(item.reference || "").toLowerCase() === example.contraNo.toLowerCase()
+      )
+    ) {
+      return;
+    }
+    saveContraDraft(
+      { ...example, attachmentRef: "" },
+      { name: "Demo Finance Seed" }
+    );
+  });
+}
+
+>>>>>>> 7249f9c (create real-estate inventory)
 function ensureFinanceCollectionMinimums(minimum = 7) {
   const topUp = (collection, create) => {
     let rows = read(collection);
@@ -1848,7 +2133,12 @@ function submitJournalDraft({
   entryType,
   source,
   pendingKind = "manual-journal",
+<<<<<<< HEAD
   apRecordId = null
+=======
+  apRecordId = null,
+  draftId = null
+>>>>>>> 7249f9c (create real-estate inventory)
 }) {
   const workflow = getActiveFinanceWorkflow();
   const reference = String(data.reference || "").trim();
@@ -1856,18 +2146,40 @@ function submitJournalDraft({
   if (!reference) {
     throw new Error("A journal reference is required.");
   }
+<<<<<<< HEAD
   if (read("journals").some(item =>
     item.reference.toLowerCase() === reference.toLowerCase() &&
+=======
+  const journals = read("journals");
+  const draft = draftId
+    ? journals.find(item => item.id === draftId)
+    : null;
+  if (draftId && (!draft || !["Draft", "Rejected"].includes(draft.status))) {
+    throw new Error("Only a saved or rejected draft can be submitted.");
+  }
+  if (journals.some(item =>
+    item.id !== draftId &&
+    String(item.reference || "").toLowerCase() === reference.toLowerCase() &&
+>>>>>>> 7249f9c (create real-estate inventory)
     item.status !== "Rejected"
   )) {
     throw new Error("This journal reference is already in use.");
   }
 
+<<<<<<< HEAD
   const totalDebit = lines.reduce(
     (sum, line) => sum + num(line.debit),
     0
   );
   const totalCredit = lines.reduce(
+=======
+  const normalizedLines = normalizeJournalLines(lines);
+  const totalDebit = normalizedLines.reduce(
+    (sum, line) => sum + num(line.debit),
+    0
+  );
+  const totalCredit = normalizedLines.reduce(
+>>>>>>> 7249f9c (create real-estate inventory)
     (sum, line) => sum + num(line.credit),
     0
   );
@@ -1878,10 +2190,40 @@ function submitJournalDraft({
     throw new Error("Journal must balance before submission.");
   }
 
+<<<<<<< HEAD
   return createRecord("journals", {
     ...data,
     reference,
     lines,
+=======
+  const lineFingerprint = journalLineFingerprint(normalizedLines);
+  const duplicateSource = journals.find(item =>
+    item.id !== draftId &&
+    item.status === "Posted" &&
+    item.date === data.date &&
+    String(item.description || "").trim().toLowerCase() ===
+      String(data.description || "").trim().toLowerCase() &&
+    journalLineFingerprint(item.lines || []) === lineFingerprint
+  );
+  if (duplicateSource) {
+    throw new Error(
+      "A matching transaction is already posted. Use its original expense or payment record instead of a duplicate manual journal."
+    );
+  }
+
+  const history = [
+    ...(draft?.history || []),
+    {
+      action: "Submitted for approval",
+      actor: user?.name || "Accounts",
+      date: timestamp()
+    }
+  ];
+  const payload = {
+    ...data,
+    reference,
+    lines: normalizedLines,
+>>>>>>> 7249f9c (create real-estate inventory)
     totalDebit,
     totalCredit,
     entryType,
@@ -1892,11 +2234,119 @@ function submitJournalDraft({
     workflowId: workflow.id,
     workflowName: workflow.name,
     approvalLevel: 0,
+<<<<<<< HEAD
     approvalHistory: [],
     submittedAt: timestamp(),
     immutable: false,
     createdBy: user?.name || "Accounts"
   });
+=======
+    approvalHistory: draft?.approvalHistory || [],
+    history,
+    submittedAt: timestamp(),
+    immutable: false,
+    createdBy: draft?.createdBy || user?.name || "Accounts"
+  };
+
+  return draft
+    ? updateRecord("journals", draft.id, payload)
+    : createRecord("journals", payload);
+}
+
+function normalizeJournalLines(lines) {
+  if (!Array.isArray(lines) || lines.length < 2) {
+    throw new Error("At least two journal lines are required.");
+  }
+
+  const normalized = lines.map(line => ({
+    account: String(line.account || "").trim(),
+    debit: num(line.debit),
+    credit: num(line.credit),
+    budgetHead: String(line.budgetHead || "").trim()
+  }));
+  const invalid = normalized.some(line =>
+    !line.account ||
+    line.debit < 0 ||
+    line.credit < 0 ||
+    line.debit + line.credit <= 0 ||
+    (line.debit > 0 && line.credit > 0)
+  );
+  if (invalid) {
+    throw new Error("Each journal line needs an account and either a debit or credit amount.");
+  }
+  return normalized;
+}
+
+function journalLineFingerprint(lines) {
+  return JSON.stringify(
+    lines.map(line => [
+      String(line.account || "").trim().toLowerCase(),
+      Math.round(num(line.debit) * 100),
+      Math.round(num(line.credit) * 100)
+    ]).sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)))
+  );
+}
+
+function saveManualJournalDraft(data, lines, user, draftId = null) {
+  const reference = String(data.reference || `JE-${Date.now()}`).trim();
+  const journals = read("journals");
+  const draft = draftId
+    ? journals.find(item => item.id === draftId)
+    : null;
+  if (draftId && (!draft || !["Draft", "Rejected"].includes(draft.status))) {
+    throw new Error("Only a saved or rejected draft can be edited.");
+  }
+  if (journals.some(item =>
+    item.id !== draftId &&
+    String(item.reference || "").toLowerCase() === reference.toLowerCase() &&
+    item.status !== "Rejected"
+  )) {
+    throw new Error("This journal reference is already in use.");
+  }
+
+  const normalizedLines = (Array.isArray(lines) ? lines : []).map(line => ({
+    account: String(line.account || "").trim(),
+    debit: num(line.debit),
+    credit: num(line.credit),
+    budgetHead: String(line.budgetHead || "").trim()
+  }));
+  if (normalizedLines.some(line =>
+    line.debit < 0 ||
+    line.credit < 0 ||
+    (line.debit > 0 && line.credit > 0)
+  )) {
+    throw new Error("Draft lines cannot contain negative amounts or both debit and credit.");
+  }
+
+  const totalDebit = normalizedLines.reduce((sum, line) => sum + line.debit, 0);
+  const totalCredit = normalizedLines.reduce((sum, line) => sum + line.credit, 0);
+  const history = [
+    ...(draft?.history || []),
+    {
+      action: draft ? "Draft updated" : "Draft saved",
+      actor: user?.name || "Accounts",
+      date: timestamp()
+    }
+  ];
+  const payload = {
+    ...data,
+    reference,
+    lines: normalizedLines,
+    totalDebit,
+    totalCredit,
+    entryType: "Journal",
+    source: "Manual Journal",
+    pendingKind: "manual-journal",
+    status: "Draft",
+    approvalHistory: draft?.approvalHistory || [],
+    history,
+    immutable: false,
+    createdBy: draft?.createdBy || user?.name || "Accounts"
+  };
+  return draft
+    ? updateRecord("journals", draft.id, payload)
+    : createRecord("journals", payload);
+>>>>>>> 7249f9c (create real-estate inventory)
 }
 
 function approveJournal(journalId, role, user, decision) {
@@ -1932,11 +2382,27 @@ function approveJournal(journalId, role, user, decision) {
       date: timestamp()
     }
   ];
+<<<<<<< HEAD
+=======
+  const entryHistory = [
+    ...(journal.history || []),
+    {
+      action: `${decision} · ${level.name}`,
+      actor: user?.name || role,
+      date: timestamp()
+    }
+  ];
+>>>>>>> 7249f9c (create real-estate inventory)
 
   if (decision === "Rejected") {
     updateRecord("journals", journalId, {
       status: "Rejected",
+<<<<<<< HEAD
       approvalHistory: history
+=======
+      approvalHistory: history,
+      history: entryHistory
+>>>>>>> 7249f9c (create real-estate inventory)
     });
     if (journal.apRecordId) {
       updateRecord("ap", journal.apRecordId, {
@@ -1953,7 +2419,12 @@ function approveJournal(journalId, role, user, decision) {
   if (nextLevel < workflow.levels.length) {
     updateRecord("journals", journalId, {
       approvalLevel: nextLevel,
+<<<<<<< HEAD
       approvalHistory: history
+=======
+      approvalHistory: history,
+      history: entryHistory
+>>>>>>> 7249f9c (create real-estate inventory)
     });
 
     return;
@@ -1974,13 +2445,29 @@ function approveJournal(journalId, role, user, decision) {
     attachmentRef: journal.attachmentRef,
     workflowId: journal.workflowId,
     approvalHistory: history,
+<<<<<<< HEAD
+=======
+    history: entryHistory,
+>>>>>>> 7249f9c (create real-estate inventory)
     lines: journal.lines
   });
 
   updateRecord("journals", journalId, {
     status: "Superseded",
     postedAs: posted.id,
+<<<<<<< HEAD
     approvalHistory: history
+=======
+    approvalHistory: history,
+    history: [
+      ...entryHistory,
+      {
+        action: `Posted as ${posted.reference}`,
+        actor: user?.name || role,
+        date: timestamp()
+      }
+    ]
+>>>>>>> 7249f9c (create real-estate inventory)
   });
   if (journal.apRecordId) {
     updateRecord("ap", journal.apRecordId, {
@@ -1991,6 +2478,7 @@ function approveJournal(journalId, role, user, decision) {
   }
 }
 
+<<<<<<< HEAD
 function createPaymentVoucher(apRecord, data, user) {
   if (!["Open", "Partially Paid"].includes(apRecord.status)) {
     throw new Error("Only approved, unpaid vendor bills can have a payment voucher.");
@@ -2024,6 +2512,8 @@ function createPaymentVoucher(apRecord, data, user) {
   return voucher;
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function approvePaymentVoucher(voucherId, role, user, decision) {
   const voucher = read("payment_vouchers").find(
     item => item.id === voucherId
@@ -2074,6 +2564,7 @@ function approvePaymentVoucher(voucherId, role, user, decision) {
   });
 }
 
+<<<<<<< HEAD
 function settlePaymentVoucher(voucherId) {
   const voucher = read("payment_vouchers").find(
     item => item.id === voucherId
@@ -2083,17 +2574,2064 @@ function settlePaymentVoucher(voucherId) {
   }
 
   return postVendorPayment({
+=======
+function ledgerAccounts() {
+  const accounts = new Set(DEFAULT_LEDGER_ACCOUNTS);
+  read("financial_log").forEach(line => {
+    if (line.account) accounts.add(String(line.account).trim());
+  });
+  return [...accounts].filter(Boolean).sort((left, right) =>
+    left.localeCompare(right)
+  );
+}
+
+function cashBankKind(account) {
+  if (/expense|income|revenue|cost|loan|payable|liabilit/i.test(account)) return "";
+  const isCash = /cash/i.test(account);
+  const isBank = /bank/i.test(account);
+  if (isCash === isBank) return "";
+  return isCash ? "Cash" : "Bank";
+}
+
+function cashBankAccounts(kind) {
+  return ledgerAccounts().filter(account =>
+    cashBankKind(account) === kind
+  );
+}
+
+function ledgerAccountBalance(account) {
+  return read("financial_log")
+    .filter(line => line.account === account)
+    .reduce((balance, line) =>
+      balance + num(line.debit) - num(line.credit), 0
+    );
+}
+
+function contraAccountKinds(transferType) {
+  return {
+    "Cash to Bank": ["Cash", "Bank"],
+    "Bank to Cash": ["Bank", "Cash"],
+    "Bank to Bank": ["Bank", "Bank"]
+  }[transferType] || ["", ""];
+}
+
+function validateContra(data) {
+  const [fromKind, toKind] = contraAccountKinds(data.transferType);
+  const fromAccount = String(data.fromAccount || "").trim();
+  const toAccount = String(data.toAccount || "").trim();
+  const amount = num(data.amount);
+  if (!fromKind || !toKind) {
+    throw new Error("Select a valid contra transfer type.");
+  }
+  if (
+    !fromAccount ||
+    !toAccount ||
+    fromAccount.toLowerCase() === toAccount.toLowerCase()
+  ) {
+    throw new Error("Select two different cash or bank accounts.");
+  }
+  if (
+    cashBankKind(fromAccount) !== fromKind ||
+    cashBankKind(toAccount) !== toKind
+  ) {
+    throw new Error("The selected accounts do not match the transfer type.");
+  }
+  if (amount <= 0) {
+    throw new Error("Contra amount must be greater than zero.");
+  }
+  return { fromAccount, toAccount, amount };
+}
+
+function saveContraDraft(data, user, draftId = null) {
+  const existing = draftId
+    ? read("contra_entries").find(item => item.id === draftId)
+    : null;
+  if (draftId && (!existing || existing.status !== "Draft")) {
+    throw new Error("Only a saved contra draft can be edited.");
+  }
+
+  const contraNo = String(
+    data.contraNo || existing?.contraNo || `CE-${Date.now()}`
+  ).trim();
+  const duplicate = read("contra_entries").some(item =>
+    item.id !== draftId &&
+    String(item.contraNo || "").toLowerCase() === contraNo.toLowerCase()
+  );
+  if (duplicate) {
+    throw new Error("This contra number is already in use.");
+  }
+  const referenceDuplicate = read("journals").some(item =>
+    String(item.reference || "").toLowerCase() === contraNo.toLowerCase() &&
+    item.status !== "Rejected"
+  );
+  if (referenceDuplicate) {
+    throw new Error("This contra number is already used by another journal.");
+  }
+
+  const history = [
+    ...(existing?.history || []),
+    {
+      action: existing ? "Draft updated" : "Draft saved",
+      actor: user?.name || "Accounts",
+      date: timestamp()
+    }
+  ];
+  const payload = {
+    ...data,
+    contraNo,
+    amount: num(data.amount),
+    status: "Draft",
+    history,
+    createdBy: existing?.createdBy || user?.name || "Accounts"
+  };
+  return existing
+    ? updateRecord("contra_entries", existing.id, payload)
+    : createRecord("contra_entries", payload);
+}
+
+function postContraEntry(contraId, user) {
+  const contra = read("contra_entries").find(item => item.id === contraId);
+  if (!contra || contra.status !== "Draft") {
+    throw new Error("Only a saved contra draft can be posted.");
+  }
+  const { fromAccount, toAccount, amount } = validateContra(contra);
+  const availableBalance = ledgerAccountBalance(fromAccount);
+  if (availableBalance + 0.005 < amount) {
+    throw new Error(
+      `Insufficient balance in ${fromAccount}. Available balance: ${money(availableBalance)}.`
+    );
+  }
+
+  const history = [
+    ...(contra.history || []),
+    {
+      action: "Posted to General Ledger",
+      actor: user?.name || "Accounts",
+      date: timestamp()
+    }
+  ];
+  const existingJournal = read("journals").find(item =>
+    item.reference === contra.contraNo && item.status === "Posted"
+  );
+  let journal;
+  if (existingJournal) {
+    if (
+      existingJournal.entryType !== "Contra" ||
+      existingJournal.source !== "Contra Transfer"
+    ) {
+      throw new Error("This contra number is already used by another posted journal.");
+    }
+    journal = existingJournal;
+  } else {
+    const transactionNote = String(contra.transactionReference || "").trim();
+    journal = postTransaction({
+      date: contra.date || today(),
+      reference: contra.contraNo,
+      description: transactionNote
+        ? `${contra.description} · Transaction reference: ${transactionNote}`
+        : contra.description,
+      source: "Contra Transfer",
+      entryType: "Contra",
+      attachmentRef: contra.attachmentRef || "",
+      history: contra.history || [],
+      lines: [
+        { account: toAccount, debit: amount, credit: 0 },
+        { account: fromAccount, debit: 0, credit: amount }
+      ]
+    });
+  }
+
+  return updateRecord("contra_entries", contra.id, {
+    status: "Posted",
+    journalId: journal.id,
+    postedAt: journal.postedAt || timestamp(),
+    postedBy: user?.name || "Accounts",
+    history
+  });
+}
+
+function accountOptionsHTML(selectedAccount = "") {
+  const accounts = ledgerAccounts();
+  if (selectedAccount && !accounts.includes(selectedAccount)) {
+    accounts.push(selectedAccount);
+  }
+  return `
+    <option value="">Select account</option>
+    ${accounts.sort((left, right) => left.localeCompare(right)).map(account => `
+      <option value="${escapeHTML(account)}" ${account === selectedAccount ? "selected" : ""}>
+        ${escapeHTML(account)}
+      </option>
+    `).join("")}
+  `;
+}
+
+function journalLineHTML(line = {}) {
+  return `
+    <div class="fin-line" data-journal-line>
+      <select name="lineAccount" aria-label="Account">
+        ${accountOptionsHTML(line.account || "")}
+      </select>
+      <input name="lineDebit" type="number" min="0" step="0.01"
+        placeholder="Debit" value="${line.debit ? num(line.debit) : ""}">
+      <input name="lineCredit" type="number" min="0" step="0.01"
+        placeholder="Credit" value="${line.credit ? num(line.credit) : ""}">
+      <div class="fin-line-actions">
+        <input name="lineBudgetHead" placeholder="Budget head"
+          value="${escapeHTML(line.budgetHead || "")}">
+        <button type="button" class="fin-btn fin-line-remove" data-remove-line
+          aria-label="Remove journal line">Remove</button>
+      </div>
+    </div>
+  `;
+}
+
+function rowActionMenu(actions) {
+  if (!actions) return "—";
+  return `
+    <details class="fin-row-menu">
+      <summary aria-label="More actions" title="More actions">⋮</summary>
+      <div class="fin-row-menu-items">${actions}</div>
+    </details>
+  `;
+}
+
+function showEntryDetails(root, entry, type) {
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  const isContra = type === "contra";
+  const lines = isContra
+    ? [
+        { account: entry.toAccount, debit: entry.amount, credit: 0 },
+        { account: entry.fromAccount, debit: 0, credit: entry.amount }
+      ]
+    : entry.lines || [];
+  const history = entry.history?.length
+    ? entry.history
+    : (entry.approvalHistory || []).map(item => ({
+      action: `${item.decision} · ${item.level}`,
+      actor: item.actor,
+      date: item.date
+    }));
+  history.sort((left, right) =>
+    String(left.date || "").localeCompare(String(right.date || ""))
+  );
+  const attachment = entry.attachmentRef
+    ? `<p><b>Attachment:</b> ${escapeHTML(entry.attachmentRef)}</p>`
+    : `<p><b>Attachment:</b> None</p>`;
+
+  modal.innerHTML = `
+    <section class="fin-modal fin-details-modal" role="dialog" aria-modal="true">
+      <header>
+        <h2>${isContra ? "Contra" : "Journal"} details · ${escapeHTML(isContra ? entry.contraNo : entry.reference)}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <div class="fin-detail-grid">
+        <p><b>Date:</b> ${escapeHTML(entry.date || "—")}</p>
+        <p><b>Status:</b> ${escapeHTML(entry.status || "—")}</p>
+        <p><b>Description:</b> ${escapeHTML(entry.description || "—")}</p>
+        ${isContra ? `
+          <p><b>Transfer type:</b> ${escapeHTML(entry.transferType || "—")}</p>
+          <p><b>From:</b> ${escapeHTML(entry.fromAccount || "—")}</p>
+          <p><b>To:</b> ${escapeHTML(entry.toAccount || "—")}</p>
+          <p><b>Transaction reference:</b> ${escapeHTML(entry.transactionReference || "—")}</p>
+          <p><b>Amount:</b> ${money(entry.amount)}</p>
+        ` : `
+          <p><b>Total debit:</b> ${money(entry.totalDebit)}</p>
+          <p><b>Total credit:</b> ${money(entry.totalCredit)}</p>
+          <p><b>Source:</b> ${escapeHTML(entry.source || "Manual Journal")}</p>
+        `}
+      </div>
+      ${attachment}
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+          <tbody>${lines.map(line => `
+            <tr>
+              <td>${escapeHTML(line.account || "—")}</td>
+              <td>${money(line.debit)}</td>
+              <td>${money(line.credit)}</td>
+            </tr>
+          `).join("") || '<tr><td colspan="3" class="fin-empty">No journal lines saved.</td></tr>'}</tbody>
+        </table>
+      </div>
+      <section>
+        <h3>History</h3>
+        <div class="fin-table-wrap">
+          <table class="fin-table">
+            <thead><tr><th>When</th><th>Action</th><th>By</th></tr></thead>
+            <tbody>${history.map(item => `
+              <tr>
+                <td>${escapeHTML(item.date || "—")}</td>
+                <td>${escapeHTML(item.action || "—")}</td>
+                <td>${escapeHTML(item.actor || "—")}</td>
+              </tr>
+            `).join("") || '<tr><td colspan="3" class="fin-empty">No history recorded.</td></tr>'}</tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  `;
+  root.append(modal);
+  modal.querySelector("[data-close]").onclick = () => modal.remove();
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+}
+
+function renderJournalEntriesPage(root, role, user) {
+  const tab = root.dataset.journalTab === "contra" ? "contra" : "journal";
+  const canCreate = can(role, "journal-entries", "create");
+  const canExport = can(role, "journal-entries", "export");
+  const allJournals = read("journals");
+  const journals = allJournals.filter(item =>
+    item.entryType !== "Contra" && item.status !== "Superseded"
+  );
+  const registeredContra = read("contra_entries");
+  const registeredJournalIds = new Set(
+    registeredContra.map(item => item.journalId).filter(Boolean)
+  );
+  const legacyContra = allJournals
+    .filter(item =>
+      item.entryType === "Contra" &&
+      item.status !== "Superseded" &&
+      !registeredJournalIds.has(item.id)
+    )
+    .map(item => {
+      const fromLine = (item.lines || []).find(line => num(line.credit) > 0);
+      const toLine = (item.lines || []).find(line => num(line.debit) > 0);
+      const fromKind = cashBankKind(fromLine?.account || "");
+      const toKind = cashBankKind(toLine?.account || "");
+      return {
+        ...item,
+        legacy: true,
+        contraNo: item.reference,
+        transferType: fromKind && toKind
+          ? `${fromKind} to ${toKind}`
+          : "Legacy Contra",
+        fromAccount: fromLine?.account || "",
+        toAccount: toLine?.account || "",
+        amount: num(item.totalDebit),
+        transactionReference: ""
+      };
+    });
+  const contraEntries = [...registeredContra, ...legacyContra];
+  const rows = tab === "journal" ? journals : contraEntries;
+  const headers = tab === "journal"
+    ? ["Journal Number", "Date", "Description", "Debit", "Credit", "Status", "Actions"]
+    : ["Contra Number", "Date", "Transfer Type", "From Account", "To Account", "Amount", "Transaction Reference", "Status", "Actions"];
+
+  const tableRows = rows.map(record => {
+    if (tab === "contra") {
+      const legacyApproval = record.legacy &&
+        record.status === "Pending Approval" &&
+        can(role, "journal-entries", "approve")
+        ? approvalActions("journal", record.id, record.workflowId, record.approvalLevel, role)
+        : "";
+      const actions = [
+        `<button class="fin-btn" data-contra-details="${escapeHTML(record.id)}">Details</button>`,
+        record.status === "Draft" && canCreate
+          ? `<button class="fin-btn" data-contra-edit="${escapeHTML(record.id)}">Edit</button><button class="fin-btn fin-primary" data-contra-post="${escapeHTML(record.id)}">Post</button>`
+          : legacyApproval
+      ].filter(Boolean).join(" ");
+      return `<tr>
+        <td>${escapeHTML(record.contraNo)}</td>
+        <td>${escapeHTML(record.date)}</td>
+        <td>${escapeHTML(record.transferType)}</td>
+        <td>${escapeHTML(record.fromAccount)}</td>
+        <td>${escapeHTML(record.toAccount)}</td>
+        <td>${money(record.amount)}</td>
+        <td>${escapeHTML(record.transactionReference || "—")}</td>
+        <td>${escapeHTML(record.status)}</td>
+        <td>${rowActionMenu(actions)}</td>
+      </tr>`;
+    }
+
+    const reversedBy = journals.find(item => item.reversalOf === record.id);
+    const actions = [
+      `<button class="fin-btn" data-journal-details="${escapeHTML(record.id)}">Details</button>`,
+      ["Draft", "Rejected"].includes(record.status) && canCreate
+        ? `<button class="fin-btn" data-journal-edit="${escapeHTML(record.id)}">Edit</button><button class="fin-btn fin-primary" data-journal-submit="${escapeHTML(record.id)}">Submit</button>`
+        : "",
+      record.status === "Pending Approval" && can(role, "journal-entries", "approve")
+        ? approvalActions("journal", record.id, record.workflowId, record.approvalLevel, role)
+        : "",
+      record.status === "Posted" &&
+        !record.reversalOf &&
+        !reversedBy &&
+        (can(role, "journal-entries", "approve") || can(role, "journal-entries", "edit"))
+        ? `<button class="fin-btn" data-journal-reverse="${escapeHTML(record.id)}">Reverse</button>`
+        : ""
+    ].filter(Boolean).join(" ");
+    return `<tr>
+      <td>${escapeHTML(record.reference)}</td>
+      <td>${escapeHTML(record.date)}</td>
+      <td>${escapeHTML(record.description)}</td>
+      <td>${money(record.totalDebit)}</td>
+      <td>${money(record.totalCredit)}</td>
+      <td>${escapeHTML(record.status)}</td>
+      <td>${rowActionMenu(actions)}</td>
+    </tr>`;
+  }).join("");
+
+  root.innerHTML = `
+    <section class="erp-module fin-module">
+      <header class="fin-heading">
+        <div>
+          <span class="erp-section-eyebrow">ACCOUNTING</span>
+          <h1>Journal &amp; Contra Entries</h1>
+          <p>Create controlled manual journals and cash/bank transfers.</p>
+        </div>
+        <div class="fin-actions">
+          ${canExport ? '<button class="fin-btn" data-export>Export CSV</button>' : ""}
+          ${canCreate ? `<button class="fin-btn fin-primary" data-add-entry>${tab === "journal" ? "+ New Journal Entry" : "+ New Contra Entry"}</button>` : ""}
+        </div>
+      </header>
+      <div class="fin-entry-tabs" role="tablist" aria-label="Entry type">
+        <button type="button" role="tab" aria-selected="${tab === "journal"}" class="${tab === "journal" ? "active" : ""}" data-journal-tab="journal">Journal Entries</button>
+        <button type="button" role="tab" aria-selected="${tab === "contra"}" class="${tab === "contra" ? "active" : ""}" data-journal-tab="contra">Contra Entries</button>
+      </div>
+      <div class="fin-panel">
+        <div class="fin-panel-head">
+          <h2>${tab === "journal" ? "Journal Entry Register" : "Contra Entry Register"}</h2>
+          <input class="fin-search" data-entry-search placeholder="Search records...">
+        </div>
+        <div class="fin-table-wrap">
+          <table class="fin-table">
+            <thead><tr>${headers.map(header => `<th>${escapeHTML(header)}</th>`).join("")}</tr></thead>
+            <tbody>${tableRows || `<tr><td colspan="${headers.length}" class="fin-empty">No ${tab === "journal" ? "journal" : "contra"} entries found.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+      ${tab === "journal" ? `
+        <p class="fin-muted">Submitted journals follow the Finance approval workflow. Approved entries post to the immutable General Ledger; posted entries can only be corrected by reversal.</p>
+      ` : `
+        <p class="fin-muted">Contra posting debits the destination account and credits the source account. Transfers cannot exceed the source account's posted balance.</p>
+      `}
+    </section>
+  `;
+  root.dataset.journalTab = tab;
+
+  root.querySelectorAll("[data-journal-tab]").forEach(button => {
+    button.onclick = () => {
+      root.dataset.journalTab = button.dataset.journalTab;
+      renderJournalEntriesPage(root, role, user);
+    };
+  });
+  root.querySelector("[data-entry-search]")?.addEventListener("input", event => {
+    const query = event.target.value.toLowerCase();
+    root.querySelectorAll(".fin-table tbody tr").forEach(row => {
+      row.hidden = !row.textContent.toLowerCase().includes(query);
+    });
+  });
+  root.querySelector("[data-export]")?.addEventListener("click", () =>
+    exportRows(rows, tab === "journal" ? "journal-entries" : "contra-entries")
+  );
+  root.querySelector("[data-add-entry]")?.addEventListener("click", () => {
+    if (tab === "journal") openManualJournalForm(root, role, user);
+    else openContraForm(root, role, user);
+  });
+  root.querySelectorAll("[data-journal-details]").forEach(button => {
+    button.onclick = () => {
+      const record = journals.find(item => item.id === button.dataset.journalDetails);
+      if (record) showEntryDetails(root, record, "journal");
+    };
+  });
+  root.querySelectorAll("[data-contra-details]").forEach(button => {
+    button.onclick = () => {
+      const record = contraEntries.find(item => item.id === button.dataset.contraDetails);
+      if (record) showEntryDetails(root, record, "contra");
+    };
+  });
+  root.querySelectorAll("[data-journal-edit]").forEach(button => {
+    button.onclick = () => {
+      const record = journals.find(item => item.id === button.dataset.journalEdit);
+      if (record) openManualJournalForm(root, role, user, record);
+    };
+  });
+  root.querySelectorAll("[data-journal-submit]").forEach(button => {
+    button.onclick = () => {
+      const record = journals.find(item => item.id === button.dataset.journalSubmit);
+      if (record) openManualJournalForm(root, role, user, record, true);
+    };
+  });
+  root.querySelectorAll("[data-journal-approve]").forEach(button => {
+    button.onclick = () => {
+      try {
+        approveJournal(button.dataset.journalApprove, role, user, "Approved");
+        renderJournalEntriesPage(root, role, user);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  });
+  root.querySelectorAll("[data-journal-reject]").forEach(button => {
+    button.onclick = () => {
+      try {
+        approveJournal(button.dataset.journalReject, role, user, "Rejected");
+        renderJournalEntriesPage(root, role, user);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  });
+  root.querySelectorAll("[data-journal-reverse]").forEach(button => {
+    button.onclick = () => {
+      const reason = prompt("Reason for reversal:");
+      if (!reason) return;
+      try {
+        reverseJournal(button.dataset.journalReverse, reason);
+        renderJournalEntriesPage(root, role, user);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  });
+  root.querySelectorAll("[data-contra-edit]").forEach(button => {
+    button.onclick = () => {
+      const record = contraEntries.find(item => item.id === button.dataset.contraEdit);
+      if (record) openContraForm(root, role, user, record);
+    };
+  });
+  root.querySelectorAll("[data-contra-post]").forEach(button => {
+    button.onclick = () => {
+      try {
+        postContraEntry(button.dataset.contraPost, user);
+        renderJournalEntriesPage(root, role, user);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  });
+}
+
+function openManualJournalForm(root, role, user, record = null, submitOnly = false) {
+  if (!can(role, "journal-entries", "create")) return;
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  const lines = record?.lines?.length
+    ? record.lines
+    : [{}, {}];
+  const reference = record?.reference || `JE-${Date.now()}`;
+  modal.innerHTML = `
+    <form class="fin-modal fin-journal-form">
+      <header>
+        <h2>${submitOnly ? "Submit Journal" : record ? "Edit Journal Draft" : "New Journal Entry"}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <div class="fin-form-grid">
+        <label>Journal Number
+          <input name="reference" value="${escapeHTML(reference)}" required>
+        </label>
+        <label>Date
+          <input name="date" type="date" value="${escapeHTML(record?.date || today())}" required>
+        </label>
+        <label class="fin-field-wide">Description
+          <textarea name="description" required>${escapeHTML(record?.description || "")}</textarea>
+        </label>
+        <label>Project
+          <input name="project" value="${escapeHTML(record?.project || "")}">
+        </label>
+        <label>Budget head
+          <input name="budgetHead" value="${escapeHTML(record?.budgetHead || "")}">
+        </label>
+      </div>
+      <label class="fin-attachment-field">
+        Attachment
+        <input name="attachmentFile" type="file"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp">
+      </label>
+      ${record?.attachmentRef ? `<p class="fin-muted">Current attachment: ${escapeHTML(record.attachmentRef)}</p>` : ""}
+      <section class="fin-panel fin-journal-lines">
+        <div class="fin-panel-head">
+          <h2>Account lines</h2>
+          <strong data-journal-totals>Debit ${money(record?.totalDebit)} · Credit ${money(record?.totalCredit)}</strong>
+        </div>
+        <div class="fin-line-header"><span>Account</span><span>Debit</span><span>Credit</span><span>Budget head / action</span></div>
+        <div data-journal-lines>${lines.map(line => journalLineHTML(line)).join("")}</div>
+        <button type="button" class="fin-btn" data-add-journal-line>+ Add account line</button>
+      </section>
+      <p class="fin-muted">Drafts can be saved before balancing. Submission requires equal debit and credit totals. Use the source transaction reference to avoid duplicating an expense or payment; duplicate references and matching posted transactions are blocked.</p>
+      <footer>
+        <button type="button" class="fin-btn" data-close>Cancel</button>
+        ${submitOnly ? "" : '<button type="button" class="fin-btn" data-save-journal-draft>Save Draft</button>'}
+        <button type="button" class="fin-btn fin-primary" data-submit-journal-form>${submitOnly ? "Submit for Approval" : "Submit for Approval"}</button>
+      </footer>
+    </form>
+  `;
+  root.append(modal);
+  const form = modal.querySelector("form");
+  const updateTotals = () => {
+    const formLines = [...modal.querySelectorAll("[data-journal-line]")];
+    const debit = formLines.reduce((sum, line) =>
+      sum + num(line.querySelector('[name="lineDebit"]').value), 0
+    );
+    const credit = formLines.reduce((sum, line) =>
+      sum + num(line.querySelector('[name="lineCredit"]').value), 0
+    );
+    const balanced = debit > 0 && Math.abs(debit - credit) <= 0.005;
+    modal.querySelector("[data-journal-totals]").innerHTML =
+      `Debit ${money(debit)} · Credit ${money(credit)} · <span class="${balanced ? "fin-good" : "fin-bad"}">${balanced ? "Balanced" : "Out of balance"}</span>`;
+  };
+  const collect = () => ({
+    data: {
+      date: form.elements.date.value,
+      reference: form.elements.reference.value.trim(),
+      description: form.elements.description.value.trim(),
+      project: form.elements.project.value.trim(),
+      budgetHead: form.elements.budgetHead.value.trim(),
+      attachmentRef: record?.attachmentRef || ""
+    },
+    lines: [...modal.querySelectorAll("[data-journal-line]")].map(line => ({
+      account: line.querySelector('[name="lineAccount"]').value,
+      debit: num(line.querySelector('[name="lineDebit"]').value),
+      credit: num(line.querySelector('[name="lineCredit"]').value),
+      budgetHead: line.querySelector('[name="lineBudgetHead"]').value.trim()
+    }))
+  });
+  const save = async (action, button) => {
+    if (!form.reportValidity()) return;
+    button.disabled = true;
+    let uploadedAttachment = null;
+    try {
+      const { data, lines: formLines } = collect();
+      const fileInput = form.querySelector('[name="attachmentFile"]');
+      if (fileInput.files?.[0]) {
+        uploadedAttachment = await createFinanceVaultAttachment(
+          fileInput.files[0],
+          data,
+          user,
+          role
+        );
+        data.attachmentRef = uploadedAttachment.id;
+      }
+
+      if (action === "draft") {
+        saveManualJournalDraft(data, formLines, user, record?.id || null);
+      } else {
+        submitJournalDraft({
+          data,
+          lines: formLines,
+          user,
+          entryType: "Journal",
+          source: "Manual Journal",
+          pendingKind: "manual-journal",
+          draftId: record?.id || null
+        });
+      }
+      uploadedAttachment = null;
+      modal.remove();
+      renderJournalEntriesPage(root, role, user);
+    } catch (error) {
+      if (uploadedAttachment) {
+        try {
+          storage.remove("vault_documents", uploadedAttachment.id);
+          await deleteVaultFile(uploadedAttachment.fileId);
+        } catch (cleanupError) {
+          console.error("Unable to clean up failed finance attachment:", cleanupError);
+        }
+      }
+      button.disabled = false;
+      alert(error.message || "Unable to save journal entry.");
+    }
+  };
+
+  modal.querySelectorAll("[data-close]").forEach(button => {
+    button.onclick = () => modal.remove();
+  });
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+  modal.querySelector("[data-add-journal-line]").onclick = () => {
+    modal.querySelector("[data-journal-lines]").insertAdjacentHTML(
+      "beforeend",
+      journalLineHTML()
+    );
+  };
+  modal.addEventListener("click", event => {
+    const removeButton = event.target.closest("[data-remove-line]");
+    if (removeButton) {
+      removeButton.closest("[data-journal-line]").remove();
+      updateTotals();
+    }
+  });
+  modal.addEventListener("input", updateTotals);
+  modal.addEventListener("change", updateTotals);
+  modal.querySelector("[data-save-journal-draft]")?.addEventListener(
+    "click",
+    event => save("draft", event.currentTarget)
+  );
+  modal.querySelector("[data-submit-journal-form]").addEventListener(
+    "click",
+    event => save("submit", event.currentTarget)
+  );
+}
+
+function openContraForm(root, role, user, record = null) {
+  if (!can(role, "journal-entries", "create")) return;
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  const contraNo = record?.contraNo || `CE-${Date.now()}`;
+  modal.innerHTML = `
+    <form class="fin-modal fin-contra-form">
+      <header>
+        <h2>${record ? "Edit Contra Draft" : "New Contra Entry"}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <div class="fin-form-grid">
+        <label>Contra Number
+          <input name="contraNo" value="${escapeHTML(contraNo)}" readonly>
+        </label>
+        <label>Date
+          <input name="date" type="date" value="${escapeHTML(record?.date || today())}" required>
+        </label>
+        <label>Transfer type
+          <select name="transferType" required>
+            ${["Cash to Bank", "Bank to Cash", "Bank to Bank"].map(type =>
+              `<option value="${type}" ${record?.transferType === type ? "selected" : ""}>${type}</option>`
+            ).join("")}
+          </select>
+        </label>
+        <label>Amount
+          <input name="amount" type="number" min="0.01" step="0.01" value="${record?.amount ? num(record.amount) : ""}" required>
+        </label>
+        <label>From account
+          <select name="fromAccount" required></select>
+        </label>
+        <label>To account
+          <select name="toAccount" required></select>
+        </label>
+        <label>Transaction reference
+          <input name="transactionReference" value="${escapeHTML(record?.transactionReference || "")}">
+        </label>
+        <label class="fin-field-wide">Description
+          <textarea name="description" required>${escapeHTML(record?.description || "")}</textarea>
+        </label>
+      </div>
+      <p class="fin-muted" data-contra-balance></p>
+      <label class="fin-attachment-field">
+        Attachment
+        <input name="attachmentFile" type="file"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp">
+      </label>
+      ${record?.attachmentRef ? `<p class="fin-muted">Current attachment: ${escapeHTML(record.attachmentRef)}</p>` : ""}
+      <p class="fin-muted">Save as Draft, then post from the Contra Entries tab. Posting debits the destination and credits the source account.</p>
+      <footer>
+        <button type="button" class="fin-btn" data-close>Cancel</button>
+        <button type="submit" class="fin-btn fin-primary">Save Draft</button>
+      </footer>
+    </form>
+  `;
+  root.append(modal);
+  const form = modal.querySelector("form");
+  const fromSelect = form.elements.fromAccount;
+  const toSelect = form.elements.toAccount;
+  const updateAccounts = () => {
+    const [fromKind, toKind] = contraAccountKinds(form.elements.transferType.value);
+    const previousFrom = fromSelect.value || record?.fromAccount || "";
+    const previousTo = toSelect.value || record?.toAccount || "";
+    const fromAccounts = cashBankAccounts(fromKind);
+    const toAccounts = cashBankAccounts(toKind);
+    fromSelect.innerHTML = fromAccounts.map(account =>
+      `<option value="${escapeHTML(account)}">${escapeHTML(account)}</option>`
+    ).join("");
+    if (!fromAccounts.length) {
+      fromSelect.innerHTML = '<option value="">No eligible accounts</option>';
+    }
+    if (fromAccounts.includes(previousFrom)) fromSelect.value = previousFrom;
+    const filteredTo = toAccounts.filter(account =>
+      account.toLowerCase() !== fromSelect.value.toLowerCase()
+    );
+    toSelect.innerHTML = filteredTo.map(account =>
+      `<option value="${escapeHTML(account)}">${escapeHTML(account)}</option>`
+    ).join("");
+    if (!filteredTo.length) {
+      toSelect.innerHTML = '<option value="">No different eligible account</option>';
+    }
+    if (filteredTo.includes(previousTo)) toSelect.value = previousTo;
+    updateBalance();
+  };
+  const updateBalance = () => {
+    const account = fromSelect.value;
+    const balance = account ? ledgerAccountBalance(account) : 0;
+    modal.querySelector("[data-contra-balance]").textContent = account
+      ? `Current posted balance for ${account}: ${money(balance)}`
+      : "Select an eligible source account.";
+  };
+  form.elements.transferType.addEventListener("change", updateAccounts);
+  fromSelect.addEventListener("change", () => {
+    updateAccounts();
+  });
+  updateAccounts();
+
+  modal.querySelectorAll("[data-close]").forEach(button => {
+    button.onclick = () => modal.remove();
+  });
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const submitButton = form.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    let uploadedAttachment = null;
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      delete data.attachmentFile;
+      data.amount = num(data.amount);
+      data.attachmentRef = record?.attachmentRef || "";
+      const file = form.querySelector('[name="attachmentFile"]').files?.[0];
+      if (file) {
+        uploadedAttachment = await createFinanceVaultAttachment(
+          file,
+          { reference: data.contraNo, project: "" },
+          user,
+          role
+        );
+        data.attachmentRef = uploadedAttachment.id;
+      }
+      saveContraDraft(data, user, record?.id || null);
+      uploadedAttachment = null;
+      modal.remove();
+      root.dataset.journalTab = "contra";
+      renderJournalEntriesPage(root, role, user);
+    } catch (error) {
+      if (uploadedAttachment) {
+        try {
+          storage.remove("vault_documents", uploadedAttachment.id);
+          await deleteVaultFile(uploadedAttachment.fileId);
+        } catch (cleanupError) {
+          console.error("Unable to clean up failed finance attachment:", cleanupError);
+        }
+      }
+      submitButton.disabled = false;
+      alert(error.message || "Unable to save contra entry.");
+    }
+  });
+}
+
+function readProcurementCollection(collection) {
+  const raw = localStorage.getItem(PROCUREMENT_KEY + collection);
+  if (!raw) return [];
+  const records = JSON.parse(raw);
+  if (!Array.isArray(records)) {
+    throw new Error(`Procurement data for "${collection}" must be a list.`);
+  }
+  return records;
+}
+
+function writeProcurementCollection(collection, records) {
+  localStorage.setItem(PROCUREMENT_KEY + collection, JSON.stringify(records));
+}
+
+function updateProcurementRecord(collection, recordId, patch) {
+  const records = readProcurementCollection(collection);
+  const index = records.findIndex(item => item.id === recordId);
+  if (index < 0) return null;
+  records[index] = { ...records[index], ...patch, updatedAt: timestamp() };
+  writeProcurementCollection(collection, records);
+  return records[index];
+}
+
+function procurementBillFinancials(bill) {
+  const subtotal = num(bill.subtotal);
+  const vatAmount = num(bill.vatAmount ?? subtotal * num(bill.vatRate) / 100);
+  const aitAmount = num(bill.aitAmount ?? subtotal * num(bill.aitRate) / 100);
+  const tdsAmount = num(bill.tdsAmount ?? subtotal * num(bill.tdsRate) / 100);
+  const otherDeduction = num(bill.otherDeduction);
+  const netPayable = num(
+    bill.netPayable ?? subtotal + vatAmount - aitAmount - tdsAmount - otherDeduction
+  );
+  return { subtotal, vatAmount, aitAmount, tdsAmount, otherDeduction, netPayable };
+}
+
+function procurementBillMatch(bill) {
+  const reasons = [];
+  const orders = readProcurementCollection("purchase_orders");
+  const grns = readProcurementCollection("grn").filter(item =>
+    item.poNo === bill.poNo &&
+    ["Accepted", "Partially Accepted"].includes(item.status)
+  );
+  const po = orders.find(item => item.poNo === bill.poNo);
+  if (!bill.invoiceNo || !bill.vendor) reasons.push("Invoice number and vendor are required.");
+  if (!po) reasons.push("Linked purchase order was not found.");
+  if (po && po.vendor && String(po.vendor).trim().toLowerCase() !==
+      String(bill.vendor || "").trim().toLowerCase()) {
+    reasons.push("Invoice vendor does not match the PO vendor.");
+  }
+  if (!grns.length) reasons.push("No accepted GRN is linked to this PO.");
+
+  const expectedSubtotal = grns.reduce(
+    (sum, grn) => sum + num(grn.acceptedQty) * num(grn.unitRate),
+    0
+  );
+  if (grns.length && Math.abs(expectedSubtotal - num(bill.subtotal)) > 1) {
+    reasons.push("Invoice subtotal does not match the accepted GRN quantities and PO rates.");
+  }
+
+  const selectedQuote = po
+    ? readProcurementCollection("rfqs").find(item =>
+        item.prNo === po.prNo && item.selected === "Yes"
+      )
+    : null;
+  if (selectedQuote && grns.some(item =>
+    Math.abs(num(item.unitRate) - num(selectedQuote.rate)) > 0.01
+  )) {
+    reasons.push("GRN unit rate does not match the selected quotation.");
+  }
+
+  const amounts = procurementBillFinancials(bill);
+  if (amounts.subtotal <= 0 || amounts.netPayable <= 0) {
+    reasons.push("Invoice subtotal and net payable must be positive.");
+  }
+  return { matched: reasons.length === 0, reasons, po, grns, expectedSubtotal, amounts };
+}
+
+function findPayableForProcurementBill(bill) {
+  return read("ap").find(item =>
+    item.sourceId === bill.id ||
+    (
+      item.invoiceNo === bill.invoiceNo &&
+      String(item.vendor || "").toLowerCase() ===
+        String(bill.vendor || "").toLowerCase()
+    )
+  ) || null;
+}
+
+function displayedBillStatus(bill) {
+  if (bill.status === "Posted" || findPayableForProcurementBill(bill)) return "Posted";
+  if (bill.status === "Verified") return "Verified";
+  if (["Pending Approval", "Approved", "Payment Requested", "Pending Verification"].includes(bill.status)) {
+    return "Pending Verification";
+  }
+  return bill.status || "Draft";
+}
+
+function verifyProcurementBill(billId, role, user) {
+  if (!can(role, "accounts-payable", "edit") &&
+      !can(role, "accounts-payable", "approve")) {
+    throw new Error("Accounts permission is required to verify vendor bills.");
+  }
+  const bill = readProcurementCollection("bills").find(item => item.id === billId);
+  if (!bill || !["Pending Verification", "Pending Approval", "Approved", "Payment Requested"].includes(bill.status)) {
+    throw new Error("Only a bill pending verification can be verified.");
+  }
+  const match = procurementBillMatch(bill);
+  if (!match.matched) {
+    throw new Error(`Bill verification failed: ${match.reasons.join(" ")}`);
+  }
+  const approvalHistory = [
+    ...(bill.approvalHistory || []),
+    {
+      levelName: "Accounts Verification",
+      roleId: role,
+      actor: user?.name || role,
+      decision: "Verified",
+      reason: "PO, accepted GRN, vendor and invoice totals matched.",
+      date: timestamp()
+    }
+  ];
+  const verified = updateProcurementRecord("bills", bill.id, {
+    status: "Verified",
+    approvalHistory,
+    verifiedBy: user?.name || role,
+    verifiedAt: timestamp(),
+    verificationNote: "PO, accepted GRN, vendor and invoice totals matched."
+  });
+  audit("VERIFY", "vendor_bills", verified, `Vendor bill ${bill.invoiceNo} verified`);
+  return verified;
+}
+
+function rejectProcurementBill(billId, reason, role, user) {
+  if (!can(role, "accounts-payable", "approve") &&
+      !can(role, "accounts-payable", "edit")) {
+    throw new Error("Accounts permission is required to reject vendor bills.");
+  }
+  const bill = readProcurementCollection("bills").find(item => item.id === billId);
+  if (!bill || !["Pending Verification", "Pending Approval", "Approved", "Payment Requested"].includes(bill.status)) {
+    throw new Error("Only a bill pending verification can be rejected.");
+  }
+  const note = String(reason || "").trim();
+  if (!note) throw new Error("A rejection reason is required.");
+  const approvalHistory = [
+    ...(bill.approvalHistory || []),
+    {
+      levelName: "Accounts Verification",
+      roleId: role,
+      actor: user?.name || role,
+      decision: "Rejected",
+      reason: note,
+      date: timestamp()
+    }
+  ];
+  const rejected = updateProcurementRecord("bills", bill.id, {
+    status: "Rejected",
+    approvalHistory,
+    rejectionReason: note,
+    rejectedBy: user?.name || role,
+    rejectedAt: timestamp()
+  });
+  audit("REJECT", "vendor_bills", rejected, `Vendor bill ${bill.invoiceNo} rejected: ${note}`);
+  return rejected;
+}
+
+function postProcurementBill(billId, role, user) {
+  if (!can(role, "accounts-payable", "edit") &&
+      !can(role, "accounts-payable", "create")) {
+    throw new Error("Accounts permission is required to post vendor bills.");
+  }
+  const bill = readProcurementCollection("bills").find(item => item.id === billId);
+  if (!bill || !["Verified", "Approved"].includes(bill.status)) {
+    throw new Error("Only a verified vendor bill can be posted.");
+  }
+  const match = procurementBillMatch(bill);
+  if (!match.matched) {
+    throw new Error(`Bill cannot be posted: ${match.reasons.join(" ")}`);
+  }
+  const amounts = match.amounts;
+  const payable = postVendorBill({
+    id: bill.id,
+    invoiceNo: bill.invoiceNo,
+    vendor: bill.vendor,
+    billDate: bill.billDate,
+    dueDate: bill.dueDate,
+    project: bill.project,
+    tower: bill.tower,
+    phase: bill.phase,
+    budgetHead: bill.budgetHead,
+    subtotal: amounts.subtotal,
+    vatRate: bill.vatRate,
+    aitRate: bill.aitRate,
+    tdsRate: bill.tdsRate,
+    vatAmount: amounts.vatAmount,
+    aitAmount: amounts.aitAmount,
+    tdsAmount: amounts.tdsAmount,
+    otherDeduction: amounts.otherDeduction,
+    netPayable: amounts.netPayable,
+    attachmentRef: bill.attachmentRef,
+    approvalHistory: bill.approvalHistory || [],
+    source: "Approved Procurement Bill"
+  });
+  const history = [
+    ...(bill.approvalHistory || []),
+    {
+      levelName: "Accounts Payable",
+      roleId: role,
+      actor: user?.name || role,
+      decision: "Posted",
+      reason: "Bill posted to Accounts Payable and General Ledger.",
+      date: timestamp()
+    }
+  ];
+  const posted = updateProcurementRecord("bills", bill.id, {
+    status: "Posted",
+    approvalHistory: history,
+    apId: payable.id,
+    journalId: payable.journalId,
+    postedBy: user?.name || role,
+    postedAt: timestamp()
+  });
+  audit("POST", "vendor_bills", posted, `Vendor bill ${bill.invoiceNo} posted to AP and General Ledger`);
+  return payable;
+}
+
+function matchingPhase0Workflow(transactionType, record) {
+  const workflows = JSON.parse(localStorage.getItem("saas-approval-workflows") || "[]");
+  if (!Array.isArray(workflows)) {
+    throw new Error("Approval workflow configuration must be a list.");
+  }
+  const amount = num(record.amount);
+  return workflows.find(workflow => {
+    if (
+      workflow.status !== "Active" ||
+      workflow.transactionType !== transactionType ||
+      !Array.isArray(workflow.levels) ||
+      !workflow.levels.length
+    ) return false;
+    const min = workflow.minAmount === "" ? 0 : num(workflow.minAmount);
+    const max = workflow.maxAmount === "" ? Infinity : num(workflow.maxAmount);
+    if (amount < min || amount > max) return false;
+    if (
+      workflow.project &&
+      workflow.project !== "All Projects" &&
+      workflow.project !== (record.project || "All Projects")
+    ) return false;
+    if (
+      workflow.budgetHead &&
+      !["All Budget Heads", "Not Applicable"].includes(workflow.budgetHead) &&
+      workflow.budgetHead !== (record.budgetHead || "All Budget Heads")
+    ) return false;
+    return true;
+  }) || null;
+}
+
+function createPaymentRequestFromPayable(apRecord, data, role, user) {
+  if (!can(role, "accounts-payable", "create") &&
+      !can(role, "payment-requests", "create")) {
+    throw new Error("Payment request creation permission is required.");
+  }
+  const amount = num(data.amount);
+  if (amount <= 0 || amount > num(apRecord.balance)) {
+    throw new Error("Payment request must be positive and cannot exceed the outstanding payable.");
+  }
+  const requests = readProcurementCollection("payment_requests");
+  const activeRequest = requests.find(item =>
+    String(item.invoiceNo || "").toLowerCase() ===
+      String(apRecord.invoiceNo || "").toLowerCase() &&
+    String(item.vendor || "").toLowerCase() ===
+      String(apRecord.vendor || "").toLowerCase() &&
+    !["Rejected", "Paid", "Partially Paid", "Cancelled"].includes(item.status)
+  );
+  if (activeRequest) {
+    throw new Error(`An active payment request already exists for invoice ${apRecord.invoiceNo}.`);
+  }
+  const request = {
+    id: createId(),
+    requestNo: `PAY-${new Date().getFullYear()}-${String(requests.length + 1).padStart(4, "0")}`,
+    apId: apRecord.id,
+    billId: apRecord.sourceId || null,
+    invoiceNo: apRecord.invoiceNo,
+    vendor: apRecord.vendor,
+    project: apRecord.project || "",
+    budgetHead: apRecord.budgetHead || "",
+    amount,
+    dueDate: data.dueDate || apRecord.dueDate || "",
+    method: data.method || "Bank Transfer",
+    notes: String(data.notes || "").trim(),
+    status: "Requested",
+    approvalHistory: [],
+    requestedBy: user?.name || role,
+    createdAt: timestamp()
+  };
+  requests.unshift(request);
+  writeProcurementCollection("payment_requests", requests);
+  audit("CREATE", "payment_requests", request, `Payment request ${request.requestNo} created`);
+  return request;
+}
+
+export function getOpenVendorPayables() {
+  const procurementBillIds = new Set(
+    readProcurementCollection("bills").map(item => item.id)
+  );
+  return read("ap")
+    .filter(item =>
+      procurementBillIds.has(item.sourceId) &&
+      ["Open", "Partially Paid"].includes(item.status) &&
+      num(item.balance) > 0
+    )
+    .map(item => ({
+      id: item.id,
+      invoiceNo: item.invoiceNo,
+      vendor: item.vendor,
+      project: item.project || "",
+      budgetHead: item.budgetHead || "",
+      dueDate: item.dueDate || "",
+      amount: num(item.amount),
+      balance: num(item.balance)
+    }));
+}
+
+export function createVendorPaymentRequest(apId, data, role, user) {
+  const payable = read("ap").find(item => item.id === apId);
+  if (!payable || !["Open", "Partially Paid"].includes(payable.status)) {
+    throw new Error("Select a posted vendor bill with an outstanding balance.");
+  }
+  return createPaymentRequestFromPayable(payable, data, role, user);
+}
+
+export function submitVendorPaymentRequest(requestId, role, user) {
+  return submitPhase0PaymentRequest(requestId, role, user);
+}
+
+function submitPhase0PaymentRequest(requestId, role, user) {
+  if (!can(role, "accounts-payable", "create") &&
+      !can(role, "payment-requests", "create")) {
+    throw new Error("Payment request submission permission is required.");
+  }
+  const request = readProcurementCollection("payment_requests").find(item => item.id === requestId);
+  if (!request || !["Requested", "Rejected"].includes(request.status)) {
+    throw new Error("Only a new or rejected payment request can be submitted.");
+  }
+  const payable = read("ap").find(item =>
+    item.id === request.apId ||
+    (
+      String(item.invoiceNo || "").toLowerCase() ===
+        String(request.invoiceNo || "").toLowerCase() &&
+      String(item.vendor || "").toLowerCase() ===
+        String(request.vendor || "").toLowerCase()
+    )
+  );
+  if (!payable || num(request.amount) <= 0 || num(request.amount) > num(payable.balance)) {
+    throw new Error("The request must reference a posted vendor bill and stay within its outstanding balance.");
+  }
+  const workflow = matchingPhase0Workflow("Payment Request", request);
+  if (!workflow) {
+    throw new Error("No matching active Phase 0 Payment Request workflow was found.");
+  }
+  const updated = updateProcurementRecord("payment_requests", requestId, {
+    status: "Pending Approval",
+    workflowId: workflow.id,
+    workflowName: workflow.name,
+    approvalLevel: 0,
+    approvalHistory: request.approvalHistory || [],
+    submittedBy: user?.name || role,
+    submittedAt: timestamp(),
+    rejectionReason: ""
+  });
+  audit("SUBMIT_FOR_APPROVAL", "payment_requests", updated,
+    `${request.requestNo} submitted to ${workflow.name}`);
+  return updated;
+}
+
+function decidePhase0PaymentRequest(requestId, decision, reason, role, user) {
+  if (!can(role, "accounts-payable", "approve")) {
+    throw new Error("Approval permission is required for payment requests.");
+  }
+  const request = readProcurementCollection("payment_requests").find(item => item.id === requestId);
+  if (!request || request.status !== "Pending Approval") {
+    throw new Error("This payment request is not pending approval.");
+  }
+  const workflows = JSON.parse(localStorage.getItem("saas-approval-workflows") || "[]");
+  if (!Array.isArray(workflows)) {
+    throw new Error("Approval workflow configuration must be a list.");
+  }
+  const workflow = workflows.find(item =>
+    item.id === request.workflowId && item.status === "Active"
+  );
+  const level = workflow?.levels?.[num(request.approvalLevel)];
+  if (!level) throw new Error("The current Phase 0 approval step is unavailable.");
+  if (role !== "admin" && role !== level.roleId) {
+    throw new Error(`This request is assigned to ${level.roleId}.`);
+  }
+  const history = [
+    ...(request.approvalHistory || []),
+    {
+      level: num(request.approvalLevel) + 1,
+      levelName: level.name,
+      roleId: level.roleId,
+      actor: user?.name || role,
+      decision: decision === "Reject" ? "Rejected" : "Approved",
+      reason: decision === "Reject" ? String(reason || "").trim() : "",
+      date: timestamp()
+    }
+  ];
+  if (decision === "Reject" && !String(reason || "").trim()) {
+    throw new Error("A rejection reason is required.");
+  }
+  const nextLevel = num(request.approvalLevel) + 1;
+  const finalLevel = nextLevel >= workflow.levels.length;
+  const updated = updateProcurementRecord("payment_requests", requestId, {
+    status: decision === "Reject"
+      ? "Rejected"
+      : finalLevel ? "Approved" : "Pending Approval",
+    approvalHistory: history,
+    approvalLevel: finalLevel ? nextLevel : decision === "Reject" ? request.approvalLevel : nextLevel,
+    rejectionReason: decision === "Reject" ? String(reason || "").trim() : "",
+    approvedBy: decision === "Approve" && finalLevel ? user?.name || role : request.approvedBy,
+    approvedAt: decision === "Approve" && finalLevel ? timestamp() : request.approvedAt
+  });
+  audit(decision === "Reject" ? "REJECT" : "APPROVE", "payment_requests", updated,
+    `${request.requestNo} ${decision === "Reject" ? "rejected" : "approval recorded"}`);
+  return updated;
+}
+
+function createVoucherFromPaymentRequest(requestId, role, user) {
+  if (!can(role, "accounts-payable", "create")) {
+    throw new Error("Accounts permission is required to create payment vouchers.");
+  }
+  const request = readProcurementCollection("payment_requests").find(item => item.id === requestId);
+  if (!request || request.status !== "Approved") {
+    throw new Error("Only an approved payment request can create a voucher.");
+  }
+  const existing = read("payment_vouchers").find(item => item.requestId === request.id);
+  if (existing) {
+    updateProcurementRecord("payment_requests", request.id, {
+      status: "Voucher Created",
+      voucherId: existing.id,
+      apId: existing.apId || request.apId,
+      voucherCreatedAt: request.voucherCreatedAt || timestamp()
+    });
+    return existing;
+  }
+  const payable = read("ap").find(item =>
+    item.id === request.apId ||
+    (
+      item.invoiceNo === request.invoiceNo &&
+      String(item.vendor || "").toLowerCase() ===
+        String(request.vendor || "").toLowerCase()
+    )
+  );
+  if (!payable) {
+    throw new Error("The approved request has no posted Accounts Payable record.");
+  }
+  if (num(request.amount) <= 0 || num(request.amount) > num(payable.balance)) {
+    throw new Error("The approved request exceeds the current vendor outstanding.");
+  }
+  const vouchers = read("payment_vouchers");
+  const voucher = createRecord("payment_vouchers", {
+    voucherNo: `PV-${new Date().getFullYear()}-${String(vouchers.length + 1).padStart(4, "0")}`,
+    requestId: request.id,
+    requestNo: request.requestNo,
+    apId: payable.id,
+    invoiceNo: request.invoiceNo,
+    vendor: request.vendor,
+    amount: num(request.amount),
+    date: today(),
+    dueDate: request.dueDate || "",
+    method: request.method || "Bank Transfer",
+    cashAccount: "",
+    transactionReference: "",
+    attachmentRef: "",
+    status: "Ready for Execution",
+    approvalHistory: request.approvalHistory || [],
+    source: "AP Payment Request",
+    createdBy: user?.name || role,
+    history: [{
+      action: "Voucher created from approved payment request",
+      actor: user?.name || role,
+      date: timestamp()
+    }]
+  });
+  updateProcurementRecord("payment_requests", request.id, {
+    status: "Voucher Created",
+    voucherId: voucher.id,
+    apId: payable.id,
+    voucherCreatedAt: timestamp()
+  });
+  return voucher;
+}
+
+function openAPDetails(root, title, entries, history = [], attachmentRef = "") {
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  modal.innerHTML = `
+    <section class="fin-modal fin-details-modal" role="dialog" aria-modal="true">
+      <header>
+        <h2>${escapeHTML(title)}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <div class="fin-table-wrap">
+        <table class="fin-table"><tbody>
+          ${entries.map(([label, value]) => `
+            <tr><th>${escapeHTML(label)}</th><td>${escapeHTML(value || "—")}</td></tr>
+          `).join("")}
+        </tbody></table>
+      </div>
+      ${attachmentRef
+        ? `<button type="button" class="fin-btn" data-open-attachment="${escapeHTML(attachmentRef)}">View Attachment</button>`
+        : '<p class="fin-muted">No attachment supplied.</p>'}
+      <section>
+        <h3>Approval / Action History</h3>
+        <div class="fin-table-wrap">
+          <table class="fin-table">
+            <thead><tr><th>Date</th><th>Step / Action</th><th>Decision</th><th>Actor</th><th>Reason</th></tr></thead>
+            <tbody>${history.map(item => `
+              <tr>
+                <td>${escapeHTML(item.date || "—")}</td>
+                <td>${escapeHTML(item.levelName || item.level || item.action || "—")}</td>
+                <td>${escapeHTML(item.decision || "—")}</td>
+                <td>${escapeHTML(item.actor || "—")}</td>
+                <td>${escapeHTML(item.reason || "—")}</td>
+              </tr>
+            `).join("") || '<tr><td colspan="5" class="fin-empty">No history recorded.</td></tr>'}</tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  `;
+  root.append(modal);
+  modal.querySelector("[data-close]").onclick = () => modal.remove();
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+  modal.querySelector("[data-open-attachment]")?.addEventListener("click", event =>
+    openAccountingAttachment(event.currentTarget.dataset.openAttachment)
+  );
+}
+
+function openProcurementBillDetails(root, bill) {
+  const match = procurementBillMatch(bill);
+  const amounts = match.amounts;
+  openAPDetails(root, `Vendor Bill · ${bill.invoiceNo}`, [
+    ["Status", displayedBillStatus(bill)],
+    ["Vendor", bill.vendor],
+    ["Invoice", bill.invoiceNo],
+    ["Bill date", bill.billDate],
+    ["Due date", bill.dueDate],
+    ["PO", bill.poNo],
+    ["Accepted GRNs", match.grns.map(item => item.grnNo).join(", ")],
+    ["Project", bill.project],
+    ["Subtotal", money(amounts.subtotal)],
+    ["VAT", money(amounts.vatAmount)],
+    ["AIT", money(amounts.aitAmount)],
+    ["TDS", money(amounts.tdsAmount)],
+    ["Other deduction", money(amounts.otherDeduction)],
+    ["Net payable", money(amounts.netPayable)],
+    ["3-way match", match.matched ? "Matched" : match.reasons.join(" ")],
+    ["Verified by", bill.verifiedBy],
+    ["Rejection reason", bill.rejectionReason],
+    ["Posted at", bill.postedAt]
+  ], bill.approvalHistory || [], bill.attachmentRef || "");
+}
+
+function openPaymentRequestForm(root, payable, role, user) {
+  if (!can(role, "accounts-payable", "create")) return;
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  modal.innerHTML = `
+    <form class="fin-modal">
+      <header>
+        <h2>Payment Request · ${escapeHTML(payable.invoiceNo)}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <p class="fin-muted">${escapeHTML(payable.vendor)} · Outstanding ${money(payable.balance)}</p>
+      <div class="fin-form-grid">
+        <label>Request amount
+          <input name="amount" type="number" min="0.01" max="${num(payable.balance)}" step="0.01" value="${num(payable.balance)}" required>
+        </label>
+        <label>Due date
+          <input name="dueDate" type="date" value="${escapeHTML(payable.dueDate || today())}" required>
+        </label>
+        <label>Preferred payment method
+          <select name="method" required>
+            ${["Bank Transfer", "Cheque", "Cash", "Other"].map(method => `<option>${method}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      <footer>
+        <button type="button" class="fin-btn" data-close>Cancel</button>
+        <button type="submit" class="fin-btn fin-primary">Create Request</button>
+      </footer>
+    </form>
+  `;
+  root.append(modal);
+  modal.querySelectorAll("[data-close]").forEach(button => {
+    button.onclick = () => modal.remove();
+  });
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+  modal.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    try {
+      createPaymentRequestFromPayable(
+        payable,
+        Object.fromEntries(new FormData(form)),
+        role,
+        user
+      );
+      modal.remove();
+      root.dataset.apTab = "approvals";
+      renderAccountsPayablePage(root, role, user);
+    } catch (error) {
+      alert(error.message || "Unable to create payment request.");
+    }
+  });
+}
+
+function openPaymentVoucherExecutionForm(root, voucher, role, user) {
+  if (!can(role, "accounts-payable", "create")) return;
+  if (!["Ready for Execution", "Approved"].includes(voucher.status)) {
+    throw new Error("This voucher is not ready for execution.");
+  }
+  const accounts = cashBankAccounts("Cash").concat(cashBankAccounts("Bank"));
+  const modal = document.createElement("div");
+  modal.className = "fin-modal-bg";
+  modal.innerHTML = `
+    <form class="fin-modal">
+      <header>
+        <h2>Execute Payment · ${escapeHTML(voucher.voucherNo)}</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </header>
+      <p class="fin-muted">${escapeHTML(voucher.vendor)} · Invoice ${escapeHTML(voucher.invoiceNo)} · ${money(voucher.amount)}</p>
+      <div class="fin-form-grid">
+        <label>Payment date
+          <input name="date" type="date" value="${today()}" required>
+        </label>
+        <label>Cash / Bank account
+          <select name="cashAccount" required>
+            <option value="">Select account</option>
+            ${accounts.map(account => `<option value="${escapeHTML(account)}">${escapeHTML(account)}</option>`).join("")}
+          </select>
+        </label>
+        <label>Payment method
+          <select name="method" required>
+            ${["Bank Transfer", "Cheque", "Cash", "Other"].map(method => `<option ${method === voucher.method ? "selected" : ""}>${method}</option>`).join("")}
+          </select>
+        </label>
+        <label>Transaction ID / Cheque number
+          <input name="transactionReference" required value="${escapeHTML(voucher.transactionReference || "")}">
+        </label>
+      </div>
+      <label class="fin-attachment-field">Payment proof attachment
+        <input name="attachmentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" ${voucher.attachmentRef ? "" : "required"}>
+      </label>
+      ${voucher.attachmentRef ? `<p class="fin-muted">Current proof: ${escapeHTML(voucher.attachmentRef)}</p>` : ""}
+      <p class="fin-muted">Execution records payment details only. General Ledger and vendor balance update after Confirm &amp; Post.</p>
+      <footer>
+        <button type="button" class="fin-btn" data-close>Cancel</button>
+        <button type="submit" class="fin-btn fin-primary">Save Executed Payment</button>
+      </footer>
+    </form>
+  `;
+  root.append(modal);
+  modal.querySelectorAll("[data-close]").forEach(button => {
+    button.onclick = () => modal.remove();
+  });
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.remove();
+  });
+  modal.querySelector("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    let uploadedAttachment = null;
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      delete data.attachmentFile;
+      const file = form.querySelector('[name="attachmentFile"]').files?.[0];
+      if (file) {
+        uploadedAttachment = await createFinanceVaultAttachment(
+          file,
+          { reference: voucher.voucherNo, project: "" },
+          user,
+          role
+        );
+      }
+      updateRecord("payment_vouchers", voucher.id, {
+        ...data,
+        attachmentRef: uploadedAttachment?.id || voucher.attachmentRef || "",
+        status: "Executed",
+        executedBy: user?.name || role,
+        executedAt: timestamp(),
+        history: [
+          ...(voucher.history || []),
+          {
+            action: "Payment executed; awaiting confirmation",
+            actor: user?.name || role,
+            date: timestamp()
+          }
+        ]
+      });
+      uploadedAttachment = null;
+      modal.remove();
+      renderAccountsPayablePage(root, role, user);
+    } catch (error) {
+      if (uploadedAttachment) {
+        try {
+          storage.remove("vault_documents", uploadedAttachment.id);
+          await deleteVaultFile(uploadedAttachment.fileId);
+        } catch (cleanupError) {
+          console.error("Unable to clean up failed payment proof:", cleanupError);
+        }
+      }
+      submit.disabled = false;
+      alert(error.message || "Unable to save payment execution.");
+    }
+  });
+}
+
+function confirmAndPostPaymentVoucher(voucherId, role) {
+  if (!can(role, "accounts-payable", "approve") &&
+      !can(role, "accounts-payable", "create")) {
+    throw new Error("Accounts permission is required to confirm and post payments.");
+  }
+  const voucher = read("payment_vouchers").find(item => item.id === voucherId);
+  if (!voucher || voucher.status !== "Executed") {
+    throw new Error("Only an executed payment voucher can be confirmed and posted.");
+  }
+  if (!voucher.cashAccount || !voucher.transactionReference || !voucher.date || !voucher.attachmentRef) {
+    throw new Error("Payment date, Cash / Bank account, transaction reference and payment proof are required.");
+  }
+  const request = voucher.requestId
+    ? readProcurementCollection("payment_requests").find(item => item.id === voucher.requestId)
+    : null;
+  const journal = postVendorPayment({
+>>>>>>> 7249f9c (create real-estate inventory)
     apId: voucher.apId,
     invoiceNo: voucher.invoiceNo,
     vendor: voucher.vendor,
     amount: voucher.amount,
     date: voucher.date,
     method: voucher.method,
+<<<<<<< HEAD
     reference: voucher.voucherNo,
     source: "AP Payment Voucher",
     sourceId: voucher.id,
     approvalHistory: voucher.approvalHistory
   });
+=======
+    cashAccount: voucher.cashAccount,
+    transactionReference: voucher.transactionReference,
+    attachmentRef: voucher.attachmentRef,
+    reference: voucher.voucherNo,
+    source: "AP Payment Voucher",
+    sourceId: voucher.id,
+    workflowId: request?.workflowId || "",
+    approvalHistory: request?.approvalHistory || voucher.approvalHistory || []
+  });
+  if (request) {
+    const payable = read("ap").find(item => item.id === voucher.apId);
+    updateProcurementRecord("payment_requests", request.id, {
+      status: num(payable?.balance) <= 0 ? "Paid" : "Partially Paid",
+      paidAt: timestamp(),
+      journalId: journal.id
+    });
+  }
+  return journal;
+}
+
+function phase0ApprovalStep(request, role) {
+  if (request.status !== "Pending Approval") return "";
+  const workflows = JSON.parse(localStorage.getItem("saas-approval-workflows") || "[]");
+  if (!Array.isArray(workflows)) throw new Error("Approval workflow configuration must be a list.");
+  const workflow = workflows.find(item => item.id === request.workflowId && item.status === "Active");
+  const level = workflow?.levels?.[num(request.approvalLevel)];
+  if (!level) return "Workflow unavailable";
+  if (role !== "admin" && role !== level.roleId) {
+    return `Waiting for ${permissions.getRoleLabel(level.roleId)}`;
+  }
+  return level.name;
+}
+
+function apAgingBucket(record) {
+  const date = new Date(`${record.dueDate || today()}T00:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`Invalid payable due date for invoice ${record.invoiceNo || "unknown"}.`);
+  }
+  const days = Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+  return days === 0 ? "Current"
+    : days <= 30 ? "1–30 days"
+    : days <= 60 ? "31–60 days"
+    : days <= 90 ? "61–90 days"
+    : "90+ days";
+}
+
+function renderAccountsPayablePage(root, role, user) {
+  const tab = ["bills", "aging", "approvals", "vouchers"].includes(root.dataset.apTab)
+    ? root.dataset.apTab
+    : "bills";
+  root.dataset.apTab = tab;
+  const canCreate = can(role, "accounts-payable", "create");
+  const canEdit = can(role, "accounts-payable", "edit");
+  const canApprove = can(role, "accounts-payable", "approve");
+  const canExport = can(role, "accounts-payable", "export");
+  const bills = readProcurementCollection("bills");
+  const payables = read("ap");
+  const requests = readProcurementCollection("payment_requests");
+  const vouchers = read("payment_vouchers");
+  const openPayables = payables.filter(item =>
+    ["Open", "Partially Paid"].includes(item.status) && num(item.balance) > 0
+  );
+  const agingTotals = {
+    Current: 0,
+    "1–30 days": 0,
+    "31–60 days": 0,
+    "61–90 days": 0,
+    "90+ days": 0
+  };
+  openPayables.forEach(item => {
+    agingTotals[apAgingBucket(item)] += num(item.balance);
+  });
+
+  let title = "Vendor Bills";
+  let headers = [];
+  let rows = "";
+  if (tab === "bills") {
+    headers = ["Invoice", "Vendor", "PO / GRN", "Bill Date", "Net Payable", "Match", "Status", "Actions"];
+    rows = bills.map(bill => {
+      const match = procurementBillMatch(bill);
+      const payable = findPayableForProcurementBill(bill);
+      const activePaymentRequest = requests.some(request =>
+        String(request.invoiceNo || "").toLowerCase() ===
+          String(bill.invoiceNo || "").toLowerCase() &&
+        String(request.vendor || "").toLowerCase() ===
+          String(bill.vendor || "").toLowerCase() &&
+        !["Rejected", "Paid", "Partially Paid", "Cancelled"].includes(request.status)
+      );
+      const status = displayedBillStatus(bill);
+      const actions = [
+        `<button class="fin-btn" data-ap-bill-details="${escapeHTML(bill.id)}">View details</button>`,
+        status === "Pending Verification" && (canEdit || canApprove)
+          ? `<button class="fin-btn" data-ap-bill-verify="${escapeHTML(bill.id)}">Verify</button><button class="fin-btn" data-ap-bill-reject="${escapeHTML(bill.id)}">Reject</button>`
+          : "",
+        status === "Verified" && (canEdit || canCreate)
+          ? `<button class="fin-btn fin-primary" data-ap-bill-post="${escapeHTML(bill.id)}">Post Bill</button>`
+          : "",
+        payable && num(payable.balance) > 0 && !activePaymentRequest && canCreate
+          ? `<button class="fin-btn" data-ap-create-request="${escapeHTML(payable.id)}">Create Payment Request</button>`
+          : ""
+      ].filter(Boolean).join("");
+      return `<tr>
+        <td>${escapeHTML(bill.invoiceNo || "—")}</td>
+        <td>${escapeHTML(bill.vendor || "—")}</td>
+        <td>${escapeHTML([bill.poNo, ...match.grns.map(item => item.grnNo)].filter(Boolean).join(" / ") || "—")}</td>
+        <td>${escapeHTML(bill.billDate || "—")}</td>
+        <td>${money(match.amounts.netPayable)}</td>
+        <td><span class="${match.matched ? "fin-good" : "fin-bad"}">${match.matched ? "Matched" : "Review"}</span></td>
+        <td>${escapeHTML(status)}</td>
+        <td>${rowActionMenu(actions || `<button class="fin-btn" data-ap-bill-details="${escapeHTML(bill.id)}">View details</button>`)}</td>
+      </tr>`;
+    }).join("");
+  } else if (tab === "aging") {
+    title = "Payable Aging";
+    headers = ["Vendor", "Invoice", "Invoice Date", "Due Date", "Outstanding", "Aging", "Overdue Amount", "Action"];
+    rows = openPayables.map(item => {
+      const bucket = apAgingBucket(item);
+      const dueDate = new Date(`${item.dueDate || today()}T00:00:00`);
+      const overdue = dueDate.getTime() < new Date(`${today()}T00:00:00`).getTime()
+        ? num(item.balance)
+        : 0;
+      const action = `<button class="fin-btn" data-ap-payable-details="${escapeHTML(item.id)}">View details</button>`;
+      return `<tr>
+        <td>${escapeHTML(item.vendor)}</td>
+        <td>${escapeHTML(item.invoiceNo)}</td>
+        <td>${escapeHTML(item.billDate || "—")}</td>
+        <td>${escapeHTML(item.dueDate || "—")}</td>
+        <td>${money(item.balance)}</td>
+        <td>${escapeHTML(bucket)}</td>
+        <td>${money(overdue)}</td>
+        <td>${rowActionMenu(action)}</td>
+      </tr>`;
+    }).join("");
+  } else if (tab === "approvals") {
+    title = "Payment Request Approvals";
+    headers = ["Request", "Vendor", "Invoice", "Amount", "Due Date", "Status", "Current Step", "Actions"];
+    rows = requests.map(request => {
+      const step = phase0ApprovalStep(request, role);
+      const assigned = request.status === "Pending Approval" &&
+        canApprove &&
+        step &&
+        !["Workflow unavailable"].includes(step) &&
+        !step.startsWith("Waiting for ");
+      const actions = [
+        `<button class="fin-btn" data-ap-request-details="${escapeHTML(request.id)}">Details &amp; History</button>`,
+        ["Requested", "Rejected"].includes(request.status) && canCreate
+          ? `<button class="fin-btn fin-primary" data-ap-request-submit="${escapeHTML(request.id)}">Submit for Approval</button>`
+          : "",
+        assigned
+          ? `<button class="fin-btn fin-primary" data-ap-request-approve="${escapeHTML(request.id)}">Approve</button><button class="fin-btn" data-ap-request-reject="${escapeHTML(request.id)}">Reject</button>`
+          : "",
+        request.status === "Approved" && canCreate
+          ? `<button class="fin-btn fin-primary" data-ap-request-voucher="${escapeHTML(request.id)}">Create Voucher</button>`
+          : ""
+      ].filter(Boolean).join("");
+      return `<tr>
+        <td>${escapeHTML(request.requestNo || "—")}</td>
+        <td>${escapeHTML(request.vendor || "—")}</td>
+        <td>${escapeHTML(request.invoiceNo || "—")}</td>
+        <td>${money(request.amount)}</td>
+        <td>${escapeHTML(request.dueDate || "—")}</td>
+        <td>${escapeHTML(request.status || "Requested")}</td>
+        <td>${escapeHTML(step || "—")}</td>
+        <td>${rowActionMenu(actions || `<button class="fin-btn" data-ap-request-details="${escapeHTML(request.id)}">Details &amp; History</button>`)}</td>
+      </tr>`;
+    }).join("");
+  } else {
+    title = "Payment Vouchers";
+    headers = ["Voucher", "Request", "Vendor", "Invoice", "Amount", "Payment Date", "Method", "Status", "Actions"];
+    rows = vouchers.map(voucher => {
+      const actions = [
+        `<button class="fin-btn" data-ap-voucher-details="${escapeHTML(voucher.id)}">Details &amp; History</button>`,
+        ["Ready for Execution", "Approved"].includes(voucher.status) && canCreate
+          ? `<button class="fin-btn" data-ap-voucher-execute="${escapeHTML(voucher.id)}">Execute Payment</button>`
+          : "",
+        voucher.status === "Executed" && (canApprove || canCreate)
+          ? `<button class="fin-btn fin-primary" data-ap-voucher-post="${escapeHTML(voucher.id)}">Confirm &amp; Post</button>`
+          : "",
+        voucher.status === "Pending Approval" && canApprove
+          ? approvalActions("voucher", voucher.id, voucher.workflowId, voucher.approvalLevel, role)
+          : ""
+      ].filter(Boolean).join("");
+      return `<tr>
+        <td>${escapeHTML(voucher.voucherNo || "—")}</td>
+        <td>${escapeHTML(voucher.requestNo || "—")}</td>
+        <td>${escapeHTML(voucher.vendor || "—")}</td>
+        <td>${escapeHTML(voucher.invoiceNo || "—")}</td>
+        <td>${money(voucher.amount)}</td>
+        <td>${escapeHTML(voucher.date || "—")}</td>
+        <td>${escapeHTML(voucher.method || "—")}</td>
+        <td>${escapeHTML(voucher.status || "—")}</td>
+        <td>${rowActionMenu(actions || `<button class="fin-btn" data-ap-voucher-details="${escapeHTML(voucher.id)}">Details &amp; History</button>`)}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  root.innerHTML = `
+    <section class="erp-module fin-module fin-ap-module">
+      <header class="fin-heading">
+        <div>
+          <span class="erp-section-eyebrow">ACCOUNTING</span>
+          <h1>Accounts Payable</h1>
+          <p>Verify Procurement invoices, monitor outstanding balances, approve payment requests and post executed payments.</p>
+        </div>
+        <div class="fin-actions">
+          ${canExport ? '<button class="fin-btn" data-ap-export>Export CSV</button>' : ""}
+        </div>
+      </header>
+      <div class="fin-entry-tabs" role="tablist" aria-label="Accounts Payable sections">
+        <button type="button" role="tab" aria-selected="${tab === "bills"}" class="${tab === "bills" ? "active" : ""}" data-ap-tab="bills">Vendor Bills</button>
+        <button type="button" role="tab" aria-selected="${tab === "aging"}" class="${tab === "aging" ? "active" : ""}" data-ap-tab="aging">Payable Aging</button>
+        <button type="button" role="tab" aria-selected="${tab === "approvals"}" class="${tab === "approvals" ? "active" : ""}" data-ap-tab="approvals">Approvals</button>
+        <button type="button" role="tab" aria-selected="${tab === "vouchers"}" class="${tab === "vouchers" ? "active" : ""}" data-ap-tab="vouchers">Payment Vouchers</button>
+      </div>
+      ${tab === "aging" ? `
+        <div class="fin-aging">
+          ${Object.entries(agingTotals).map(([label, amount]) => `
+            <div><span>${label}</span><b>${money(amount)}</b></div>
+          `).join("")}
+        </div>
+      ` : ""}
+      <div class="fin-panel">
+        <div class="fin-panel-head">
+          <h2>${escapeHTML(title)}</h2>
+          <input class="fin-search" data-ap-search placeholder="Search records...">
+        </div>
+        <div class="fin-table-wrap">
+          <table class="fin-table">
+            <thead><tr>${headers.map(header => `<th>${escapeHTML(header)}</th>`).join("")}</tr></thead>
+            <tbody>${rows || `<tr><td colspan="${headers.length}" class="fin-empty">No ${escapeHTML(title.toLowerCase())} found.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+      ${tab === "bills" ? '<p class="fin-muted">Procurement owns bill creation. Accounts verifies the PO, accepted GRNs, invoice totals and attachment before posting the bill to Accounts Payable and the General Ledger.</p>' : ""}
+      ${tab === "approvals" ? '<p class="fin-muted">Payment requests follow the configured Phase 0 Payment Request approval workflow. Rejected requests need a reason and may be corrected and resubmitted.</p>' : ""}
+      ${tab === "vouchers" ? '<p class="fin-muted">Executing a voucher records the actual payment details. Only Confirm &amp; Post updates the vendor outstanding and General Ledger.</p>' : ""}
+    </section>
+  `;
+
+  root.querySelectorAll("[data-ap-tab]").forEach(button => {
+    button.onclick = () => {
+      root.dataset.apTab = button.dataset.apTab;
+      renderAccountsPayablePage(root, role, user);
+    };
+  });
+  root.querySelector("[data-ap-search]")?.addEventListener("input", event => {
+    const query = event.target.value.toLowerCase();
+    root.querySelectorAll(".fin-table tbody tr").forEach(row => {
+      row.hidden = !row.textContent.toLowerCase().includes(query);
+    });
+  });
+  root.querySelector("[data-ap-export]")?.addEventListener("click", () => {
+    const exportData = tab === "bills" ? bills
+      : tab === "aging" ? openPayables
+      : tab === "approvals" ? requests
+      : vouchers;
+    exportRows(exportData, `accounts-payable-${tab}`);
+  });
+  root.querySelectorAll("[data-ap-bill-details]").forEach(button => {
+    button.onclick = () => {
+      const bill = bills.find(item => item.id === button.dataset.apBillDetails);
+      if (bill) openProcurementBillDetails(root, bill);
+    };
+  });
+  root.querySelectorAll("[data-ap-bill-verify]").forEach(button => {
+    button.onclick = () => {
+      try {
+        verifyProcurementBill(button.dataset.apBillVerify, role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to verify vendor bill.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-bill-reject]").forEach(button => {
+    button.onclick = () => {
+      const reason = prompt("Reason for rejecting this vendor bill:");
+      if (!reason?.trim()) return;
+      try {
+        rejectProcurementBill(button.dataset.apBillReject, reason, role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to reject vendor bill.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-bill-post]").forEach(button => {
+    button.onclick = () => {
+      try {
+        postProcurementBill(button.dataset.apBillPost, role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to post vendor bill.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-create-request]").forEach(button => {
+    button.onclick = () => {
+      const payable = payables.find(item => item.id === button.dataset.apCreateRequest);
+      if (payable) openPaymentRequestForm(root, payable, role, user);
+    };
+  });
+  root.querySelectorAll("[data-ap-payable-details]").forEach(button => {
+    button.onclick = () => {
+      const payable = payables.find(item => item.id === button.dataset.apPayableDetails);
+      if (!payable) return;
+      openAPDetails(root, `Payable · ${payable.invoiceNo}`, [
+        ["Vendor", payable.vendor],
+        ["Invoice", payable.invoiceNo],
+        ["Status", payable.status],
+        ["Invoice amount", money(payable.amount)],
+        ["Paid", money(payable.paidAmount)],
+        ["Outstanding", money(payable.balance)],
+        ["Invoice date", payable.billDate],
+        ["Due date", payable.dueDate],
+        ["Project", payable.project],
+        ["Source", payable.source]
+      ], payable.approvalHistory || [], payable.attachmentRef || "");
+    };
+  });
+  root.querySelectorAll("[data-ap-request-details]").forEach(button => {
+    button.onclick = () => {
+      const request = requests.find(item => item.id === button.dataset.apRequestDetails);
+      if (!request) return;
+      openAPDetails(root, `Payment Request · ${request.requestNo}`, [
+        ["Status", request.status],
+        ["Vendor", request.vendor],
+        ["Invoice", request.invoiceNo],
+        ["Amount", money(request.amount)],
+        ["Due date", request.dueDate],
+        ["Payment method", request.method],
+        ["Request note", request.notes],
+        ["Workflow", request.workflowName],
+        ["Requested by", request.requestedBy],
+        ["Rejection reason", request.rejectionReason],
+        ["Voucher", request.voucherId]
+      ], request.approvalHistory || []);
+    };
+  });
+  root.querySelectorAll("[data-ap-request-submit]").forEach(button => {
+    button.onclick = () => {
+      try {
+        submitPhase0PaymentRequest(button.dataset.apRequestSubmit, role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to submit payment request.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-request-approve]").forEach(button => {
+    button.onclick = () => {
+      try {
+        decidePhase0PaymentRequest(button.dataset.apRequestApprove, "Approve", "", role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to approve payment request.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-request-reject]").forEach(button => {
+    button.onclick = () => {
+      const reason = prompt("Reason for rejecting this payment request:");
+      if (!reason?.trim()) return;
+      try {
+        decidePhase0PaymentRequest(button.dataset.apRequestReject, "Reject", reason, role, user);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to reject payment request.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-request-voucher]").forEach(button => {
+    button.onclick = () => {
+      try {
+        createVoucherFromPaymentRequest(button.dataset.apRequestVoucher, role, user);
+        root.dataset.apTab = "vouchers";
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to create payment voucher.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-voucher-details]").forEach(button => {
+    button.onclick = () => {
+      const voucher = vouchers.find(item => item.id === button.dataset.apVoucherDetails);
+      if (!voucher) return;
+      openAPDetails(root, `Payment Voucher · ${voucher.voucherNo}`, [
+        ["Status", voucher.status],
+        ["Vendor", voucher.vendor],
+        ["Invoice", voucher.invoiceNo],
+        ["Request", voucher.requestNo],
+        ["Amount", money(voucher.amount)],
+        ["Payment date", voucher.date],
+        ["Method", voucher.method],
+        ["Cash / Bank account", voucher.cashAccount],
+        ["Transaction ID / Cheque number", voucher.transactionReference],
+        ["Executed by", voucher.executedBy],
+        ["Confirmed journal", voucher.journalId]
+      ], voucher.history || voucher.approvalHistory || [], voucher.attachmentRef || "");
+    };
+  });
+  root.querySelectorAll("[data-ap-voucher-execute]").forEach(button => {
+    button.onclick = () => {
+      const voucher = vouchers.find(item => item.id === button.dataset.apVoucherExecute);
+      if (!voucher) return;
+      try {
+        openPaymentVoucherExecutionForm(root, voucher, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to execute payment.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-ap-voucher-post]").forEach(button => {
+    button.onclick = () => {
+      if (!confirm("Confirm this payment and post it to the General Ledger?")) return;
+      try {
+        confirmAndPostPaymentVoucher(button.dataset.apVoucherPost, role);
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to confirm and post payment.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-voucher-approve]").forEach(button => {
+    button.onclick = () => {
+      try {
+        approvePaymentVoucher(button.dataset.voucherApprove, role, user, "Approved");
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to approve voucher.");
+      }
+    };
+  });
+  root.querySelectorAll("[data-voucher-reject]").forEach(button => {
+    button.onclick = () => {
+      try {
+        approvePaymentVoucher(button.dataset.voucherReject, role, user, "Rejected");
+        renderAccountsPayablePage(root, role, user);
+      } catch (error) {
+        alert(error.message || "Unable to reject voucher.");
+      }
+    };
+  });
+}
+
+async function openAccountingAttachment(reference) {
+  const tab = window.open("about:blank", "_blank");
+  if (!tab) {
+    alert("Allow pop-ups to open this attachment.");
+    return;
+  }
+  try {
+    const metadata = storage.getCollection("vault_documents")
+      .find(item => item.id === reference && !item.is_deleted);
+    if (!metadata?.fileId) {
+      throw new Error("The linked Document Vault file was not found.");
+    }
+    const file = await getVaultFile(metadata.fileId);
+    if (!file) throw new Error("The attachment file is unavailable.");
+    const url = URL.createObjectURL(file);
+    tab.location.href = url;
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    tab.close();
+    alert(error.message || "Unable to open attachment.");
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
 }
 
 /* -------------------------------------------------------
@@ -2101,6 +4639,18 @@ function settlePaymentVoucher(voucherId) {
 ------------------------------------------------------- */
 
 function renderArea(root, area, role, user) {
+<<<<<<< HEAD
+=======
+  if (area === "journal-entries") {
+    renderJournalEntriesPage(root, role, user);
+    return;
+  }
+  if (area === "accounts-payable") {
+    renderAccountsPayablePage(root, role, user);
+    return;
+  }
+
+>>>>>>> 7249f9c (create real-estate inventory)
   const config = MODULES[area];
   const collection = config.collection;
   const rows = read(collection);
@@ -2176,8 +4726,12 @@ function renderArea(root, area, role, user) {
           "Period",
           "Budget",
           "Actual",
+<<<<<<< HEAD
           "Variance",
           "Action"
+=======
+          "Variance"
+>>>>>>> 7249f9c (create real-estate inventory)
         ]
       : area === "revenue-recognition"
       ? [
@@ -2193,9 +4747,12 @@ function renderArea(root, area, role, user) {
   const data = isLog
     ? read("financial_log")
     : rows;
+<<<<<<< HEAD
   const paymentVouchers = area === "accounts-payable"
     ? read("payment_vouchers")
     : [];
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   const journalRows = area === "journal-entries"
     ? rows
     : [];
@@ -2268,6 +4825,7 @@ function renderArea(root, area, role, user) {
       `;
     }
 
+<<<<<<< HEAD
     if (area === "accounts-payable") {
       const pendingJournal = record.approvalJournalId
         ? read("journals").find(item =>
@@ -2313,6 +4871,8 @@ function renderArea(root, area, role, user) {
       `;
     }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     if (area === "accounts-receivable") {
       const balance = num(
         record.balance ??
@@ -2390,7 +4950,10 @@ function renderArea(root, area, role, user) {
           <td class="${variance < 0 ? "fin-bad" : "fin-good"}">
             ${money(variance)}
           </td>
+<<<<<<< HEAD
           <td>${can(role, "budgets", "edit") ? `<button class="fin-btn" data-budget-edit="${escapeHTML(record.id)}">Edit</button>` : "—"}</td>
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
         </tr>
       `;
     }
@@ -2417,6 +4980,7 @@ function renderArea(root, area, role, user) {
     `;
   }).join("");
 
+<<<<<<< HEAD
   const paymentVoucherRows = paymentVouchers.map(voucher => {
     const action = voucher.status === "Pending Approval" &&
       can(role, area, "approve")
@@ -2446,6 +5010,8 @@ function renderArea(root, area, role, user) {
     `;
   }).join("");
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   root.innerHTML = `
     <section class="erp-module fin-module">
 
@@ -2535,6 +5101,7 @@ function renderArea(root, area, role, user) {
       }
 
       ${
+<<<<<<< HEAD
         area === "accounts-payable"
           ? `
             <div class="fin-panel">
@@ -2561,6 +5128,8 @@ function renderArea(root, area, role, user) {
       }
 
       ${
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
         area === "accounts-receivable"
           ? `
             <div class="fin-panel">
@@ -2595,6 +5164,7 @@ function renderArea(root, area, role, user) {
     }
   );
 
+<<<<<<< HEAD
   /* AP payment voucher */
   root.querySelectorAll("[data-ap-pay]").forEach(button => {
     button.onclick = () => {
@@ -2606,6 +5176,8 @@ function renderArea(root, area, role, user) {
     };
   });
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   /* AR receipt */
   root.querySelectorAll("[data-ar-receipt]").forEach(button => {
     button.onclick = () => {
@@ -2651,6 +5223,7 @@ function renderArea(root, area, role, user) {
     };
   });
 
+<<<<<<< HEAD
   root.querySelectorAll("[data-voucher-pay]").forEach(button => {
     button.onclick = () => {
       try {
@@ -2670,6 +5243,8 @@ function renderArea(root, area, role, user) {
     };
   });
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   /* Journal approval */
   root.querySelectorAll("[data-journal-approve]").forEach(button => {
     button.onclick = () => {
@@ -2780,6 +5355,7 @@ function agingTable(rows, dateField, balanceField) {
   `;
 }
 
+<<<<<<< HEAD
 function openPaymentVoucherForm(root, apRecord, role, user) {
   if (!can(role, "accounts-payable", "create")) return;
 
@@ -2834,6 +5410,8 @@ function openPaymentVoucherForm(root, apRecord, role, user) {
   });
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function openReceiptForm(root, arRecord, role, user) {
   if (!can(role, "accounts-receivable", "create")) return;
 
@@ -3277,6 +5855,7 @@ function openForm(root, area, role, user) {
             throw new Error("Budget period must use YYYY or YYYY-MM format.");
           }
 
+<<<<<<< HEAD
           const existingRows = read("budgets");
           const existingSetup = String(data.budgetHead || "").trim().toLowerCase() === "project budget"
             ? existingRows.find(item =>
@@ -3317,6 +5896,31 @@ function openForm(root, area, role, user) {
             });
             syncProjectSetupBudgetFromFinance(created);
           }
+=======
+          const duplicate = read("budgets").some(
+            item =>
+              item.project === data.project &&
+              item.tower === data.tower &&
+              item.budgetHead === data.budgetHead &&
+              item.period === data.period
+          );
+
+          if (duplicate) {
+            throw new Error(
+              "A budget already exists for this project, tower, budget head and period."
+            );
+          }
+
+          createRecord("budgets", {
+            ...data,
+            actual: actualForBudget(
+              data.project,
+              data.budgetHead,
+              data.tower,
+              data.period
+            )
+          });
+>>>>>>> 7249f9c (create real-estate inventory)
         }
 
         /* REVENUE RECOGNITION POLICY */
@@ -3385,6 +5989,7 @@ function openForm(root, area, role, user) {
   );
 }
 
+<<<<<<< HEAD
 function syncProjectSetupBudgetFromFinance(budgetRecord) {
   if (!budgetRecord || String(budgetRecord.budgetHead || "").trim().toLowerCase() !== "project budget") {
     return;
@@ -3407,10 +6012,13 @@ function syncProjectSetupBudgetFromFinance(budgetRecord) {
   }
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 /* -------------------------------------------------------
    BUDGET CALCULATION
 ------------------------------------------------------- */
 
+<<<<<<< HEAD
 function openEditBudgetForm(root, record, role, user) {
   if (!can(role, "budgets", "edit")) return;
   const modal = document.createElement("div");
@@ -3457,6 +6065,8 @@ function openEditBudgetForm(root, record, role, user) {
   });
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 function actualForBudget(project, budgetHead, tower = "", period = "") {
   return read("costs")
     .filter(item => {
@@ -3768,6 +6378,12 @@ export function initAccountingModule(
     return;
   }
 
+<<<<<<< HEAD
+=======
+  if (area === "accounts-payable") {
+    ensureProcurementApprovalWorkflows();
+  }
+>>>>>>> 7249f9c (create real-estate inventory)
   ensureFinanceDemoData();
 
   if (area === "financial-statements") {

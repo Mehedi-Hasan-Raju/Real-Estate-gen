@@ -255,7 +255,12 @@
 .fin-form-grid input,
 .fin-form-grid select,
 .fin-form-grid textarea,
+<<<<<<< HEAD
 .fin-line input {
+=======
+.fin-line input,
+.fin-line select {
+>>>>>>> 7249f9c (create real-estate inventory)
     width: 100%;
     padding: 10px;
     border: 1px solid #dce4ee;
@@ -270,9 +275,134 @@
 
 .fin-line {
     display: grid;
+<<<<<<< HEAD
     grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
     gap: 8px;
     margin: 8px 0;
+=======
+    grid-template-columns: 1.5fr .8fr .8fr 1.4fr;
+    gap: 8px;
+    margin: 8px 0;
+    align-items: start;
+}
+
+.fin-entry-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #dfe6ef;
+}
+
+.fin-entry-tabs button {
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #64748b;
+    padding: 12px 16px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fin-entry-tabs button.active,
+.fin-entry-tabs button[aria-selected="true"] {
+    color: #c94124;
+    border-bottom-color: #e04b2b;
+}
+
+.fin-entry-tabs button:focus-visible {
+    outline: 2px solid #e04b2b;
+    outline-offset: 2px;
+}
+
+.fin-row-menu {
+    display: inline-block;
+    position: relative;
+}
+
+.fin-row-menu > summary {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d8e0eb;
+    border-radius: 8px;
+    background: #fff;
+    color: #24364d;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    list-style: none;
+}
+
+.fin-row-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.fin-row-menu > summary:focus-visible {
+    outline: 2px solid #e04b2b;
+    outline-offset: 2px;
+}
+
+.fin-row-menu-items {
+    display: grid;
+    gap: 6px;
+    min-width: 160px;
+    padding: 8px;
+    border: 1px solid #e3e9f1;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 22px #19385b20;
+}
+
+.fin-row-menu-items .fin-btn {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.fin-field-wide {
+    grid-column: 1 / -1;
+}
+
+.fin-line-header {
+    display: grid;
+    grid-template-columns: 1.5fr .8fr .8fr 1.4fr;
+    gap: 8px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.fin-line-actions {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+}
+
+.fin-line-actions input {
+    flex: 1;
+    min-width: 0;
+}
+
+.fin-line-remove {
+    padding: 8px;
+}
+
+.fin-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+}
+
+.fin-detail-grid p {
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.fin-details-modal {
+    width: min(760px, 100%);
+>>>>>>> 7249f9c (create real-estate inventory)
 }
 
 @media (max-width: 900px) {
@@ -306,6 +436,21 @@
         grid-template-columns: 1fr 1fr;
     }
 
+<<<<<<< HEAD
+=======
+    .fin-line-header {
+        display: none;
+    }
+
+    .fin-line-actions {
+        grid-column: 1 / -1;
+    }
+
+    .fin-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+>>>>>>> 7249f9c (create real-estate inventory)
     .fin-modal {
         padding: 15px;
     }

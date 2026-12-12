@@ -3,7 +3,11 @@ import { ROLES, ROLE_LABELS } from "../assets/js/core/permissions.js";
 
 const STORAGE_KEY = "saas-approval-workflows";
 const HISTORY_KEY = "saas-approval-history";
+<<<<<<< HEAD
 const SEED_WORKFLOWS_MARKER = "estatepro_approval_workflows_seed_v1";
+=======
+const PROCUREMENT_WORKFLOW_MIGRATION_KEY = "estatepro_procurement_approval_workflows_v4";
+>>>>>>> 7249f9c (create real-estate inventory)
 
 const FALLBACK_ROLES = [
   { id: "admin", label: "Admin" },
@@ -13,17 +17,25 @@ const FALLBACK_ROLES = [
   { id: "accounts", label: "Accounts" },
   { id: "legal", label: "Legal" },
   { id: "architect", label: "Architect" },
+<<<<<<< HEAD
   { id: "engineer", label: "Engineer" },
   { id: "civil_engineer", label: "Civil Engineer" },
   { id: "site_engineer", label: "Site Engineer" },
   { id: "project_manager", label: "Project Manager" },
   { id: "storekeeper", label: "Storekeeper" },
+=======
+  { id: "project_manager", label: "Project Manager" },
+>>>>>>> 7249f9c (create real-estate inventory)
   { id: "management", label: "Management" }
 ];
 
 const TRANSACTION_TYPES = [
   "Purchase Requisition",
   "Purchase Order",
+<<<<<<< HEAD
+=======
+  "Quotation Comparison",
+>>>>>>> 7249f9c (create real-estate inventory)
   "Vendor Bill",
   "Payment Request",
   "Leave Request",
@@ -170,24 +182,35 @@ function getSeedWorkflows() {
       updatedAt: new Date().toISOString()
     },
     {
+<<<<<<< HEAD
       id: "workflow_purchase_order",
       name: "Purchase Order Approval",
       transactionType: "Purchase Order",
       description: "Sequential Procurement → Accounts → Management approval for purchase orders.",
+=======
+      id: "workflow_purchase_order_management",
+      name: "Purchase Order Management Approval",
+      transactionType: "Purchase Order",
+      description: "Purchase orders are submitted by Procurement for Management approval.",
+>>>>>>> 7249f9c (create real-estate inventory)
       minAmount: "",
       maxAmount: "",
       project: "All Projects",
       budgetHead: "All Budget Heads",
       status: "Active",
       levels: [
+<<<<<<< HEAD
         { id: createId(), name: "Procurement Review", roleId: roleId("procurement") },
         { id: createId(), name: "Accounts Verification", roleId: roleId("accounts") },
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
         { id: createId(), name: "Management Approval", roleId: roleId("management") }
       ],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     },
     {
+<<<<<<< HEAD
       id: "workflow_vendor_bill",
       name: "Vendor Bill Approval",
       transactionType: "Vendor Bill",
@@ -209,6 +232,12 @@ function getSeedWorkflows() {
       name: "Payment Request Approval",
       transactionType: "Payment Request",
       description: "Accounts → Management approval for payment requests.",
+=======
+      id: "workflow_payment_request_accounts",
+      name: "Payment Request Accounts and Management Approval",
+      transactionType: "Payment Request",
+      description: "Accountant requests are reviewed by Accounts and approved by Management.",
+>>>>>>> 7249f9c (create real-estate inventory)
       minAmount: "",
       maxAmount: "",
       project: "All Projects",
@@ -222,6 +251,41 @@ function getSeedWorkflows() {
       updatedAt: new Date().toISOString()
     },
     {
+<<<<<<< HEAD
+=======
+      id: "workflow_vendor_bill_accounts",
+      name: "Vendor Bill Accounts Approval",
+      transactionType: "Vendor Bill",
+      description: "Procurement submits vendor bills to Accounts for review.",
+      minAmount: "",
+      maxAmount: "",
+      project: "All Projects",
+      budgetHead: "All Budget Heads",
+      status: "Active",
+      levels: [
+        { id: createId(), name: "Accounts Review", roleId: roleId("accounts") }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: "workflow_quotation_comparison_management",
+      name: "Quotation Comparison Management Approval",
+      transactionType: "Quotation Comparison",
+      description: "Procurement submits the selected quotation and its note to Management.",
+      minAmount: "",
+      maxAmount: "",
+      project: "All Projects",
+      budgetHead: "All Budget Heads",
+      status: "Active",
+      levels: [
+        { id: createId(), name: "Management Approval", roleId: roleId("management") }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+>>>>>>> 7249f9c (create real-estate inventory)
       id: "workflow_leave",
       name: "Employee Leave Approval",
       transactionType: "Leave Request",
@@ -246,6 +310,7 @@ if (!Array.isArray(workflows)) {
   workflows = getSeedWorkflows();
   writeJSON(STORAGE_KEY, workflows);
 }
+<<<<<<< HEAD
 if (!localStorage.getItem(SEED_WORKFLOWS_MARKER)) {
   const seeds = getSeedWorkflows();
   let changed = false;
@@ -259,6 +324,56 @@ if (!localStorage.getItem(SEED_WORKFLOWS_MARKER)) {
   localStorage.setItem(SEED_WORKFLOWS_MARKER, "seeded");
 }
 
+=======
+
+export function ensureProcurementApprovalWorkflows() {
+  if (localStorage.getItem(PROCUREMENT_WORKFLOW_MIGRATION_KEY)) return;
+
+  const defaults = getSeedWorkflows();
+  const requiredTypes = [
+    "Purchase Requisition",
+    "Purchase Order",
+    "Vendor Bill",
+    "Payment Request",
+    "Quotation Comparison"
+  ];
+
+  requiredTypes.forEach(transactionType => {
+    if (workflows.some(workflow => workflow.transactionType === transactionType)) {
+      return;
+    }
+
+    const workflow = defaults.find(item => item.transactionType === transactionType);
+    if (workflow) workflows.push(workflow);
+  });
+
+  const defaultPaymentWorkflow = workflows.find(workflow =>
+    workflow.id === "workflow_payment_request_accounts" &&
+    workflow.transactionType === "Payment Request" &&
+    workflow.name === "Payment Request Accounts Approval" &&
+    workflow.levels?.length === 1 &&
+    workflow.levels[0].roleId === "accounts" &&
+    workflow.levels[0].name === "Accounts Approval"
+  );
+  if (defaultPaymentWorkflow) {
+    defaultPaymentWorkflow.name = "Payment Request Accounts and Management Approval";
+    defaultPaymentWorkflow.description =
+      "Accountant requests are reviewed by Accounts and approved by Management.";
+    defaultPaymentWorkflow.levels.push({
+      id: createId(),
+      name: "Management Approval",
+      roleId: "management"
+    });
+    defaultPaymentWorkflow.updatedAt = new Date().toISOString();
+  }
+
+  writeJSON(STORAGE_KEY, workflows);
+  localStorage.setItem(PROCUREMENT_WORKFLOW_MIGRATION_KEY, "complete");
+}
+
+ensureProcurementApprovalWorkflows();
+
+>>>>>>> 7249f9c (create real-estate inventory)
 export function getActiveApprovalWorkflow(transactionType) {
   const saved = readJSON(STORAGE_KEY, null);
   const configured = Array.isArray(saved) ? saved : workflows;
@@ -406,7 +521,14 @@ function render() {
                             <td>
                               <div class="approval-chain">
                                 ${item.levels.map((level, index) => `
+<<<<<<< HEAD
                                   <span class="approval-chain-step">${index + 1}. ${escapeHTML(roleLabel(level.roleId))}</span>
+=======
+                                  <span class="approval-chain-step">
+                                    <strong>${index + 1}. ${escapeHTML(level.name)}</strong>
+                                    <small>${escapeHTML(roleLabel(level.roleId))}</small>
+                                  </span>
+>>>>>>> 7249f9c (create real-estate inventory)
                                 `).join('<span class="approval-chain-arrow">→</span>')}
                               </div>
                               <span class="approval-muted">${item.levels.length} level${item.levels.length === 1 ? "" : "s"}</span>
@@ -557,6 +679,13 @@ function openForm(workflow = null, readOnly = false) {
           </div>
 
           <div id="approval-level-list" class="approval-level-list"></div>
+<<<<<<< HEAD
+=======
+          <div class="approval-flow-preview-wrap">
+            <span class="approval-eyebrow">UPDATED APPROVAL FLOW</span>
+            <div id="approval-flow-preview" class="approval-flow-preview"></div>
+          </div>
+>>>>>>> 7249f9c (create real-estate inventory)
 
           <div class="approval-modal-footer">
             <button type="button" class="approval-btn approval-btn-secondary" data-action="close-modal">${readOnly ? "Close" : "Cancel"}</button>
@@ -568,12 +697,26 @@ function openForm(workflow = null, readOnly = false) {
   `;
 
   renderLevels(readOnly);
+<<<<<<< HEAD
+=======
+  renderFlowPreview();
+>>>>>>> 7249f9c (create real-estate inventory)
 
   const form = $("#approval-form", modalRoot);
   if (!readOnly) {
     form.addEventListener("submit", saveWorkflow);
   }
 
+<<<<<<< HEAD
+=======
+  modalRoot.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-action]");
+    if (button && button.dataset.action !== "remove-level") {
+      handleAction(button);
+    }
+  });
+
+>>>>>>> 7249f9c (create real-estate inventory)
   modalRoot.querySelector(".approval-modal-backdrop").addEventListener("click", (event) => {
     if (event.target === event.currentTarget) closeForm();
   });
@@ -605,16 +748,53 @@ function renderLevels(readOnly = false) {
   list.querySelectorAll("[data-level-name]").forEach((input) => {
     input.addEventListener("input", () => {
       const level = currentLevels.find((item) => item.id === input.dataset.levelName);
+<<<<<<< HEAD
       if (level) level.name = input.value;
+=======
+      if (level) {
+        level.name = input.value;
+        renderFlowPreview();
+      }
+>>>>>>> 7249f9c (create real-estate inventory)
     });
   });
 
   list.querySelectorAll("[data-level-role]").forEach((select) => {
     select.addEventListener("change", () => {
       const level = currentLevels.find((item) => item.id === select.dataset.levelRole);
+<<<<<<< HEAD
       if (level) level.roleId = select.value;
     });
   });
+=======
+      if (level) {
+        level.roleId = select.value;
+        renderFlowPreview();
+      }
+    });
+  });
+
+  list.querySelectorAll('[data-action="remove-level"]').forEach((button) => {
+    button.addEventListener("click", () => {
+      handleAction(button);
+    });
+  });
+
+  renderFlowPreview();
+}
+
+function renderFlowPreview() {
+  const preview = $("#approval-flow-preview", rootElement);
+  if (!preview) return;
+
+  preview.innerHTML = currentLevels.map((level, index) => `
+    ${index ? '<span class="approval-chain-arrow" aria-hidden="true">→</span>' : ""}
+    <span class="approval-chain-step">
+      <strong>${index + 1}. ${escapeHTML(level.name || "Untitled level")}</strong>
+      <small>${escapeHTML(roleLabel(level.roleId))}</small>
+    </span>
+  `).join("");
+>>>>>>> 7249f9c (create real-estate inventory)
 }
 
 function closeForm() {
@@ -631,6 +811,15 @@ function saveWorkflow(event) {
   const name = String(formData.get("name") || "").trim();
   const minAmount = formData.get("minAmount");
   const maxAmount = formData.get("maxAmount");
+<<<<<<< HEAD
+=======
+  currentLevels = [...event.currentTarget.querySelectorAll(".approval-level-row")]
+    .map((row) => ({
+      id: row.dataset.levelId,
+      name: row.querySelector("[data-level-name]")?.value || "",
+      roleId: row.querySelector("[data-level-role]")?.value || ""
+    }));
+>>>>>>> 7249f9c (create real-estate inventory)
 
   if (!name) {
     notify("Workflow name is required.", "error");

@@ -1905,7 +1905,11 @@ label,.erp-field>span{color:var(--text)}
 .erp-sidebar__parent.has-active-child .erp-sidebar__parent-icon{color:var(--green-dark)!important}
 .erp-sidebar__parent-dot{width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:auto}
 .erp-sidebar__submenu{display:grid!important;grid-template-rows:0fr!important;opacity:0!important;transition:grid-template-rows .25s ease,opacity .2s ease!important;overflow:hidden!important;margin-left:19px!important;border-left:1px solid var(--border-strong)!important}
+<<<<<<< HEAD
 .erp-sidebar__submenu.is-open{grid-template-rows:1fr!important;max-height:1200px!important;opacity:1!important;margin-top:3px!important;margin-bottom:5px!important}
+=======
+.erp-sidebar__submenu.is-open{grid-template-rows:1fr!important;opacity:1!important;margin-top:3px!important;margin-bottom:5px!important}
+>>>>>>> 7249f9c (create real-estate inventory)
 .erp-sidebar__submenu-inner{min-height:0!important;overflow:hidden!important;padding:2px 0 2px 9px!important;display:flex!important;flex-direction:column!important;gap:3px!important}
 .erp-sidebar__child{width:100%!important;min-height:37px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:8px 10px!important;border:0!important;border-left:3px solid transparent!important;border-radius:0 8px 8px 0!important;background:transparent!important;color:var(--muted)!important;text-align:left!important;font:500 12px Inter,sans-serif!important;transition:background .2s,color .2s,border-color .2s!important}
 .erp-sidebar__child:hover{background:rgba(255,255,255,.65)!important;color:var(--green-deep)!important}

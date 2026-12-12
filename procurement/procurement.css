@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* procurement module styles — shared layout classes (erp-*) live in assets/css/app.css */
 .erp-domain-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
 .erp-domain-tab{white-space:nowrap;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:8px;padding:8px 12px;font:600 11px Inter,sans-serif;cursor:pointer}
@@ -5,3 +6,862 @@
 .erp-domain-tab.is-active{background:var(--green-grad)!important;border-color:var(--green)!important;color:#fff!important}
 .erp-domain-tab{color:var(--muted)!important;border-color:var(--border)!important}
 .erp-domain-tab:hover{background:var(--green-tint)!important;color:var(--green-deep)!important}
+=======
+
+/* =========================================
+   PROCUREMENT MODULE
+   Theme: Light Orange + Gray
+========================================= */
+
+:root {
+    --proc-bg: #F5F2F0;
+    --proc-white: #FFFFFF;
+    --proc-orange: #E04B2B;
+    --proc-orange-dark: #C83D22;
+    --proc-orange-light: #FFF0EB;
+    --proc-text: #292929;
+    --proc-muted: #777777;
+    --proc-border: #E7E1DD;
+    --proc-gray: #F7F7F7;
+    --proc-green: #16804A;
+    --proc-green-bg: #EAF7EF;
+    --proc-red: #C62828;
+    --proc-red-bg: #FDECEC;
+    --proc-yellow: #A66A00;
+    --proc-yellow-bg: #FFF5DC;
+    --proc-shadow: 0 4px 16px rgba(40, 30, 20, 0.06);
+}
+
+/* =========================================
+   GENERAL
+========================================= */
+
+.erp-procurement,
+.erp-procurement * {
+    box-sizing: border-box;
+}
+
+.erp-procurement {
+    color: var(--proc-text);
+    width: 100%;
+}
+
+.erp-procurement button,
+.erp-procurement input,
+.erp-procurement select,
+.erp-procurement textarea {
+    font-family: inherit;
+}
+
+.erp-procurement button {
+    cursor: pointer;
+}
+
+.erp-procurement [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   SECTION TABS
+========================================= */
+
+.erp-domain-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px 0 12px;
+    scrollbar-width: thin;
+}
+
+.erp-domain-tab {
+    white-space: nowrap;
+    border: 1px solid var(--proc-border);
+    background: var(--proc-white);
+    color: var(--proc-muted);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.erp-domain-tab:hover {
+    background: var(--proc-orange-light);
+    color: var(--proc-orange);
+    border-color: var(--proc-orange);
+}
+
+.erp-domain-tab.is-active {
+    background: var(--proc-orange);
+    border-color: var(--proc-orange);
+    color: #FFFFFF;
+}
+
+.erp-domain-tab:focus-visible,
+.erp-ref-link:focus-visible {
+    outline: 2px solid var(--proc-orange);
+    outline-offset: 2px;
+}
+
+/* =========================================
+   FILTER BAR
+========================================= */
+
+.erp-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.erp-filter-bar .erp-filter-search {
+    flex: 1 1 260px;
+    min-width: 180px;
+}
+
+.erp-filter-bar select.erp-search {
+    flex: 0 1 210px;
+    min-width: 150px;
+}
+
+.erp-filter-bar input,
+.erp-filter-bar select {
+    min-height: 40px;
+    border: 1px solid var(--proc-border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #FFFFFF;
+    color: var(--proc-text);
+    font-size: 13px;
+}
+
+.erp-filter-bar input:focus,
+.erp-filter-bar select:focus {
+    outline: none;
+    border-color: var(--proc-orange);
+    box-shadow: 0 0 0 3px rgba(224, 75, 43, 0.10);
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.erp-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+}
+
+.erp-table th {
+    background: #F8F6F4;
+    color: #68615D;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 13px 12px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--proc-border);
+}
+
+.erp-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #F0ECE9;
+    font-size: 12.5px;
+    color: var(--proc-text);
+    vertical-align: middle;
+}
+
+.erp-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.erp-table tbody tr:hover {
+    background: #FFF8F5;
+}
+
+.erp-table tr.is-highlight td {
+    background: #FFF0EB !important;
+}
+
+.erp-table tr.erp-table-total td {
+    font-weight: 700;
+    background: #FFF0EB;
+    border-top: 2px solid var(--proc-border);
+    font-variant-numeric: tabular-nums;
+}
+
+.erp-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--proc-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+/* =========================================
+   CROSS REFERENCE LINKS
+========================================= */
+
+.erp-ref-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--proc-orange);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.erp-ref-link:hover {
+    color: var(--proc-orange-dark);
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.erp-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #F1F1F1;
+    color: #666666;
+}
+
+.erp-status.is-success {
+    background: var(--proc-green-bg);
+    color: var(--proc-green);
+}
+
+.erp-status.is-danger {
+    background: var(--proc-red-bg);
+    color: var(--proc-red);
+}
+
+.erp-status.is-warning {
+    background: var(--proc-yellow-bg);
+    color: var(--proc-yellow);
+}
+
+.erp-status.is-info {
+    background: var(--proc-orange-light);
+    color: var(--proc-orange);
+}
+
+/* =========================================
+   STAT CARDS
+========================================= */
+
+.erp-stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--proc-border);
+    border-radius: 12px;
+    padding: 17px;
+    box-shadow: var(--proc-shadow);
+    min-width: 0;
+}
+
+.erp-stat-card span {
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--proc-muted);
+}
+
+.erp-stat-card strong {
+    display: block;
+    margin-top: 9px;
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--proc-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   COMPARISON
+========================================= */
+
+.erp-compare-table {
+    min-width: 650px;
+}
+
+.erp-compare-table td.is-best,
+.erp-compare-table th.is-best {
+    background: #EAF7EF !important;
+}
+
+.erp-compare-table td.is-lowest-price {
+    background: #FFF5DC !important;
+}
+
+.erp-compare-badge {
+    display: inline-block;
+    margin: 4px 4px 0 0;
+    padding: 3px 6px;
+    border-radius: 12px;
+    background: #D8F0E1;
+    color: #17653B;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.erp-compare-badge.is-price {
+    background: #FFF0CE;
+    color: #855400;
+}
+
+.erp-compare-guidance {
+    padding: 14px 16px;
+    border-top: 1px solid var(--proc-border);
+    background: #F7FBF8;
+}
+
+.erp-compare-guidance strong {
+    font-size: 13px;
+}
+
+.erp-compare-guidance p {
+    margin: 5px 0 12px;
+    color: var(--proc-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.erp-compare-table td:first-child {
+    font-weight: 600;
+    color: #6D625D;
+}
+
+/* =========================================
+   ANALYTICS CHARTS
+========================================= */
+
+.erp-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.erp-chart-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.erp-chart-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.erp-chart-label {
+    flex: 0 0 140px;
+    font-size: 12px;
+    color: var(--proc-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.erp-chart-track {
+    flex: 1;
+    height: 12px;
+    background: var(--proc-bg);
+    border: 1px solid var(--proc-border);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.erp-chart-fill {
+    height: 100%;
+    background: var(--proc-orange);
+    border-radius: 99px;
+}
+
+.erp-chart-value {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--proc-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.erp-chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.erp-chart-svg-value {
+    font: 600 12px Inter, sans-serif;
+    fill: var(--proc-text);
+}
+
+.erp-chart-svg-label {
+    font: 500 11px Inter, sans-serif;
+    fill: var(--proc-muted);
+}
+
+.erp-chart-svg-total {
+    font: 700 30px "Plus Jakarta Sans", Inter, sans-serif;
+    fill: var(--proc-text);
+}
+
+.erp-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.erp-donut {
+    max-width: 180px;
+    flex: 0 0 auto;
+}
+
+.erp-donut-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+}
+
+.erp-donut-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.erp-donut-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: 0 0 auto;
+}
+
+.erp-donut-name {
+    color: var(--proc-muted);
+    min-width: 110px;
+}
+
+.erp-donut-legend strong {
+    color: var(--proc-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   PROCUREMENT PIPELINE
+========================================= */
+
+.erp-pipe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    margin-bottom: 16px;
+}
+
+.erp-pipe-step {
+    flex: 1 1 104px;
+    min-width: 104px;
+    background: #FFF8F5;
+    border: 1px solid var(--proc-border);
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    font: inherit;
+    transition: 0.2s ease;
+}
+
+.erp-pipe-step strong {
+    display: block;
+    font-size: 19px;
+    color: var(--proc-orange);
+    font-variant-numeric: tabular-nums;
+}
+
+.erp-pipe-step span {
+    font-size: 11px;
+    color: var(--proc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.erp-pipe-step:hover {
+    border-color: var(--proc-orange);
+    background: var(--proc-orange-light);
+}
+
+.erp-pipe-arrow {
+    align-self: center;
+    padding: 0 4px;
+    color: var(--proc-orange);
+    font-weight: 700;
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+.erp-proc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.erp-proc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.erp-proc-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.erp-proc-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.erp-proc-form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #514B47;
+}
+
+.erp-proc-form-group input,
+.erp-proc-form-group select,
+.erp-proc-form-group textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid var(--proc-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--proc-text);
+    font-size: 13px;
+}
+
+.erp-proc-form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.erp-proc-form-group input:focus,
+.erp-proc-form-group select:focus,
+.erp-proc-form-group textarea:focus {
+    outline: none;
+    border-color: var(--proc-orange);
+    box-shadow: 0 0 0 3px rgba(224, 75, 43, 0.10);
+}
+
+.erp-proc-form-group input::placeholder,
+.erp-proc-form-group textarea::placeholder {
+    color: #AAA29D;
+}
+
+.erp-proc-required {
+    color: var(--proc-red);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.erp-proc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.erp-proc-btn-primary {
+    background: var(--proc-orange);
+    color: #FFFFFF;
+}
+
+.erp-proc-btn-primary:hover {
+    background: var(--proc-orange-dark);
+}
+
+.erp-proc-btn-secondary {
+    background: #FFFFFF;
+    border-color: var(--proc-border);
+    color: var(--proc-text);
+}
+
+.erp-proc-btn-secondary:hover {
+    background: var(--proc-gray);
+}
+
+.erp-proc-btn-danger {
+    background: var(--proc-red-bg);
+    color: var(--proc-red);
+}
+
+.erp-proc-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   CALCULATION BOX
+========================================= */
+
+.erp-calc-box {
+    background: #FFF8F5;
+    border: 1px solid var(--proc-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+}
+
+.erp-calc-net {
+    display: block;
+    font-weight: 700;
+    color: var(--proc-orange);
+    font-size: 16px;
+    margin-top: 5px;
+}
+
+.erp-calc-note {
+    display: block;
+    color: var(--proc-muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* =========================================
+   ATTACHMENT
+========================================= */
+
+.erp-proc-attachment {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed #D9B9AD;
+    border-radius: 9px;
+    background: #FFFAF8;
+}
+
+.erp-proc-attachment label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.erp-proc-attachment input[type="file"] {
+    width: 100%;
+    font-size: 12px;
+}
+
+/* =========================================
+   COMMUNICATION NOTE
+========================================= */
+
+.erp-proc-communication {
+    border: 1px solid var(--proc-border);
+    background: #FFFFFF;
+    border-radius: 9px;
+    padding: 14px;
+}
+
+.erp-proc-communication textarea {
+    width: 100%;
+    min-height: 85px;
+    resize: vertical;
+    border: 1px solid var(--proc-border);
+    border-radius: 8px;
+    padding: 10px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.erp-proc-communication textarea:focus {
+    outline: none;
+    border-color: var(--proc-orange);
+}
+
+/* =========================================
+   DETAIL MODAL
+========================================= */
+
+.erp-detail-subtitle {
+    margin: 16px 0 8px;
+    font: 700 14px "Plus Jakarta Sans", Inter, sans-serif;
+    color: var(--proc-text);
+}
+
+/* =========================================
+   THREE DOT MENU
+========================================= */
+
+.erp-menu-wrap {
+    position: relative;
+    display: inline-block;
+    text-align: left;
+}
+
+.erp-menu-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--proc-border);
+    border-radius: 8px;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--proc-text);
+    cursor: pointer;
+}
+
+.erp-menu-btn:hover {
+    background: var(--proc-orange-light);
+    border-color: var(--proc-orange);
+}
+
+.erp-menu-btn:focus-visible {
+    outline: 2px solid var(--proc-orange);
+    outline-offset: 2px;
+}
+
+.erp-menu-drop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 60;
+    min-width: 180px;
+    background: #FFFFFF;
+    border: 1px solid var(--proc-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(30, 30, 30, 0.12);
+    padding: 5px;
+}
+
+.erp-menu-drop[hidden] {
+    display: none;
+}
+
+.erp-menu-item {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 11px;
+    font: 500 12px Inter, sans-serif;
+    color: var(--proc-text);
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.erp-menu-item:hover {
+    background: var(--proc-orange-light);
+}
+
+.erp-menu-item:focus-visible {
+    outline: 2px solid var(--proc-orange);
+    outline-offset: -2px;
+}
+
+.erp-menu-item.is-danger {
+    color: var(--proc-red);
+}
+
+.erp-menu-item.is-danger:hover {
+    background: var(--proc-red-bg);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .erp-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .erp-stat-card strong {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 700px) {
+    .erp-proc-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .erp-proc-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .erp-chart-label {
+        flex-basis: 100px;
+    }
+
+    .erp-filter-bar select.erp-search {
+        flex: 1 1 150px;
+    }
+
+    .erp-filter-bar .erp-filter-search {
+        flex-basis: 100%;
+    }
+
+    .erp-pipe-step {
+        flex-basis: 45%;
+    }
+
+    .erp-stat-card {
+        padding: 13px;
+    }
+
+    .erp-stat-card strong {
+        font-size: 18px;
+    }
+
+    .erp-table th,
+    .erp-table td {
+        padding: 10px 9px;
+    }
+}
+
+@media (max-width: 420px) {
+    .erp-domain-tab {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .erp-proc-btn {
+        width: 100%;
+    }
+}
+>>>>>>> 7249f9c (create real-estate inventory)

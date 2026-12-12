@@ -256,7 +256,11 @@ const renderModal = (mode = 'add', role = null) => {
             MODULES.map(module => [
                 module,
                 Object.fromEntries(
+<<<<<<< HEAD
                     ACTION_LIST.map(([, action]) => [action, permissions.can(role?.id, module, action)])
+=======
+                    ACTION_LIST.map(([, action]) => [action, false])
+>>>>>>> 7249f9c (create real-estate inventory)
                 )
             ])
         );
@@ -326,7 +330,11 @@ const renderModal = (mode = 'add', role = null) => {
                             type="text"
                             maxlength="60"
                             placeholder="Enter role name"
+<<<<<<< HEAD
                             value="${escapeHTML(role?.label || role?.name || '')}"
+=======
+                            value="${escapeHTML(role?.name || '')}"
+>>>>>>> 7249f9c (create real-estate inventory)
                             required
                         >
                     </div>
@@ -384,7 +392,11 @@ const renderModal = (mode = 'add', role = null) => {
 const readModalPermissions = form => {
     const result = {};
 
+<<<<<<< HEAD
     MODULES.forEach(module => {
+=======
+    MODULES.forEach(([, module]) => {
+>>>>>>> 7249f9c (create real-estate inventory)
         result[module] = {};
 
         ACTION_LIST.forEach(([, action]) => {
@@ -479,6 +491,7 @@ const handleSubmit = event => {
 
     const rolePermissions = readModalPermissions(form);
 
+<<<<<<< HEAD
     if (roleId) {
         const updated = roleId === 'admin'
             ? true
@@ -507,6 +520,31 @@ const handleSubmit = event => {
         });
         permissions.save();
         activeRoleId = created.id;
+=======
+    let result;
+
+    if (roleId) {
+        result = permissions.updateRole(roleId, {
+            name,
+            description,
+            permissions: rolePermissions
+        });
+    } else {
+        result = permissions.addRole({
+            name,
+            description,
+            permissions: rolePermissions
+        });
+    }
+
+    if (!result.success) {
+        notify(result.message || 'Unable to save role.', 'error');
+        return;
+    }
+
+    if (!roleId) {
+        activeRoleId = result.role.id;
+>>>>>>> 7249f9c (create real-estate inventory)
     }
 
     permissions.setRole(activeRoleId);

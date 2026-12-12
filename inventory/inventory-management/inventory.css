@@ -31,8 +31,37 @@
 .inv-dialog form{padding:22px}.inv-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}.inv-dialog-head h2{font-size:19px;margin:0}
 .inv-close{border:0;background:#f7f1ec;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
 .inv-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.inv-field{display:flex;flex-direction:column;gap:6px;color:#5b514a;font-size:11px;font-weight:700}.inv-field-wide{grid-column:1/-1}
+<<<<<<< HEAD
 .inv-field input,.inv-field select{width:100%;border:1px solid #e9e1db;border-radius:8px;padding:10px;background:#fff;font:inherit;font-weight:400;outline:none}
 .inv-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 .inv-note{color:#8e837a;font-size:10px;margin:9px 2px}
 @media(max-width:900px){.inv-stats,.inv-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.inv-header h1{font-size:22px}.inv-stats,.inv-grid-2,.inv-grid-3,.inv-grid-4{grid-template-columns:1fr 1fr}.inv-stat{padding:12px;min-height:84px}.inv-stat strong{font-size:17px}.inv-form-grid{grid-template-columns:1fr}.inv-field-wide{grid-column:auto}.inv-panel-head{align-items:flex-start}.inv-filter-row{width:100%}.inv-input{flex:1;min-width:0}}
+=======
+.inv-field input,.inv-field select,.inv-field textarea{width:100%;border:1px solid #e9e1db;border-radius:8px;padding:10px;background:#fff;font:inherit;font-weight:400;outline:none}
+.inv-field textarea{resize:vertical;min-height:84px}
+.inv-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.inv-note{color:#8e837a;font-size:10px;margin:9px 2px}
+.inv-asset-actions{width:64px;text-align:center}
+.inv-asset-menu{position:relative;display:inline-block}
+.inv-menu-trigger{width:32px;height:30px;border:1px solid var(--inv-line);border-radius:8px;background:#fff;color:#554b44;font-family:inherit;font-size:19px;font-weight:700;line-height:1;cursor:pointer}
+.inv-menu-trigger:hover,.inv-menu-trigger[aria-expanded="true"]{border-color:#edb18e;background:#fff5ee}
+.inv-menu-dropdown{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:160px;padding:5px;background:#fff;border:1px solid var(--inv-line);border-radius:9px;box-shadow:0 10px 24px #34251a20;text-align:left}
+.inv-menu-dropdown[hidden]{display:none}
+.inv-menu-dropdown button{display:block;width:100%;border:0;border-radius:6px;padding:9px 10px;background:transparent;color:#554b44;text-align:left;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.inv-menu-dropdown button:hover{background:#fff5ee;color:var(--inv-orange)}
+.inv-asset-detail-dialog{width:min(900px,calc(100% - 28px))}
+.inv-asset-detail{padding:22px;max-height:88vh;overflow:auto}
+.inv-asset-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.inv-asset-detail-grid div{padding:11px 12px;border:1px solid var(--inv-line);border-radius:9px;background:#fffdfa}
+.inv-asset-detail-grid dt{font-size:10px;color:var(--inv-muted);font-weight:700}
+.inv-asset-detail-grid dd{margin:5px 0 0;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.inv-asset-detail-section{margin-top:16px}
+.inv-asset-detail-section h3{margin:0 0 9px;font-size:14px}
+.inv-asset-detail .inv-dialog-head{position:sticky;top:-22px;background:#fff;z-index:1;padding-bottom:12px}
+.inv-stock-detail .inv-tabs{margin:0 0 16px}
+.inv-stock-detail .inv-table-wrap{max-height:52vh}
+.inv-stock-detail .inv-table{min-width:860px}
+@media(max-width:900px){.inv-stats,.inv-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.inv-header h1{font-size:22px}.inv-stats,.inv-grid-2,.inv-grid-3,.inv-grid-4{grid-template-columns:1fr 1fr}.inv-stat{padding:12px;min-height:84px}.inv-stat strong{font-size:17px}.inv-form-grid{grid-template-columns:1fr}.inv-field-wide{grid-column:auto}.inv-panel-head{align-items:flex-start}.inv-filter-row{width:100%}.inv-input{flex:1;min-width:0}.inv-asset-detail-grid{grid-template-columns:1fr}.inv-asset-detail{padding:16px}}
+>>>>>>> 7249f9c (create real-estate inventory)

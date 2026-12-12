@@ -65,7 +65,11 @@ function normalizeGroup(group) {
   return map[group] || group;
 }
 function getNavigationGroups(roleId) {
+<<<<<<< HEAD
   const accessible = PAGE_MODULES.filter(m=>!m.externalOnly && permissions.canPage(roleId,m.id));
+=======
+  const accessible = PAGE_MODULES.filter(m=>permissions.canPage(roleId,m.id));
+>>>>>>> 7249f9c (create real-estate inventory)
   const groups={};
   accessible.forEach(m=>{
     if(m.id==="dashboard") return;
@@ -106,6 +110,7 @@ function iconForModule(id) {
     "legal-approvals":'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     "risk-management":'<path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/><path d="M12 8v5m0 4h.01"/>',
     procurement:'<path d="M3 4h2l2 12h11l3-9H6M9 20h.01M17 20h.01"/>',
+<<<<<<< HEAD
     vendors:'<path d="M3 21V8l9-5 9 5v13M7 21v-7h10v7M8 9h.01M16 9h.01"/>',
     "purchase-orders":'<path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4"/>',
     "journal-entries":'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h5"/>',
@@ -137,6 +142,30 @@ function iconForModule(id) {
     architect:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M16 9h.01"/>',
     inventory:'<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/>',
     "sales-bookings":'<path d="M3 12h18M5 12l2-8h10l2 8M7 12v8h10v-8"/>'
+=======
+
+    // Procurement
+    vendors: '<path d="M3 21V8l9-5 9 5v13M7 21v-7h10v7M8 9h.01M16 9h.01"/>',
+
+    catalog: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
+
+    requisitions: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+
+    rfq: '<path d="M4 5h16v14H4zM8 9h8M8 13h5M17 16l2 2 3-4"/>',
+
+    comparison: '<path d="M4 5h16M4 12h16M4 19h16M8 5v14M16 5v14"/>',
+
+    "purchase-orders": '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+
+    grn: '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10m-4-6 3 3 5-5"/>',
+
+    bills: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/>',
+
+    "payment-requests": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3m5 0h2"/>',
+
+    "vendor-ledger": '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h3m5-2 2 2-2 2"/>',
+
+>>>>>>> 7249f9c (create real-estate inventory)
   };
   const path=paths[id]||'<circle cx="12" cy="12" r="8"/>';
   return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
@@ -225,7 +254,10 @@ function showAccessDenied(moduleId) {
         ${escapeHTML(title)}.
       </p>
       <span>Contact your administrator if you believe this is incorrect.</span>
+<<<<<<< HEAD
       ${getRoleId() === "contractor" ? `<button type="button" class="erp-btn erp-btn-primary" style="margin-top:14px" onclick="window.location.href='${escapeHTML(routeUrl("contractor-portal"))}'">Open Contractor Portal</button>` : ""}
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     </section>
   `;
 }

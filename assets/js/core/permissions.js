@@ -73,9 +73,21 @@ export const PAGE_MODULES = [
   { id: "legal-approvals", label: "Approvals", group: "Legal" },
   { id: "risk-management", label: "Risk Management", group: "Legal" },
 
+  // Legacy entry retained for existing procurement navigation and permissions.
   { id: "procurement", label: "Procurement", navLabel: "Purchase", group: "Procurement" },
+  // Procurement pages
+  { id: "procurement-overview", label: "Procurement Overview", group: "Procurement" },
+  { id: "procurement-analytics", label: "Procurement Analytics", group: "Procurement" },
   { id: "vendors", label: "Vendor Management", group: "Procurement" },
+  { id: "catalog", label: "Item / BOQ Catalog", group: "Procurement" },
+  { id: "requisitions", label: "Purchase Requisitions", group: "Procurement" },
+  { id: "rfq", label: "RFQ & Quotations", group: "Procurement" },
+  { id: "comparison", label: "Quotation Comparison", group: "Procurement" },
   { id: "purchase-orders", label: "Purchase Orders", group: "Procurement" },
+  { id: "grn", label: "Goods Receipt (GRN)", group: "Procurement" },
+  { id: "bills", label: "Vendor Bills / Invoices", group: "Procurement" },
+  { id: "payment-requests", label: "Payment Requests", group: "Procurement" },
+  { id: "vendor-ledger", label: "Vendor Ledger", group: "Procurement" },
 
   // Accounting parent
   { id: "journal-entries", label: "Journal / Contra Entries", group: "Accounting" },
@@ -95,7 +107,7 @@ export const PAGE_MODULES = [
   { id: "sales-analytics", label: "Sales Analytics", group: "Analytics" },
   { id: "project-analytics", label: "Project Analytics", group: "Analytics" },
   { id: "custom-reports", label: "Custom Reports", group: "Analytics" },
-  { id: "projects", label: "Project Overview", group: "Projects" },
+  { id: "projects", label: "Project Management", group: "Projects" },
   { id: "project-setup", label: "Project Setup", group: "Projects" },
   { id: "milestones", label: "Project Milestones", group: "Projects" },
   { id: "tasks", label: "Tasks & Work Orders", group: "Projects" },
@@ -125,6 +137,7 @@ const HR_WORKFLOW_PERMISSION_MIGRATION = "estatepro_hr_workflow_permissions_v1";
 const LEGAL_ANALYTICS_PERMISSION_MIGRATION = "estatepro_legal_analytics_permissions_v1";
 const PROJECT_FINAL_PERMISSION_MIGRATION = "estatepro_project_final_permissions_v1";
 const CONTRACTOR_PORTAL_PERMISSION_MIGRATION = "estatepro_contractor_portal_permissions_v1";
+const AP_APPROVAL_PERMISSION_MIGRATION = "estatepro_ap_management_approval_permissions_v1";
 
 function createEmptyMatrix(roleList = ROLES) {
   const matrix = {};
@@ -194,6 +207,7 @@ function createDefaultMatrix(roleList = ROLES) {
 
     procurement: {
       dashboard: ["view"],
+<<<<<<< HEAD
       architect: ["view", "approve"],
       boq: ["view"],
       contractors: ["view"],
@@ -202,6 +216,24 @@ function createDefaultMatrix(roleList = ROLES) {
       vendors: ["view", "create", "edit", "export"],
       "purchase-orders": ["view", "create", "edit", "approve", "export"],
       inventory: ["view", "create", "edit", "export"],
+=======
+      "procurement-overview": ["view"],
+      "procurement-analytics": ["view", "export"],
+      vendors: ["view", "create", "edit", "export"],
+      catalog: ["view", "create", "edit", "export"],
+      requisitions: ["view", "create", "edit", "approve", "export"],
+      rfq: ["view", "create", "edit", "export"],
+      comparison: ["view", "create", "edit", "export"],
+      "purchase-orders": ["view", "create", "edit", "export"],
+      grn: ["view", "create", "edit", "approve", "export"],
+      bills: ["view", "create", "edit", "export"],
+      "payment-requests": ["view", "create", "edit", "export"],
+      "vendor-ledger": ["view", "export"],
+      inventory: ["view", "create", "edit", "export"],
+      "accounts-payable": ["view"],
+      architect: ["view", "approve"],
+      documents: ["view"],
+>>>>>>> 7249f9c (create real-estate inventory)
       notifications: ["view"],
       esign: ["view", "create"]
     },
@@ -209,9 +241,16 @@ function createDefaultMatrix(roleList = ROLES) {
     accounts: {
       dashboard: ["view"],
       payroll: ["view", "export"],
+<<<<<<< HEAD
       "petty-cash": ["view", "approve", "export"],
       "project-financials": ["view", "create", "edit", "export"],
       "project-reports": ["view", "export"],
+=======
+      "payment-requests": ["view", "edit", "approve", "export"],
+      bills: ["view", "edit", "approve", "export"],
+      "vendor-ledger": ["view", "export"],
+      "petty-cash": ["view", "approve", "export"],
+>>>>>>> 7249f9c (create real-estate inventory)
       reports: ["view", "export"],
       notifications: ["view"],
       esign: ["view", "create", "approve"]
@@ -237,11 +276,15 @@ function createDefaultMatrix(roleList = ROLES) {
       dashboard: ["view"],
       architect: ["view", "create", "edit", "export"],
       projects: ["view"],
+<<<<<<< HEAD
       "project-setup": ["view"],
       milestones: ["view"],
       tasks: ["view"],
       "daily-updates": ["view"],
       "project-issues": ["view"],
+=======
+      milestones: ["view"],
+>>>>>>> 7249f9c (create real-estate inventory)
       documents: ["view"],
       notifications: ["view"],
       esign: ["view", "create"]
@@ -250,6 +293,7 @@ function createDefaultMatrix(roleList = ROLES) {
     engineer: {
       dashboard: ["view"],
       projects: ["view"],
+<<<<<<< HEAD
       "project-setup": ["view"],
       milestones: ["view", "create", "edit", "approve"],
       tasks: ["view", "create", "edit"],
@@ -257,11 +301,17 @@ function createDefaultMatrix(roleList = ROLES) {
       "project-issues": ["view", "create", "edit"],
       boq: ["view"],
       "approval-gate": ["view", "approve"],
+=======
+      milestones: ["view", "create", "edit", "approve"],
+      requisitions: ["view", "create", "edit"],
+      grn: ["view", "create"],
+>>>>>>> 7249f9c (create real-estate inventory)
       architect: ["view", "create"],
       documents: ["view"],
       notifications: ["view"]
     },
 
+<<<<<<< HEAD
     civil_engineer: {
       dashboard: ["view"],
       projects: ["view", "create", "edit"],
@@ -312,6 +362,17 @@ function createDefaultMatrix(roleList = ROLES) {
       "project-reports": ["view", "export"],
       "approval-gate": ["view", "approve"],
       procurement: ["view", "create"],
+=======
+    project_manager: {
+      dashboard: ["view"],
+      projects: ["view", "create", "edit", "approve", "export"],
+      milestones: ["view", "create", "edit", "approve"],
+      requisitions: ["view", "create", "edit", "export"],
+      rfq: ["view"],
+      comparison: ["view"],
+      "purchase-orders": ["view"],
+      grn: ["view", "create", "edit", "export"],
+>>>>>>> 7249f9c (create real-estate inventory)
       inventory: ["view", "approve", "export"],
       architect: ["view", "approve"],
       documents: ["view"],
@@ -322,12 +383,17 @@ function createDefaultMatrix(roleList = ROLES) {
 
     storekeeper: {
       dashboard: ["view"],
+<<<<<<< HEAD
+=======
+      grn: ["view", "create", "edit"],
+>>>>>>> 7249f9c (create real-estate inventory)
       inventory: ["view", "create", "edit", "export"],
       notifications: ["view"]
     },
 
     management: {
       dashboard: ["view"],
+<<<<<<< HEAD
       leave: ["view", "approve"],
       "hr-analytics": ["view", "export"],
       reports: ["view", "export"],
@@ -343,19 +409,39 @@ function createDefaultMatrix(roleList = ROLES) {
       "project-financials": ["view", "export"],
       "project-reports": ["view", "export"],
       "approval-gate": ["view", "approve"],
+=======
+      "procurement-overview": ["view"],
+      "procurement-analytics": ["view", "export"],
+      leave: ["view", "approve"],
+      "hr-analytics": ["view", "export"],
+      reports: ["view", "export"],
+      projects: ["view"],
+      milestones: ["view", "approve"],
+      requisitions: ["view", "approve"],
+      comparison: ["view", "approve", "export"],
+      "purchase-orders": ["view", "approve", "export"],
+      bills: ["view", "approve", "export"],
+      "payment-requests": ["view", "approve", "export"],
+      "vendor-ledger": ["view", "export"],
+      "accounts-payable": ["view", "approve"],
+>>>>>>> 7249f9c (create real-estate inventory)
       architect: ["view", "approve"],
       documents: ["view"],
       "sales-bookings": ["view"],
       notifications: ["view"],
       esign: ["view", "approve"]
+<<<<<<< HEAD
     },
 
     contractor: {
       "contractor-portal": ["view", "create"]
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     }
   };
 
   Object.keys(grants).forEach(roleId => {
+<<<<<<< HEAD
     if (roleId !== "hr" && roleId !== "contractor") {
       grants[roleId]["employee-self-service"] = ["view", "create"];
       grants[roleId]["internal-chat"] = [...new Set([...(grants[roleId]["internal-chat"] || []), "view", "create"])];
@@ -363,6 +449,34 @@ function createDefaultMatrix(roleList = ROLES) {
       grants[roleId]["petty-cash"] = [...new Set([...(grants[roleId]["petty-cash"] || []), "view", "create"])];
     }
   });
+=======
+    if (roleId !== "hr") {
+      grants[roleId]["employee-self-service"] = ["view", "create"];
+      grants[roleId]["internal-chat"] = [
+        ...new Set([
+          ...(grants[roleId]["internal-chat"] || []),
+          "view",
+          "create"
+        ])
+      ];
+      grants[roleId]["meeting-rooms"] = [
+        ...new Set([
+          ...(grants[roleId]["meeting-rooms"] || []),
+          "view",
+          "create"
+        ])
+      ];
+      grants[roleId]["petty-cash"] = [
+        ...new Set([
+          ...(grants[roleId]["petty-cash"] || []),
+          "view",
+          "create"
+        ])
+      ];
+    }
+  });
+
+>>>>>>> 7249f9c (create real-estate inventory)
   grants.hr["employee-self-service"] = ["view", "create", "edit"];
 
   const accountingModules = [
@@ -383,7 +497,15 @@ function createDefaultMatrix(roleList = ROLES) {
   if (grants.accounts) {
     [...accountingModules, ...financeModules].forEach(id => {
       grants.accounts[id] = [
+<<<<<<< HEAD
         "view", "create", "edit", "approve", "export"
+=======
+        "view",
+        "create",
+        "edit",
+        "approve",
+        "export"
+>>>>>>> 7249f9c (create real-estate inventory)
       ];
     });
   }
@@ -400,12 +522,20 @@ function createDefaultMatrix(roleList = ROLES) {
     });
   }
 
+<<<<<<< HEAD
   // Procurement can view AP
+=======
+  // Procurement can view Accounts Payable
+>>>>>>> 7249f9c (create real-estate inventory)
   if (grants.procurement) {
     grants.procurement["accounts-payable"] = ["view"];
   }
 
+<<<<<<< HEAD
   // Sales can create/view AR
+=======
+  // Sales can create/view Accounts Receivable
+>>>>>>> 7249f9c (create real-estate inventory)
   if (grants.sales) {
     grants.sales["accounts-receivable"] = ["view", "create"];
   }
@@ -471,6 +601,7 @@ export class PermissionManager {
     this.migrateLegalAnalyticsPermissions();
     this.migrateProjectFinalPermissions();
     this.migrateContractorPortalPermissions();
+    this.migrateAPApprovalPermissions();
     this.currentRole = "admin";
   }
 
@@ -478,22 +609,39 @@ export class PermissionManager {
     if (localStorage.getItem(ARCHITECT_WORKFLOW_PERMISSION_MIGRATION)) return;
 
     const grants = {
-      engineer: { architect: ["view", "create"], documents: ["view"] },
-      project_manager: { architect: ["view", "approve"], documents: ["view"] },
-      management: { architect: ["view", "approve"], documents: ["view"] },
-      procurement: { architect: ["view", "approve"], documents: ["view"] }
+      engineer: {
+        architect: ["view", "create"],
+        documents: ["view"]
+      },
+      project_manager: {
+        architect: ["view", "approve"],
+        documents: ["view"]
+      },
+      management: {
+        architect: ["view", "approve"],
+        documents: ["view"]
+      },
+      procurement: {
+        architect: ["view", "approve"],
+        documents: ["view"]
+      }
     };
 
     Object.entries(grants).forEach(([roleId, modules]) => {
       Object.entries(modules).forEach(([moduleId, actions]) => {
         actions.forEach(action => {
-          if (this.matrix[roleId]?.[moduleId]) this.matrix[roleId][moduleId][action] = true;
+          if (this.matrix[roleId]?.[moduleId]) {
+            this.matrix[roleId][moduleId][action] = true;
+          }
         });
       });
     });
 
     this.save();
-    localStorage.setItem(ARCHITECT_WORKFLOW_PERMISSION_MIGRATION, "complete");
+    localStorage.setItem(
+      ARCHITECT_WORKFLOW_PERMISSION_MIGRATION,
+      "complete"
+    );
   }
 
   migrateHRWorkflowPermissions() {
@@ -521,12 +669,19 @@ export class PermissionManager {
     Object.entries(grants).forEach(([roleId, modules]) => {
       Object.entries(modules).forEach(([moduleId, actions]) => {
         actions.forEach(action => {
-          if (this.matrix[roleId]?.[moduleId]) this.matrix[roleId][moduleId][action] = true;
+          if (this.matrix[roleId]?.[moduleId]) {
+            this.matrix[roleId][moduleId][action] = true;
+          }
         });
       });
     });
+
     this.save();
-    localStorage.setItem(HR_WORKFLOW_PERMISSION_MIGRATION, "complete");
+
+    localStorage.setItem(
+      HR_WORKFLOW_PERMISSION_MIGRATION,
+      "complete"
+    );
   }
 
   migrateLegalAnalyticsPermissions() {
@@ -685,6 +840,18 @@ export class PermissionManager {
     localStorage.setItem(CONTRACTOR_PORTAL_PERMISSION_MIGRATION, "complete");
   }
 
+  migrateAPApprovalPermissions() {
+    if (localStorage.getItem(AP_APPROVAL_PERMISSION_MIGRATION)) return;
+
+    if (this.matrix.management?.["accounts-payable"]) {
+      this.matrix.management["accounts-payable"].view = true;
+      this.matrix.management["accounts-payable"].approve = true;
+    }
+
+    this.save();
+    localStorage.setItem(AP_APPROVAL_PERMISSION_MIGRATION, "complete");
+  }
+
   loadMatrix() {
     const defaults = createDefaultMatrix(this.roles);
     const saved = safeParse(localStorage.getItem(STORAGE_KEY), null);
@@ -758,18 +925,34 @@ export class PermissionManager {
     if (!ACTIONS.includes(action)) return false;
 
     this.matrix[roleId][moduleId][action] = Boolean(allowed);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7249f9c (create real-estate inventory)
     return true;
   }
 
   updateRole(roleId, updates = {}) {
     const role = this.getRole(roleId);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7249f9c (create real-estate inventory)
     if (!role || roleId === "admin") return false;
 
     if (typeof updates.label === "string" && updates.label.trim()) {
       role.label = updates.label.trim();
     }
 
+<<<<<<< HEAD
     localStorage.setItem(CUSTOM_ROLES_KEY, JSON.stringify(this.customRoles));
+=======
+    localStorage.setItem(
+      CUSTOM_ROLES_KEY,
+      JSON.stringify(this.customRoles)
+    );
+
+>>>>>>> 7249f9c (create real-estate inventory)
     return true;
   }
 
@@ -777,7 +960,14 @@ export class PermissionManager {
     if (!role?.id || !role?.label) return false;
 
     const newRole = {
+<<<<<<< HEAD
       id: String(role.id).trim().toLowerCase().replace(/\s+/g, "_"),
+=======
+      id: String(role.id)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_"),
+>>>>>>> 7249f9c (create real-estate inventory)
       label: String(role.label).trim()
     };
 
@@ -785,9 +975,20 @@ export class PermissionManager {
 
     this.customRoles.push(newRole);
     this.roles.push(newRole);
+<<<<<<< HEAD
     this.matrix[newRole.id] = createEmptyMatrix([newRole])[newRole.id];
 
     localStorage.setItem(CUSTOM_ROLES_KEY, JSON.stringify(this.customRoles));
+=======
+
+    this.matrix[newRole.id] = createEmptyMatrix([newRole])[newRole.id];
+
+    localStorage.setItem(
+      CUSTOM_ROLES_KEY,
+      JSON.stringify(this.customRoles)
+    );
+
+>>>>>>> 7249f9c (create real-estate inventory)
     this.save();
 
     return newRole;

@@ -1,5 +1,9 @@
 
+<<<<<<< HEAD
 import { permissions, ROLES, ROLE_LABELS } from '../assets/js/core/permissions.js';
+=======
+import { ROLES, ROLE_LABELS } from '../assets/js/core/permissions.js';
+>>>>>>> 7249f9c (create real-estate inventory)
 
 /* =========================================================
    TEAM MANAGEMENT MODULE
@@ -23,11 +27,15 @@ const FALLBACK_ROLES = [
     { id: 'accounts', label: 'Accounts' },
     { id: 'legal', label: 'Legal' },
     { id: 'architect', label: 'Architect' },
+<<<<<<< HEAD
     { id: 'engineer', label: 'Engineer' },
     { id: 'civil_engineer', label: 'Civil Engineer' },
     { id: 'site_engineer', label: 'Site Engineer' },
     { id: 'project_manager', label: 'Project Manager' },
     { id: 'storekeeper', label: 'Storekeeper' },
+=======
+    { id: 'project_manager', label: 'Project Manager' },
+>>>>>>> 7249f9c (create real-estate inventory)
     { id: 'management', label: 'Management' }
 ];
 
@@ -121,6 +129,7 @@ const DEMO_MEMBERS = [
         branchId: 'branch_dhaka',
         status: 'Active',
         createdAt: new Date().toISOString()
+<<<<<<< HEAD
     },
     {
         id: 'member_010',
@@ -161,6 +170,8 @@ const DEMO_MEMBERS = [
         branchId: 'branch_dhaka',
         status: 'Active',
         createdAt: new Date().toISOString()
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     }
 ];
 
@@ -216,8 +227,12 @@ function escapeHTML(value = '') {
 }
 
 function getRoleOptions() {
+<<<<<<< HEAD
     const dynamicRoles = permissions?.getRoles?.();
     const source = Array.isArray(dynamicRoles) && dynamicRoles.length ? dynamicRoles : (Array.isArray(ROLES) ? ROLES : FALLBACK_ROLES);
+=======
+    const source = Array.isArray(ROLES) ? ROLES : FALLBACK_ROLES;
+>>>>>>> 7249f9c (create real-estate inventory)
 
     const normalized = source.map(role => {
         if (typeof role === 'string') {
@@ -290,6 +305,7 @@ function loadInitialData() {
 
     if (!Array.isArray(members)) members = [];
     if (!Array.isArray(branches)) branches = [];
+<<<<<<< HEAD
 
     const existingIds = new Set(members.map(item => item?.id).filter(Boolean));
     const existingRoles = new Set(members.map(item => item?.roleId).filter(Boolean));
@@ -303,6 +319,8 @@ function loadInitialData() {
         }
     });
     if (seededMissing) saveMembers();
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 }
 
 /* =========================

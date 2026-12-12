@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Procurement | EstatePro</title>
+<<<<<<< HEAD
     <meta name="theme-color" content="#F6F6F6">
+=======
+    <meta name="theme-color" content="#EAF3E6">
+>>>>>>> 7249f9c (create real-estate inventory)
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,9 +40,22 @@
 
     <script type="module">
         import { bootPage } from "../assets/js/shell.js";
+<<<<<<< HEAD
         import { initProcurementRequisitionsModule } from "./procurement.js";
 
         bootPage("procurement", initProcurementRequisitionsModule);
+=======
+        import {
+            initProcurementAnalyticsModule,
+            initProcurementOverviewModule
+        } from "./procurement.js";
+
+        const analyticsView = new URLSearchParams(window.location.search).get("area") === "analytics";
+        bootPage(
+            analyticsView ? "procurement-analytics" : "procurement-overview",
+            analyticsView ? initProcurementAnalyticsModule : initProcurementOverviewModule
+        );
+>>>>>>> 7249f9c (create real-estate inventory)
     </script>
 </body>
 </html>

@@ -12,6 +12,7 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
+<<<<<<< HEAD
 function getActiveContractorOptions() {
   try {
     const raw = JSON.parse(localStorage.getItem("estatepro_project_part_a_v1") || "null");
@@ -25,13 +26,18 @@ function getActiveContractorOptions() {
   ];
 }
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 export function mountLogin(container, onSuccess = () => {}) {
   if (!container) {
     throw new Error("Login container was not found.");
   }
 
+<<<<<<< HEAD
   const contractorOptions = getActiveContractorOptions();
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   container.innerHTML = `
     <main class="erp-login">
       <section class="erp-login__visual">
@@ -83,6 +89,7 @@ export function mountLogin(container, onSuccess = () => {}) {
             `).join("")}
           </select>
 
+<<<<<<< HEAD
           <div id="erp-login-contractor-wrap" hidden>
             <label for="erp-login-contractor">Contractor company</label>
             <select id="erp-login-contractor" name="contractorId">
@@ -95,6 +102,8 @@ export function mountLogin(container, onSuccess = () => {}) {
             </select>
           </div>
 
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
           <p class="erp-login__error" id="erp-login-error" role="alert"></p>
 
           <button class="erp-button erp-button--primary erp-login__submit" type="submit">
@@ -109,6 +118,7 @@ export function mountLogin(container, onSuccess = () => {}) {
 
   const form = container.querySelector("#erp-login-form");
   const error = container.querySelector("#erp-login-error");
+<<<<<<< HEAD
   const roleSelect = container.querySelector("#erp-login-role");
   const contractorWrap = container.querySelector("#erp-login-contractor-wrap");
   const contractorSelect = container.querySelector("#erp-login-contractor");
@@ -126,6 +136,8 @@ export function mountLogin(container, onSuccess = () => {}) {
       if (selected) nameInput.value = selected.name;
     }
   });
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -136,8 +148,12 @@ export function mountLogin(container, onSuccess = () => {}) {
     try {
       const user = auth.login({
         name: formData.get("name"),
+<<<<<<< HEAD
         roleId: formData.get("roleId"),
         contractorId: formData.get("contractorId") || ""
+=======
+        roleId: formData.get("roleId")
+>>>>>>> 7249f9c (create real-estate inventory)
       });
 
       onSuccess(user);

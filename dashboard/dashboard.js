@@ -22,9 +22,26 @@ const WIDGET_ACCESS = {
     "onboarding", "performance", "employee-self-service", "petty-cash",
     "meeting-rooms", "internal-chat"
   ],
+<<<<<<< HEAD
   procurement: ["procurement", "vendors", "purchase-orders"],
   legal: ["legal-verification", "documents-review"],
   projects: ["projects", "project-setup", "milestones", "tasks", "daily-updates", "project-issues", "boq", "approval-gate"],
+=======
+  procurement: [
+    "vendors",
+    "catalog",
+    "requisitions",
+    "rfq",
+    "comparison",
+    "purchase-orders",
+    "grn",
+    "bills",
+    "payment-requests",
+    "vendor-ledger"
+  ],
+  legal: ["legal-verification", "documents-review"],
+  projects: ["projects", "milestones"],
+>>>>>>> 7249f9c (create real-estate inventory)
   inventory: ["inventory"],
   architect: ["architect"],
   approvals: ["approvals"]
@@ -33,7 +50,11 @@ const WIDGET_ACCESS = {
 const QUICK_ACTIONS = [
   ["Create Employee", "employees", "create", "HR"],
   ["Add Lead", "leads", "create", "Sales"],
+<<<<<<< HEAD
   ["Create Purchase Requisition", "procurement", "create", "Procurement"],
+=======
+  ["Create Purchase Requisition", "requisitions", "create", "Procurement"],
+>>>>>>> 7249f9c (create real-estate inventory)
   ["Create Journal Entry", "journal-entries", "create", "Accounts"],
   ["Add Project", "projects", "create", "Projects"],
   ["Upload Drawing", "architect", "create", "Architect"],
@@ -204,6 +225,7 @@ function readDashboardData(roleId, user, errors) {
     };
   }
 
+<<<<<<< HEAD
   if (any(...WIDGET_ACCESS.procurement)) {
     const readProcurement = name => readArray(`${PROCUREMENT_PREFIX}${name}`, errors);
     data.procurement = {
@@ -215,12 +237,67 @@ function readDashboardData(roleId, user, errors) {
     };
   }
 
+=======
+
+  if (any(...WIDGET_ACCESS.procurement)) {
+    const readProcurement = name =>
+      readArray(`${PROCUREMENT_PREFIX}${name}`, errors);
+
+    data.procurement = {
+      vendors: has("vendors")
+        ? readProcurement("vendors")
+        : [],
+
+      catalog: has("catalog")
+        ? readProcurement("catalog")
+        : [],
+
+      requisitions: has("requisitions")
+        ? readProcurement("requisitions")
+        : [],
+
+      rfqs: has("rfq")
+        ? readProcurement("rfqs")
+        : [],
+
+      comparisons: has("comparison")
+        ? readProcurement("rfqs").filter(item =>
+          item.selected === "Yes" &&
+          ["Pending Approval", "Approved", "Rejected"].includes(item.selectionStatus)
+        )
+        : [],
+
+      orders: has("purchase-orders")
+        ? readProcurement("purchase_orders")
+        : [],
+
+      grns: has("grn")
+        ? readProcurement("grns")
+        : [],
+
+      bills: has("bills")
+        ? readProcurement("bills")
+        : [],
+
+      payments: has("payment-requests")
+        ? readProcurement("payment_requests")
+        : [],
+
+      ledger: has("vendor-ledger")
+        ? readProcurement("vendor_ledger")
+        : []
+    };
+  }
+
+
+>>>>>>> 7249f9c (create real-estate inventory)
   if (any(...WIDGET_ACCESS.legal)) {
     data.legal = has("legal-verification")
       ? readArray("erp_legal_listings", errors)
       : [];
   }
 
+<<<<<<< HEAD
   if (any(...WIDGET_ACCESS.projects) || has("land-sales") || has("project-land-sales")) {
     const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
     data.projects = {
@@ -230,6 +307,17 @@ function readDashboardData(roleId, user, errors) {
       risks: any("project-issues", "projects") ? projectState.risks : [],
       siteUpdates: any("daily-updates", "projects") ? projectState.siteUpdates : [],
       parcels: has("land-sales") || has("project-land-sales") ? projectState.parcels : []
+=======
+  if (any(...WIDGET_ACCESS.projects) || has("land-sales")) {
+    const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
+    data.projects = {
+      projects: has("projects") ? projectState.projects : [],
+      milestones: has("milestones") ? projectState.milestones : [],
+      tasks: has("projects") ? projectState.tasks : [],
+      risks: has("projects") ? projectState.risks : [],
+      siteUpdates: has("projects") ? projectState.siteUpdates : [],
+      parcels: has("land-sales") ? projectState.parcels : []
+>>>>>>> 7249f9c (create real-estate inventory)
     };
   }
 
@@ -545,9 +633,15 @@ function renderProgressList(title, rows, labelField = "name", valueField = "prog
     <div class="dash-chart-title">${escapeHTML(title)}</div>
     <div class="dash-progress-list">
       ${entries.map(row => {
+<<<<<<< HEAD
         const value = Math.max(0, Math.min(100, numberValue(row[valueField])));
         return `<div class="dash-progress-row"><div><span>${escapeHTML(row[labelField] || row.title || "Project")}</span><b>${value}%</b></div><i><span style="width:${value}%"></span></i></div>`;
       }).join("")}
+=======
+    const value = Math.max(0, Math.min(100, numberValue(row[valueField])));
+    return `<div class="dash-progress-row"><div><span>${escapeHTML(row[labelField] || row.title || "Project")}</span><b>${value}%</b></div><i><span style="width:${value}%"></span></i></div>`;
+  }).join("")}
+>>>>>>> 7249f9c (create real-estate inventory)
     </div>
   `;
 }
@@ -572,10 +666,17 @@ function renderLineChart(title, rows) {
       <path d="M5 46H95M5 28H95M5 10H95" class="dash-chart-gridline"/>
       <polyline points="${coords}" class="dash-line"/>
       ${points.map(([date, value], index) => {
+<<<<<<< HEAD
         const x = 10 + index * 80 / (points.length - 1);
         const y = 44 - value / max * 36;
         return `<circle cx="${x}" cy="${y}" r="1.8" class="dash-line-point"><title>${escapeHTML(date)}: ${value}</title></circle>`;
       }).join("")}
+=======
+    const x = 10 + index * 80 / (points.length - 1);
+    const y = 44 - value / max * 36;
+    return `<circle cx="${x}" cy="${y}" r="1.8" class="dash-line-point"><title>${escapeHTML(date)}: ${value}</title></circle>`;
+  }).join("")}
+>>>>>>> 7249f9c (create real-estate inventory)
     </svg>
     <div class="dash-line-labels">${points.map(([date]) => `<span>${escapeHTML(date.slice(5))}</span>`).join("")}</div>
   `;
@@ -687,6 +788,7 @@ function buildWidgets(current, previous, roleId, filters) {
     });
   }
 
+<<<<<<< HEAD
   if (current.procurement && canAny(roleId, WIDGET_ACCESS.procurement)) {
     const procurement = current.procurement;
     const requisitions = procurement.requisitions || [];
@@ -705,6 +807,193 @@ function buildWidgets(current, previous, roleId, filters) {
     });
   }
 
+=======
+  
+if (current.procurement && canAny(roleId, WIDGET_ACCESS.procurement)) {
+  const procurement = current.procurement;
+
+  const requisitions = procurement.requisitions || [];
+  const orders = procurement.orders || [];
+  const vendors = procurement.vendors || [];
+  const rfqs = procurement.rfqs || [];
+  const comparisons = procurement.comparisons || [];
+  const grns = procurement.grns || [];
+  const bills = procurement.bills || [];
+  const payments = procurement.payments || [];
+
+  const pending = rows =>
+    countStatus(rows, /pending approval|pending review|submitted/i);
+
+  const openOrders = orders.filter(row =>
+    !/closed|cancelled|received/i.test(row.status || "")
+  );
+
+  const unpaidBills = bills.filter(row =>
+    !/paid|settled|cancelled/i.test(row.status || "")
+  );
+
+  const pendingPayments = payments.filter(row =>
+    /pending|submitted|awaiting/i.test(row.status || "")
+  );
+
+  const route = has("requisitions")
+    ? "requisitions"
+    : has("purchase-orders")
+      ? "purchase-orders"
+      : has("vendors")
+        ? "vendors"
+        : "grn";
+
+  const metrics = [];
+
+  if (has("vendors")) {
+    metrics.push(
+      metric(
+        "Active vendors",
+        vendors.filter(row => !/inactive/i.test(row.status || "")).length,
+        null,
+        "vendors"
+      )
+    );
+  }
+
+  if (has("requisitions")) {
+    metrics.push(
+      metric(
+        "Pending requisitions",
+        pending(requisitions),
+        pending(previous?.procurement?.requisitions || []),
+        "requisitions"
+      )
+    );
+  }
+
+  if (has("rfq")) {
+    metrics.push(
+      metric(
+        "Open RFQs",
+        rfqs.filter(row =>
+          !/closed|cancelled|completed/i.test(row.status || "")
+        ).length,
+        null,
+        "rfq"
+      )
+    );
+  }
+
+  if (has("comparison")) {
+    metrics.push(
+      metric(
+        "Pending comparisons",
+        pending(comparisons),
+        null,
+        "comparison"
+      )
+    );
+  }
+
+  if (has("purchase-orders")) {
+    metrics.push(
+      metric(
+        "Open purchase orders",
+        openOrders.length,
+        (previous?.procurement?.orders || []).filter(row =>
+          !/closed|cancelled|received/i.test(row.status || "")
+        ).length,
+        "purchase-orders"
+      )
+    );
+  }
+
+  if (has("grn")) {
+    metrics.push(
+      metric(
+        "Pending GRN",
+        pending(grns),
+        null,
+        "grn"
+      )
+    );
+  }
+
+  if (has("bills")) {
+    metrics.push(
+      metric(
+        "Unpaid vendor bills",
+        unpaidBills.length,
+        null,
+        "bills"
+      )
+    );
+  }
+
+  if (has("payment-requests")) {
+    metrics.push(
+      metric(
+        "Pending payment requests",
+        pendingPayments.length,
+        null,
+        "payment-requests"
+      )
+    );
+  }
+
+  if (has("purchase-orders")) {
+    metrics.push(
+      metric(
+        "Purchase order value",
+        orders.reduce((total, row) => total + numberValue(row.amount), 0),
+        null,
+        "purchase-orders",
+        "money"
+      )
+    );
+  }
+
+  if (has("bills")) {
+    metrics.push(
+      metric(
+        "Approved vendor spend",
+        bills.filter(row => /approved|payment requested|paid/i.test(row.status || ""))
+          .reduce((total, row) => total + numberValue(row.netPayable), 0),
+        null,
+        "bills",
+        "money"
+      )
+    );
+  }
+
+  if (has("payment-requests")) {
+    metrics.push(
+      metric(
+        "Payments completed",
+        payments.filter(row => /paid/i.test(row.status || ""))
+          .reduce((total, row) => total + numberValue(row.amount), 0),
+        null,
+        "payment-requests",
+        "money"
+      )
+    );
+  }
+
+  widgets.push({
+    id: "procurement",
+    title: "Procurement Overview",
+    icon: "procurement",
+    subtitle: "Vendor, requisition, purchasing and payment activities.",
+    metrics,
+    chart: has("purchase-orders")
+      ? renderBars("Purchase order status", orders)
+      : has("requisitions")
+        ? renderBars("Requisition status", requisitions)
+        : has("grn")
+          ? renderBars("Goods receipt status", grns)
+          : renderBars("Vendor bill status", bills)
+  });
+}
+
+
+>>>>>>> 7249f9c (create real-estate inventory)
   if (current.legal && canAny(roleId, WIDGET_ACCESS.legal)) {
     const listings = current.legal;
     const target = has("legal-verification") ? "legal-verification" : "documents-review";
@@ -729,17 +1018,24 @@ function buildWidgets(current, previous, roleId, filters) {
     const overdue = tasks.filter(task =>
       task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")
     );
+<<<<<<< HEAD
     const gatePending = milestones.filter(item => item.progress >= 100 && item.status !== "Completed");
     const gateTarget = has("approval-gate") ? "approval-gate" : "milestones";
     const taskTarget = has("tasks") ? "tasks" : has("projects") ? "projects" : "milestones";
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
     widgets.push({
       id: "projects", title: "Project Overview", icon: "project",
       subtitle: "Construction milestones, delivery and schedule risks.",
       metrics: [
         metric("Active projects", projects.filter(row => /progress|active/i.test(row.status || "")).length, (previous?.projects?.projects || []).filter(row => /progress|active/i.test(row.status || "")).length, has("projects") ? "projects" : "milestones"),
         metric("Average milestone progress", avgProgress, previous?.projects?.milestones?.length ? previous.projects.milestones.reduce((total, row) => total + numberValue(row.progress), 0) / previous.projects.milestones.length : null, has("milestones") ? "milestones" : "projects", "percent"),
+<<<<<<< HEAD
         metric("Approval gate queue", gatePending.length, null, gateTarget),
         metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, taskTarget)
+=======
+        metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, has("projects") ? "projects" : "milestones")
+>>>>>>> 7249f9c (create real-estate inventory)
       ],
       chart: renderProgressList("Milestone completion", milestones)
     });
@@ -805,15 +1101,27 @@ function collectApprovals(data, roleId, user, dateRange) {
   };
   add("journal-entries", "Journal entry", data.finance?.journals);
   add("accounts-payable", "Payment voucher", data.finance?.vouchers);
+<<<<<<< HEAD
   add("procurement", "Purchase requisition", data.procurement?.requisitions);
   add("purchase-orders", "Purchase order", data.procurement?.orders);
   add("procurement", "Vendor bill", data.procurement?.bills);
   add("procurement", "Payment request", data.procurement?.payments);
+=======
+  add("requisitions", "Purchase requisition", data.procurement?.requisitions);
+  add("purchase-orders", "Purchase order", data.procurement?.orders);
+  add("bills", "Vendor bill", data.procurement?.bills);
+  add("payment-requests", "Payment request", data.procurement?.payments);
+  add("comparison", "Quotation comparison", data.procurement?.comparisons);
+>>>>>>> 7249f9c (create real-estate inventory)
   add("architect", "Drawing / specification", data.architect);
   add("leave", "Leave request", data.hr?.leave);
   add("payroll", "Payroll", data.hr?.payroll);
   add("legal-verification", "Legal verification", data.legal);
+<<<<<<< HEAD
   add(canView(roleId, "approval-gate") ? "approval-gate" : "milestones", "Project milestone", data.projects?.milestones);
+=======
+  add("milestones", "Project milestone", data.projects?.milestones);
+>>>>>>> 7249f9c (create real-estate inventory)
 
   const currentUserId = String(user?.id || user?.userId || "");
   const currentName = String(user?.name || "").toLowerCase();
@@ -836,6 +1144,7 @@ function collectApprovals(data, roleId, user, dateRange) {
     const explicitUser = String(
       record.assignedTo || record.currentApprover || record.approver || ""
     ).toLowerCase();
+<<<<<<< HEAD
     const isMilestoneGate = source.label === "Project milestone";
     const matchesMilestoneRole = isMilestoneGate && (
       roleId === "admin" ||
@@ -851,6 +1160,14 @@ function collectApprovals(data, roleId, user, dateRange) {
     const canApproveSource = canAction(roleId, source.moduleId, "approve") ||
       (isMilestoneGate && canAction(roleId, "milestones", "approve"));
     if (!canApproveSource && !canView(roleId, source.moduleId)) return;
+=======
+    const assignedToRole = Boolean(level?.roleId && level.roleId === roleId) ||
+      explicitRole === roleId || awaitingRole === currentRoleLabel;
+    const assignedToUser = Boolean(currentUserId && explicitUserId === currentUserId) ||
+      Boolean(currentName && explicitUser === currentName);
+    if (!assignedToRole && !assignedToUser) return;
+    if (!canAction(roleId, source.moduleId, "approve") && !canView(roleId, source.moduleId)) return;
+>>>>>>> 7249f9c (create real-estate inventory)
 
     const submittedAt = record.submittedAt || record.createdAt || record.created_at || record.date;
     const approvalDate = dateValue({ submittedAt });
@@ -864,12 +1181,20 @@ function collectApprovals(data, roleId, user, dateRange) {
       id: record.id || record.reference || `${source.label}-${assigned.length}`,
       type: record.transactionType || workflow?.transactionType || source.label,
       moduleId: source.moduleId,
+<<<<<<< HEAD
       requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || record.owner || "—",
+=======
+      requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || "—",
+>>>>>>> 7249f9c (create real-estate inventory)
       reference: record.reference || record.invoiceNo || record.prNo || record.poNo || record.voucherNo || record.name || record.id || "—",
       submittedAt: submittedAt || "",
       ageDays,
       level: level?.name || record.approvalLevelName || status,
+<<<<<<< HEAD
       canApprove: canApproveSource
+=======
+      canApprove: canAction(roleId, source.moduleId, "approve")
+>>>>>>> 7249f9c (create real-estate inventory)
     });
   }));
   return assigned.sort((a, b) => b.ageDays - a.ageDays);
@@ -924,7 +1249,11 @@ function buildAlerts(data) {
   });
   (data.projects?.tasks || []).forEach(task => {
     if (task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")) {
+<<<<<<< HEAD
       alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "tasks") ? "tasks" : canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
+=======
+      alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
+>>>>>>> 7249f9c (create real-estate inventory)
     }
   });
   (data.architect || []).filter(item => /changes requested/i.test(item.status || "")).forEach(item => {

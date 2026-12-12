@@ -43,6 +43,7 @@ const AMOUNT_FIELDS = /^(amount|price|rate|budget|budgetAmount|estimatedAmount|s
 const EMAIL_FIELDS = /email/i;
 const PHONE_FIELDS = /phone/i;
 const SEED_MARKER = "estatepro_all_module_demo_data_v2";
+<<<<<<< HEAD
 const TEAM_SEED_MARKER = "estatepro_team_engineers_seed_v1";
 
 const SEEDED_TEAM_MEMBERS = [
@@ -89,6 +90,8 @@ function ensureTeamSeeds() {
   }
   localStorage.setItem(TEAM_SEED_MARKER, "seeded");
 }
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
 
 function readRows(key) {
   const raw = localStorage.getItem(key);
@@ -146,6 +149,9 @@ export function ensureDemoData(minimum = 7) {
     });
     localStorage.setItem(SEED_MARKER, "seeded");
   }
+<<<<<<< HEAD
   ensureTeamSeeds();
+=======
+>>>>>>> 7249f9c (create real-estate inventory)
   ensurePayrollOverviewSample();
 }
