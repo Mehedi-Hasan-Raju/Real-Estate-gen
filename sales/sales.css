@@ -1,0 +1,172 @@
+/* =========================================================
+   SALES PHASE 8 MODULE STYLES (Zero Border Radius)
+   Covers Unit Inventory, Price Book & Discounts, Bookings,
+   Installments, Receipts & AR Collections, Customer Docs & Handover.
+========================================================= */
+
+.sales-nav-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+.sales-nav-strip a {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0;
+}
+
+.sales-nav-strip a:hover {
+  border-color: var(--green);
+  color: var(--green-deep);
+}
+
+.sales-nav-strip a[aria-current="page"] {
+  background: var(--green-tint);
+  border-color: var(--green);
+  color: var(--green-deep);
+  font-weight: 700;
+}
+
+.sales-nav-divider {
+  width: 1px;
+  background: var(--border);
+  margin: 2px 4px;
+}
+
+.sales-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sales-select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-size: 12px;
+  border-radius: 0;
+}
+
+.sales-banner {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green, #e04b2b);
+  background: var(--green-tint);
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-bottom: 16px;
+  border-radius: 0;
+}
+
+.sales-summary-box {
+  border: 1px solid var(--border);
+  background: var(--bg-sage, #f6f6f6);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  border-radius: 0;
+}
+
+.sales-summary-box div span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sales-summary-box div strong {
+  font-size: 14px;
+}
+
+.sales-checklist-box {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.sales-check-item {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  border-radius: 0;
+}
+
+.sales-gate-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.sales-gate-pass {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.sales-gate-wait {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.sales-snag-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sales-snag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-sage, #f6f6f6);
+  font-size: 12px;
+  border-radius: 0;
+}
+
+.sales-progress-track {
+  width: 90px;
+  height: 7px;
+  background: var(--border);
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.sales-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--green, #e04b2b);
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .sales-summary-box {
+    grid-template-columns: 1fr;
+  }
+}

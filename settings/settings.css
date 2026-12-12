@@ -1,0 +1,260 @@
+
+.ns-module {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    color: #172033;
+}
+
+.ns-header h1 {
+    font-size: 28px;
+    margin: 8px 0;
+    font-weight: 800;
+}
+
+.ns-header p {
+    color: #778398;
+    margin: 0;
+}
+
+.ns-eyebrow {
+    color: var(--green-deep, #247b58);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.ns-section {
+    background: #fff;
+    border: 1px solid #e7eaf0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.ns-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.ns-section-heading h2 {
+    margin: 0 0 7px;
+    font-size: 18px;
+}
+
+.ns-section-heading p {
+    margin: 0;
+    color: #778398;
+    font-size: 13px;
+}
+
+.ns-admin-label {
+    padding: 7px 11px;
+    border-radius: 0;
+    background: #edf6f1;
+    color: #247b58;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ns-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 18px 22px;
+    padding: 14px 16px;
+    border: 1px solid #dcece3;
+    border-radius: 0;
+    background: #f5faf7;
+    color: #276b4d;
+    font-size: 13px;
+}
+
+.ns-info span {
+    color: #647b6e;
+    line-height: 1.5;
+}
+
+.ns-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ns-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.ns-table th,
+.ns-table td {
+    padding: 15px 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.ns-table th {
+    background: #fafbfd;
+    color: #788397;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    font-weight: 800;
+}
+
+.ns-table td {
+    color: #263247;
+    font-size: 13px;
+}
+
+.ns-role-name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ns-role-name strong {
+    font-size: 13px;
+}
+
+.ns-role-name span {
+    color: #929bad;
+    font-size: 11px;
+}
+
+.ns-toggle {
+    position: relative;
+    display: inline-flex;
+    width: 43px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.ns-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.ns-toggle-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+    background: #d7dce4;
+    transition: background .2s;
+}
+
+.ns-toggle-track::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    top: 3px;
+    left: 3px;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 1px 3px #0002;
+    transition: transform .2s;
+}
+
+.ns-toggle input:checked + .ns-toggle-track {
+    background: #25845b;
+}
+
+.ns-toggle input:checked + .ns-toggle-track::before {
+    transform: translateX(19px);
+}
+
+.ns-toggle input:focus-visible + .ns-toggle-track {
+    outline: 3px solid #25845b44;
+    outline-offset: 3px;
+}
+
+.ns-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 22px;
+    background: #fafbfd;
+}
+
+.ns-footer strong {
+    font-size: 12px;
+}
+
+.ns-footer p {
+    margin: 4px 0 0;
+    color: #8993a4;
+    font-size: 11px;
+}
+
+.ns-save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #25845b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ns-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 0;
+    background: #25845b;
+}
+
+.ns-note {
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #e7eaf0;
+    border-radius: 0;
+}
+
+.ns-note h3 {
+    margin: 0 0 7px;
+    font-size: 13px;
+}
+
+.ns-note p {
+    margin: 0;
+    color: #778398;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ns-access-denied {
+    padding: 55px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e7eaf0;
+    border-radius: 0;
+}
+
+.ns-access-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    border-radius: 0;
+    background: #fff1f1;
+    color: #c04444;
+    font-weight: 800;
+}
+
+.ns-access-denied h2 {
+    margin: 0 0 8px;
+}
+
+.ns-access-denied p {
+    margin: 0;
+    color: #778398;
+    font-size: 13px;
+}
