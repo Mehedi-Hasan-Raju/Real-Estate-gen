@@ -61,9 +61,6 @@ function sampleState() {
       { id: "AST-001", tag: "EQ-DRL-014", name: "Rotary hammer drill", category: "Power tool", storeId: "STORE-LAKEVIEW", assignedTo: "Civil Team A", purchaseDate: "2025-08-14", maintenanceDue: "2026-12-18", status: "Assigned" },
       { id: "AST-002", tag: "EQ-MIX-006", name: "Concrete mixer 350L", category: "Equipment", storeId: "STORE-CENTRAL", assignedTo: "Equipment Pool", purchaseDate: "2024-06-02", maintenanceDue: "2026-12-05", status: "Maintenance due" },
       { id: "AST-003", tag: "EQ-LVL-009", name: "Laser level", category: "Survey tool", storeId: "STORE-GREEN", assignedTo: "Survey Team", purchaseDate: "2025-02-20", maintenanceDue: "2027-01-15", status: "Assigned" }
-      { id: "AST-001", tag: "EQ-DRL-014", serialNumber: "RH-2025-014", name: "Rotary hammer drill", category: "Power tool", storeId: "STORE-LAKEVIEW", location: "Lakeview Residence", assignedTo: "Civil Team A", assignedEmployee: "Mina Akter", condition: "Good", purchaseDate: "2025-08-14", purchaseCost: 145000, salvageValue: 14500, usefulLife: 5, maintenanceDue: "2026-12-18", maintenanceRecords: [], history: [], status: "In Use" },
-      { id: "AST-002", tag: "EQ-MIX-006", serialNumber: "CM-350-006", name: "Concrete mixer 350L", category: "Equipment", storeId: "STORE-CENTRAL", location: "Central Store", assignedTo: "", assignedEmployee: "", condition: "Fair", purchaseDate: "2024-06-02", purchaseCost: 420000, salvageValue: 42000, usefulLife: 8, maintenanceDue: "2026-12-05", maintenanceRecords: [], history: [], status: "Under Maintenance" },
-      { id: "AST-003", tag: "EQ-LVL-009", serialNumber: "LL-2025-009", name: "Laser level", category: "Survey tool", storeId: "STORE-GREEN", location: "Green Heights", assignedTo: "Survey Team", assignedEmployee: "Shahid Alam", condition: "Good", purchaseDate: "2025-02-20", purchaseCost: 185000, salvageValue: 18500, usefulLife: 6, maintenanceDue: "2027-01-15", maintenanceRecords: [], history: [], status: "In Use" }
     ],
     movements: [
       { id: "MOV-001", type: "Opening balance", itemId: "ITEM-MAT-101", storeId: "STORE-CENTRAL", quantity: 100, unitCost: 510, reference: "OPEN-CEM-01", date: "2026-08-20", actor: "Demo data" },
@@ -365,106 +362,16 @@ function applyGoodsReceipt(grn) {
   const accepted = ["Accepted", "Partially Accepted"].includes(grn.status) && Number(grn.acceptedQty) > 0;
   const item = accepted ? itemByCode(state, grn.itemCode) : null;
   const store = accepted ? state.stores.find(row => row.id === grn.storeId) : null;
-  const accepted = (grn.confirmed === true || grn.confirmed === undefined) &&
-    ["Accepted", "Partially Accepted"].includes(grn.status) &&
-    Number(grn.acceptedQty) > 0;
-  let item = accepted ? itemByCode(state, grn.itemCode) : null;
-  let store = accepted
-    ? state.stores.find(row =>
-      row.id === grn.storeId ||
-      row.name.toLowerCase() === String(grn.storeId || "").trim().toLowerCase()
-    )
-    : null;
   const quantity = Number(grn.acceptedQty);
   const unitCost = Number(grn.unitRate);
   const lotNumber = grn.lotNumber || grn.grnNo || grn.id;
   const receivedDate = grn.receivedDate || today();
-<<<<<<< HEAD
   if (accepted && !item) throw new Error(`Inventory item ${grn.itemCode || "(missing item code)"} was not found.`);
   if (accepted && !store) throw new Error(`Store ${grn.storeId || "(missing store)"} was not found.`);
-=======
-  if (accepted && !grn.itemCode) throw new Error("The accepted GRN needs an inventory item code.");
-  if (accepted && !item) {
-    let catalog = [];
-    try {
-      const savedCatalog = JSON.parse(localStorage.getItem(PROCUREMENT_CATALOG_KEY) || "[]");
-      catalog = Array.isArray(savedCatalog) ? savedCatalog : [];
-    } catch (error) {
-      throw new Error(`Procurement item catalog is invalid: ${error.message}`);
-    }
-
-    const catalogItem = catalog.find(row =>
-      String(row.code || "").trim().toLowerCase() ===
-      String(grn.itemCode).trim().toLowerCase()
-    );
-    const itemCode = String(grn.itemCode).trim();
-    const catalogName = String(catalogItem?.name || grn.itemName || "").trim().toLowerCase();
-    item = catalogName
-      ? state.items.find(row =>
-        String(row.name || "").trim().toLowerCase() === catalogName
-      )
-      : null;
-
-    if (item) {
-      item.code = itemCode;
-      item.category = catalogItem?.category || item.category;
-      item.unit = catalogItem?.unit || item.unit;
-      item.reorderLevel = Math.max(
-        Number(item.reorderLevel) || 0,
-        Number(catalogItem?.reorderLevel) || 0
-      );
-    } else {
-      item = {
-        id: makeId("ITEM"),
-        code: itemCode,
-        name: catalogItem?.name || grn.itemName || itemCode,
-        category: catalogItem?.category || grn.category || "Other",
-        unit: catalogItem?.unit || grn.unit || "pcs",
-        reorderLevel: Math.max(0, Number(catalogItem?.reorderLevel) || 0),
-        minStock: 0,
-        lots: []
-      };
-      state.items.push(item);
-    }
-  }
-  if (accepted && !store) {
-    const storeLabel = String(grn.storeId || grn.storeName || "").trim();
-    if (!storeLabel) throw new Error(`Store ${grn.storeId || "(missing store)"} was not found.`);
-
-    let purchaseOrders = [];
-    let requisitions = [];
-    try {
-      const savedOrders = JSON.parse(localStorage.getItem(`${PROCUREMENT_PREFIX}purchase_orders`) || "[]");
-      const savedRequisitions = JSON.parse(localStorage.getItem(`${PROCUREMENT_PREFIX}requisitions`) || "[]");
-      purchaseOrders = Array.isArray(savedOrders) ? savedOrders : [];
-      requisitions = Array.isArray(savedRequisitions) ? savedRequisitions : [];
-    } catch (error) {
-      throw new Error(`Procurement project data is invalid: ${error.message}`);
-    }
-    const order = purchaseOrders.find(row => row.poNo === grn.poNo);
-    const requisition = requisitions.find(row => row.prNo === order?.prNo);
-    store = {
-      id: storeLabel,
-      name: storeLabel,
-      project: grn.project || requisition?.project || order?.project || storeLabel,
-      location: grn.location || "Not specified",
-      storekeeper: "Unassigned",
-      status: "Active"
-    };
-    state.stores.push(store);
-  }
->>>>>>> 7249f9c (create real-estate inventory)
   if (accepted && (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0)) {
     throw new Error("Accepted quantity must be positive and unit rate must be zero or more.");
   }
 
-<<<<<<< HEAD
-=======
-  const purchaseOrder = readArray(`${PROCUREMENT_PREFIX}purchase_orders`)
-    .find(order => order.poNo === grn.poNo);
-  const supplier = grn.supplier || grn.vendor || purchaseOrder?.vendor || "";
-  const expiryDate = grn.expiryDate || "";
->>>>>>> 7249f9c (create real-estate inventory)
   if (previous) {
     if (accepted &&
         previous.itemId === item.id &&
@@ -472,13 +379,7 @@ function applyGoodsReceipt(grn) {
         Number(previous.quantity) === quantity &&
         Number(previous.unitCost) === unitCost &&
         previous.lotNumber === lotNumber &&
-<<<<<<< HEAD
         previous.receivedDate === receivedDate) return;
-=======
-        previous.receivedDate === receivedDate &&
-        previous.supplier === supplier &&
-        previous.expiryDate === expiryDate) return;
->>>>>>> 7249f9c (create real-estate inventory)
 
     const oldItem = state.items.find(item => item.id === previous.itemId);
     const oldLot = oldItem?.lots.find(lot => lot.id === previous.lotId);
@@ -489,18 +390,7 @@ function applyGoodsReceipt(grn) {
     oldItem.lots = oldItem.lots.filter(lot => Number(lot.quantity) > 0);
     addMovement(state, {
       type: "GRN reversal", itemId: previous.itemId, storeId: previous.storeId, quantity: -Number(previous.quantity),
-<<<<<<< HEAD
       unitCost: Number(previous.unitCost), reference: `${grn.grnNo || grn.id} reversal`, date: today()
-=======
-      unitCost: Number(previous.unitCost), reference: `${grn.grnNo || grn.id} reversal`,
-      lotId: previous.lotId, lotNumber: previous.lotNumber,
-      lotAllocations: [{
-        lotId: previous.lotId, lotNumber: previous.lotNumber,
-        grnId: grn.id, storeId: previous.storeId,
-        quantity: Number(previous.quantity), unitCost: Number(previous.unitCost)
-      }],
-      date: today()
->>>>>>> 7249f9c (create real-estate inventory)
     });
     delete state.grnPostings[grn.id];
   }
@@ -513,7 +403,6 @@ function applyGoodsReceipt(grn) {
   const lotId = `LOT-${grn.id}`;
   item.lots.push({
     id: lotId, number: grn.lotNumber || grn.grnNo || grn.id, storeId: store.id, quantity, unitCost,
-<<<<<<< HEAD
     receivedDate, grnId: grn.id
   });
   state.grnPostings[grn.id] = {
@@ -523,22 +412,6 @@ function applyGoodsReceipt(grn) {
   addMovement(state, {
     type: "GRN receipt", itemId: item.id, storeId: store.id, quantity, unitCost,
     reference: grn.grnNo || grn.id, date: receivedDate
-=======
-    receivedQuantity: quantity, receivedDate, supplier,
-    grnId: grn.id, grnReference: grn.grnNo || grn.id,
-    expiryDate
-  });
-  state.grnPostings[grn.id] = {
-    itemId: item.id, storeId: store.id, lotId, quantity, unitCost,
-    lotNumber, receivedDate, supplier, expiryDate
-  };
-  addMovement(state, {
-    type: "GRN receipt", itemId: item.id, storeId: store.id, quantity, unitCost,
-    reference: grn.grnNo || grn.id, grnId: grn.id, lotId,
-    lotNumber, supplier,
-    lotAllocations: [{ lotId, lotNumber, grnId: grn.id, storeId: store.id, quantity, unitCost }],
-    date: receivedDate
->>>>>>> 7249f9c (create real-estate inventory)
   });
   state.rateHistory.unshift({
     id: makeId("RATE"), itemId: item.id, date: receivedDate,
@@ -551,21 +424,12 @@ function synchronizeReceipts() {
   const state = loadState();
   const receipts = readArray(`${PROCUREMENT_PREFIX}grn`);
   receipts.forEach(grn => {
-<<<<<<< HEAD
     if (!state.grnPostings[grn.id] && ["Accepted", "Partially Accepted"].includes(grn.status) && Number(grn.acceptedQty) > 0 && grn.itemCode && grn.storeId) {
-=======
-    if (!state.grnPostings[grn.id] &&
-        (grn.confirmed === true || grn.confirmed === undefined) &&
-        ["Accepted", "Partially Accepted"].includes(grn.status) &&
-        Number(grn.acceptedQty) > 0 && grn.itemCode && grn.storeId) {
->>>>>>> 7249f9c (create real-estate inventory)
       applyGoodsReceipt(grn);
     }
   });
 }
 
-<<<<<<< HEAD
-=======
 function inventoryStockSnapshot() {
   const state = loadState();
   return state.items.map(item => ({
@@ -587,7 +451,6 @@ function inventoryStockSnapshot() {
   }));
 }
 
->>>>>>> 7249f9c (create real-estate inventory)
 function quantityForItem(item) {
   return item.lots.reduce((sum, lot) => sum + Number(lot.quantity || 0), 0);
 }
@@ -645,8 +508,6 @@ function itemStockByStore(item, storeId) {
   return item.lots.filter(lot => lot.storeId === storeId).reduce((sum, lot) => sum + Number(lot.quantity || 0), 0);
 }
 
-<<<<<<< HEAD
-=======
 function compareLotPickOrder(a, b) {
   const expiryA = String(a.expiryDate || "");
   const expiryB = String(b.expiryDate || "");
@@ -656,7 +517,6 @@ function compareLotPickOrder(a, b) {
   return String(a.receivedDate || "").localeCompare(String(b.receivedDate || ""));
 }
 
->>>>>>> 7249f9c (create real-estate inventory)
 function stockCondition(item) {
   const quantity = quantityForItem(item);
   if (quantity <= Number(item.minStock || 0)) return ["Critical", "bad"];
@@ -702,7 +562,6 @@ function renderStores(state, canEdit) {
 function renderStock(state, roleId) {
   const rows = state.items.map(item => {
     const quantity = quantityForItem(item);
-<<<<<<< HEAD
     const byStore = state.stores.map(store => {
       const qty = itemStockByStore(item, store.id);
       return qty ? `<span class="inv-secondary">${escapeHTML(store.name)}: ${qty} ${escapeHTML(item.unit)}</span>` : "";
@@ -713,45 +572,8 @@ function renderStock(state, roleId) {
     return `<tr><td><span class="inv-primary-cell">${escapeHTML(item.code)}</span><span class="inv-secondary">${escapeHTML(item.name)} · ${escapeHTML(item.category)}</span></td><td>${quantity} ${escapeHTML(item.unit)}</td><td>${byStore || "—"}</td><td>${lots || "No available batch"}</td><td>${Number(item.reorderLevel || 0)} / ${Number(item.minStock || 0)} ${escapeHTML(item.unit)}</td><td>${money(itemRate)}</td><td>${money(stockValue(item, state.valuationMethod))}</td><td><span class="inv-pill ${tone}">${label}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-item="${escapeHTML(item.id)}">Edit item</button>` : ""}</td></tr>`;
   }).join("");
   const rateHistory = [...state.rateHistory].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8).map(rate => `<tr><td>${escapeHTML(rate.date)}</td><td>${escapeHTML(itemName(state, rate.itemId))}</td><td>${money(rate.unitCost)}</td><td>${escapeHTML(rate.source)}</td></tr>`).join("");
-  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batch lots</h2><p>Accepted GRNs add batches automatically; use Procurement → GRN to receive stock</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") && roleId !== "site_engineer" ? '<button class="inv-btn inv-btn-primary" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Record stock adjustment</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","On hand","Stock by store","Batch / lot and received date","Reorder / minimum","Valuation rate","Stock value","Alert",""], rows, "No catalog items.")}</section>
+  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batch lots</h2><p>Accepted GRNs add batches automatically; use Procurement → GRN to receive stock</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Record stock adjustment</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","On hand","Stock by store","Batch / lot and received date","Reorder / minimum","Valuation rate","Stock value","Alert",""], rows, "No catalog items.")}</section>
     <section class="inv-panel"><div class="inv-panel-head"><div><h2>Rate history</h2><p>Unit cost history captured from opening balances and accepted GRNs</p></div></div>${table(["Date","Item","Rate","Source"], rateHistory, "No rates recorded.")}</section>`;
-=======
-    const [label, tone] = stockCondition(item);
-    const stores = state.stores.filter(store => itemStockByStore(item, store.id) > 0);
-    const batchCount = item.lots.filter(lot => Number(lot.quantity) > 0).length;
-    const storeLabel = stores.length > 1 ? `${stores.length} stores` : stores[0]?.name || "—";
-    const status = label === "Reorder" ? "Low" : label;
-    const lowStock = quantity <= Number(item.reorderLevel || 0);
-    const createPR = lowStock && (permissions.can(roleId, "requisitions", "create") || permissions.can(roleId, "inventory", "create"));
-    return `<tr>
-      <td><span class="inv-primary-cell">${escapeHTML(item.code)}</span><span class="inv-secondary">${escapeHTML(item.name)}</span></td>
-      <td>${escapeHTML(item.category)}</td>
-      <td>${quantity} ${escapeHTML(item.unit)}</td>
-      <td>${escapeHTML(storeLabel)}</td>
-      <td>${batchCount}</td>
-      <td>${Number(item.reorderLevel || 0)} <span class="inv-secondary">Minimum ${Number(item.minStock || 0)} ${escapeHTML(item.unit)}</span></td>
-      <td>${money(stockValue(item, state.valuationMethod))}</td>
-      <td><span class="inv-pill ${tone}">${status}</span></td>
-      <td class="inv-asset-actions">
-        <div class="inv-asset-menu">
-          <button class="inv-menu-trigger" type="button" data-asset-menu aria-expanded="false" aria-label="Item actions">⋮</button>
-          <div class="inv-menu-dropdown" hidden>
-            <button type="button" data-view-stock="${escapeHTML(item.id)}">View details</button>
-            ${permissions.can(roleId, "inventory", "edit") ? `<button type="button" data-edit-item="${escapeHTML(item.id)}">Edit item</button>` : ""}
-            ${permissions.can(roleId, "inventory", "create") ? `
-              <button type="button" data-adjust-stock="${escapeHTML(item.id)}">Stock adjustment</button>
-              <button type="button" data-transfer-stock="${escapeHTML(item.id)}">Transfer stock</button>
-            ` : ""}
-            <button type="button" data-view-stock="${escapeHTML(item.id)}" data-stock-section="history">Stock history</button>
-            <button type="button" data-view-stock="${escapeHTML(item.id)}" data-stock-section="batches">Batch details</button>
-            ${createPR ? `<button type="button" data-reorder="${escapeHTML(item.id)}">Create PR</button>` : ""}
-          </div>
-        </div>
-      </td>
-    </tr>`;
-  }).join("");
-  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Item stock & batches</h2><p>Only confirmed GRNs add accepted stock, with valuation and batch history.</p></div><div class="inv-toolbar">${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn" data-create="item">Add item</button><button class="inv-btn" data-create="adjustment">Stock adjustment</button><button class="inv-btn" data-create="transfer">Transfer between sites</button>' : ""}${permissions.can(roleId, "inventory", "export") ? '<button class="inv-btn" data-export>Export CSV</button>' : ""}</div></div>${table(["Item","Category","On hand","Store","Batches","Reorder / minimum","Stock value","Status","Action"], rows, "No catalog items.")}</section>`;
->>>>>>> 7249f9c (create real-estate inventory)
 }
 
 function renderIssues(state, roleId) {
@@ -766,49 +588,9 @@ function renderIssues(state, roleId) {
 function renderAssets(state, roleId) {
   const rows = state.assets.map(asset => {
     const overdue = asset.maintenanceDue && asset.maintenanceDue < today();
-<<<<<<< HEAD
     return `<tr><td><span class="inv-primary-cell">${escapeHTML(asset.tag)}</span><span class="inv-secondary">${escapeHTML(asset.name)}</span></td><td>${escapeHTML(asset.category)}</td><td>${escapeHTML(storeName(state, asset.storeId))}</td><td>${escapeHTML(asset.assignedTo)}</td><td>${escapeHTML(asset.maintenanceDue || "Not scheduled")} ${overdue ? '<span class="inv-pill bad">Overdue</span>' : ""}</td><td><span class="inv-pill ${asset.status === "Maintenance due" || overdue ? "warn" : "ok"}">${escapeHTML(asset.status)}</span></td><td>${permissions.can(roleId, "inventory", "edit") ? `<button class="inv-btn inv-btn-sm" data-edit-asset="${escapeHTML(asset.id)}">Edit</button> <button class="inv-btn inv-btn-sm" data-maintain="${escapeHTML(asset.id)}">Log maintenance</button>` : ""}</td></tr>`;
   }).join("");
   return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Tools & equipment</h2><p>Track asset assignment and planned maintenance</p></div>${permissions.can(roleId, "inventory", "create") && roleId !== "site_engineer" ? '<button class="inv-btn inv-btn-primary" data-create="asset">Add asset</button>' : ""}</div>${table(["Asset tag","Asset","Category","Store","Assigned to","Maintenance due","Status",""], rows, "No assets registered.")}</section>`;
-=======
-    const purchaseCost = Number(asset.purchaseCost || 0);
-    const annualDepreciation = purchaseCost && asset.usefulLife
-      ? (purchaseCost - Number(asset.salvageValue || 0)) / Number(asset.usefulLife)
-      : 0;
-    const purchaseYear = asset.purchaseDate ? new Date(`${asset.purchaseDate}T00:00:00`).getFullYear() : new Date().getFullYear();
-    const elapsedYears = Math.max(0, new Date().getFullYear() - purchaseYear);
-    const bookValue = Math.max(Number(asset.salvageValue || 0), purchaseCost - (annualDepreciation * elapsedYears));
-    const statusTone = asset.status === "Available" ? "ok" : asset.status === "Under Maintenance" || overdue ? "warn" : "info";
-    return `<tr>
-      <td><span class="inv-primary-cell">${escapeHTML(asset.tag)}</span><span class="inv-secondary">S/N ${escapeHTML(asset.serialNumber || "—")}</span></td>
-      <td><span class="inv-primary-cell">${escapeHTML(asset.name)}</span><span class="inv-secondary">${escapeHTML(asset.category)}</span></td>
-      <td>${escapeHTML(asset.location || storeName(state, asset.storeId))}</td>
-      <td>${escapeHTML(asset.assignedEmployee || asset.assignedTo || "—")}<span class="inv-secondary">${escapeHTML(asset.assignedTo || "")}</span></td>
-      <td>${escapeHTML(asset.condition || "Good")}</td>
-      <td><span class="inv-pill ${statusTone}">${escapeHTML(asset.status || "Available")}</span></td>
-      <td>${escapeHTML(asset.maintenanceDue || "Not scheduled")} ${overdue ? '<span class="inv-pill bad">Overdue</span>' : ""}</td>
-      <td>${money(purchaseCost)}<span class="inv-secondary">Book value ${money(bookValue)}</span></td>
-      <td class="inv-asset-actions">
-        <div class="inv-asset-menu">
-          <button class="inv-menu-trigger" type="button" data-asset-menu aria-expanded="false" aria-label="Asset actions">⋮</button>
-          <div class="inv-menu-dropdown" hidden>
-            <button type="button" data-view-asset="${escapeHTML(asset.id)}">View details</button>
-            ${permissions.can(roleId, "inventory", "edit") ? `
-              <button type="button" data-edit-asset="${escapeHTML(asset.id)}">Edit asset</button>
-              <button type="button" data-assign-asset="${escapeHTML(asset.id)}">Assign / return</button>
-              <button type="button" data-transfer-asset="${escapeHTML(asset.id)}">Transfer</button>
-              <button type="button" data-maintain="${escapeHTML(asset.id)}">Maintenance</button>
-            ` : ""}
-          </div>
-        </div>
-      </td>
-    </tr>`;
-  }).join("");
-  return `<section class="inv-panel"><div class="inv-panel-head"><div><h2>Asset register</h2><p>Track equipment and property assets, custody, location, condition, service and book value</p></div>${permissions.can(roleId, "inventory", "create") ? '<button class="inv-btn inv-btn-primary" data-create="asset">Add asset</button>' : ""}</div>
-    ${table(["Asset tag / serial","Asset","Location","Assigned employee / project","Condition","Status","Next service","Purchase / book value","Actions"], rows, "No assets registered.")}
-    <dialog class="inv-dialog inv-asset-detail-dialog" data-asset-detail><div class="inv-asset-detail"><div class="inv-dialog-head"><div><span class="inv-eyebrow">ASSET DETAILS</span><h2 data-asset-detail-title></h2></div><button type="button" class="inv-close" data-close-asset-detail aria-label="Close">×</button></div><div data-asset-detail-content></div></div></dialog>
-  </section>`;
->>>>>>> 7249f9c (create real-estate inventory)
 }
 
 function renderAnalytics(state) {
@@ -1119,7 +901,7 @@ export async function initInventoryModule(container, roleId, user = {}) {
       ? state.stores.find(store => store.id === record.lots.find(lot => Number(lot.quantity) > 0)?.storeId)
       : null;
     const defaults = kind === "issue"
-      ? { issueDate: today(), requestedBy: user?.name || "Storekeeper", wastageQty: 0, ...(prefill || {}) }
+      ? { issueDate: today(), requestedBy: user?.name || "Storekeeper", wastageQty: 0 }
       : kind === "adjustment" ? { direction: "Decrease", quantity: 1, unitCost: 0, date: today() }
       : kind === "store" ? { status: "Active" }
       : kind === "asset" ? {
@@ -1779,27 +1561,6 @@ export async function initInventoryModule(container, roleId, user = {}) {
   }
 
   render();
-  try {
-    const rawIssuePrefill = localStorage.getItem("estatepro_boq_issue_prefill");
-    if (rawIssuePrefill) {
-      localStorage.removeItem("estatepro_boq_issue_prefill");
-      const prefill = JSON.parse(rawIssuePrefill);
-      if (prefill && typeof prefill === "object" && permissions.can(roleId, "inventory", "create")) {
-        const st = loadState();
-        const matchedItem = st.items.find(item => String(item.code || "").toLowerCase() === String(prefill.itemCode || "").toLowerCase());
-        const matchedStore = st.stores.find(store => String(store.project || "").toLowerCase() === String(prefill.issueTo || "").toLowerCase()) || st.stores[0];
-        activeTab = "issues";
-        render();
-        openForm("issue", null, {
-          ...prefill,
-          itemId: matchedItem?.id || "",
-          storeId: matchedStore?.id || ""
-        });
-      }
-    }
-  } catch (error) {
-    console.warn("Could not load BOQ issue prefill:", error);
-  }
   const onStorage = event => {
     if (![STATE_KEY, `${PROCUREMENT_PREFIX}grn`].includes(event.key)) return;
     if (event.key === `${PROCUREMENT_PREFIX}grn`) {

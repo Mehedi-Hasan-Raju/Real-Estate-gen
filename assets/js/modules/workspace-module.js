@@ -1,7 +1,8 @@
 import { permissions } from "../core/permissions.js";
 import {
   createBooking,
-  ensureFinanceDemoData
+  ensureFinanceDemoData,
+  postCustomerReceipt
 } from "../../../finance/accounting.js";
 
 const KEY_PREFIX = "estatepro_workspace_";
@@ -90,6 +91,13 @@ const CONFIG = {
       {bookingRef:"BK-26031",customer:"Nusrat Jahan",phone:"01700000001",project:"Lakeview Residence",unit:"A-5B",area:1450,price:12500000,bookingDate:"2026-12-01",salesPerson:"R. Hossain",status:"Booked"},
       {bookingRef:"BK-26032",customer:"Fahim Chowdhury",phone:"01700000002",project:"Green Heights",unit:"B-8A",area:1620,price:14800000,bookingDate:"2026-12-04",salesPerson:"S. Akter",status:"Reserved"}
     ]
+  },
+  "sales-units": { title:"Unit Inventory", subtitle:"Manage sellable units, availability and booking locks.", collection:"salesUnits", fields:[["project","Project","text",true],["tower","Tower","text"],["floor","Floor","text"],["unit","Unit","text",true],["area","Size (sq ft)","number",true],["facing","Facing","text"],["basePrice","Base price (BDT)","number",true],["status","Unit status","select:Available|Locked|Booked|Sold|Handed Over",true]], samples:[{project:"Lakeview Residence",tower:"A",floor:"5",unit:"A-5B",area:1450,facing:"South",basePrice:12500000,status:"Available"},{project:"Green Heights",tower:"B",floor:"8",unit:"B-8A",area:1620,facing:"East",basePrice:14800000,status:"Available"}] },
+  "sales-pricing": { title:"Price Book & Discounts", subtitle:"Set unit price plans and track discounts that need approval.", collection:"salesPricing", fields:[["plan","Price plan","text",true],["project","Project","text",true],["unit","Unit / type","text"],["validFrom","Valid from","date"],["validTo","Valid to","date"],["basePrice","Base price (BDT)","number",true],["discount","Discount (BDT)","number"],["approval","Discount approval","select:Not Required|Pending|Approved|Rejected",true]], samples:[{plan:"Winter 2026",project:"Lakeview Residence",unit:"A-5B",validFrom:"2026-12-01",validTo:"2027-01-31",basePrice:12500000,discount:0,approval:"Not Required"}] },
+  "sales-installments": { title:"Installment Plans", subtitle:"Create payment plan templates and schedules per booking.", collection:"salesInstallments", fields:[["bookingRef","Booking reference","text",true],["customer","Customer","text",true],["project","Project","text",true],["unit","Unit","text",true],["installment","Installment","text",true],["dueDate","Due date","date",true],["amount","Amount (BDT)","number",true],["trigger","Schedule basis","select:Down Payment|Quarterly|Milestone",true],["status","Status","select:Scheduled|Due|Paid|Overdue",true]], samples:[{bookingRef:"BK-26031",customer:"Nusrat Jahan",project:"Lakeview Residence",unit:"A-5B",installment:"Booking payment",dueDate:"2026-12-01",amount:1250000,trigger:"Down Payment",status:"Due"},{bookingRef:"BK-26031",customer:"Nusrat Jahan",project:"Lakeview Residence",unit:"A-5B",installment:"Structure milestone",dueDate:"2027-06-01",amount:2500000,trigger:"Milestone",status:"Scheduled"}] },
+  "sales-receipts": { title:"Receipts & Collections", subtitle:"Record installment receipts and review customer balances in Accounts Receivable.", collection:"salesReceipts", fields:[["receiptRef","Receipt reference","text",true],["bookingRef","Booking reference","text",true],["customer","Customer","text",true],["installment","Installment","text",true],["date","Payment date","date",true],["amount","Amount (BDT)","number",true],["mode","Payment mode","select:Bank Transfer|Cheque|Cash|Card|Online",true],["bankRef","Bank reference","text"],["posting","AR posting status","select:Pending|Posted|Failed|Duplicate",true]], samples:[{receiptRef:"RCPT-DEMO-01",bookingRef:"BK-26031",customer:"Nusrat Jahan",installment:"Booking payment",date:"2026-12-01",amount:1250000,mode:"Bank Transfer",bankRef:"DEMO-REF-01",posting:"Pending"}] },
+  "sales-documents": { title:"Customer Documents", subtitle:"Track customer document references held in the shared Document Vault.", collection:"salesDocuments", fields:[["customer","Customer","text",true],["bookingRef","Booking reference","text"],["documentType","Document type","select:NID|Photo|Nominee|Agreement|Receipt|Other",true],["vaultRef","Vault document ID","text",true],["access","Access","select:Restricted|Sales and Accounts|Customer",true],["status","Status","select:Requested|Uploaded to Vault|Verified|Expired",true]], samples:[{customer:"Nusrat Jahan",bookingRef:"BK-26031",documentType:"Agreement",vaultRef:"VAULT-DEMO-001",access:"Restricted",status:"Uploaded to Vault"}] },
+  "sales-handover": { title:"Handover Checklist", subtitle:"Track inspection and completion requirements before approval and unit handover.", collection:"salesHandover", fields:[["bookingRef","Booking reference","text",true],["customer","Customer","text",true],["project","Project","text",true],["unit","Unit","text",true],["inspection","Inspection","select:Pending|Passed|Needs Work",true],["snagList","Snag list","select:Open|Resolved|None",true],["certificate","Completion certificate","select:Pending|Attached to Vault|Verified",true],["approval","Handover approval","select:Pending|Approved|Rejected",true],["status","Handover status","select:Not Ready|Ready for Approval|Approved|Handed Over",true]], samples:[{bookingRef:"BK-26031",customer:"Nusrat Jahan",project:"Lakeview Residence",unit:"A-5B",inspection:"Pending",snagList:"Open",certificate:"Pending",approval:"Pending",status:"Not Ready"}] }
   }
 };
 
@@ -112,7 +120,12 @@ function readRows(id, config) {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY_PREFIX + id) || "null");
-    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(saved)) {
+      if (saved.length || !(config.samples || []).length) return saved;
+      const seeded=(config.samples||[]).map((row,i)=>({id:`${id.toUpperCase()}-${i+1}`,...row,createdAt:new Date().toISOString()}));
+      localStorage.setItem(KEY_PREFIX + id, JSON.stringify(seeded));
+      return seeded;
+    }
   } catch {}
   const seeded = (config.samples || []).map((row,i)=>({id:`${id.toUpperCase()}-${i+1}`,...row,createdAt:new Date().toISOString()}));
   localStorage.setItem(KEY_PREFIX + id, JSON.stringify(seeded));
@@ -129,6 +142,16 @@ export async function initWorkspaceModule(container, roleId, user, moduleId) {
     rows
       .filter(row => ["Booked", "Confirmed"].includes(row.status))
       .forEach(createBooking);
+  }
+  if (moduleId === "sales-units") {
+    const bookings=readRows("sales-bookings",CONFIG["sales-bookings"]);
+    const locked=readRows("sales-units",CONFIG["sales-units"]);
+    let changed=false;
+    bookings.filter(row=>["Reserved","Booked","Confirmed"].includes(row.status)).forEach(booking=>{
+      const unit=locked.find(row=>row.project===booking.project&&row.unit===booking.unit);
+      if(unit&&unit.status==="Available") {unit.status=booking.status==="Reserved"?"Locked":"Booked";unit.bookingRef=booking.bookingRef;changed=true;}
+    });
+    if(changed) writeRows("sales-units",locked);
   }
   const can = action => permissions.can(roleId,moduleId,action==="delete"?"edit":action);
   const currencyFields = new Set(["budget","price","unitCost"]);
@@ -171,9 +194,11 @@ export async function initWorkspaceModule(container, roleId, user, moduleId) {
       if(key==="progress") return `<td><div class="ws-progress"><span style="width:${Math.max(0,Math.min(100,Number(value)||0))}%"></span></div><small>${esc(value)}%</small></td>`;
       return `<td>${esc(value)}</td>`;
     }).join("")}<td class="ws-actions">${(!config.report&&can("edit"))?`<button class="ws-icon-btn" data-edit="${esc(row.id)}" title="Edit" aria-label="Edit record">✎</button>`:""}${(!config.report&&can("delete"))?`<button class="ws-icon-btn danger" data-delete="${esc(row.id)}" title="Delete" aria-label="Delete record">⌫</button>`:""}<button class="ws-icon-btn" data-view="${esc(row.id)}" title="View details" aria-label="View details">↗</button></td></tr>`).join("");
+    const salesLinks = [["sales-units","Units","sales/units.html"],["sales-pricing","Price book","sales/pricing.html"],["sales-bookings","Bookings","sales/sales-bookings/sales-bookings.html"],["sales-installments","Installments","sales/installments.html"],["sales-receipts","Collections","sales/receipts.html"],["sales-documents","Customer documents","sales/customer-documents.html"],["sales-handover","Handover","sales/handover.html"],["customers","CRM customers","crm/customers.html"],["projects","Projects","projects/project-management/project-management.html"],["accounts-receivable","Accounts Receivable","finance/accounts-receivable.html"],["approvals","Approval workflows","administration/approvals.html"],["documents","Document Vault","administration/documents.html"]];
+    const salesNav = moduleId.startsWith("sales-") ? `<nav class="ws-report-links" aria-label="Sales workflows">${salesLinks.map(([id,label,path])=>`<a href="${moduleId==="sales-bookings"?"../../":"../"}${path}"${id===moduleId?' aria-current="page"':''}>${esc(label)}</a>`).join("")}</nav>` : "";
     container.innerHTML = `<section class="ws-page">
       <header class="ws-header"><div><span class="ws-eyebrow">REAL ESTATE ERP / ${esc(config.title.toUpperCase())}</span><h1>${esc(config.title)}</h1><p>${esc(config.subtitle)}</p></div><div class="ws-toolbar">${can("export")?'<button class="ws-btn ws-btn-light" data-export>⇩ Export CSV</button>':""}${can("create")&&!config.report?'<button class="ws-btn ws-btn-primary" data-create>＋ Add new</button>':""}</div></header>
-      <div class="ws-stats">${metricMarkup}</div>
+      ${salesNav}<div class="ws-stats">${metricMarkup}</div>
       ${config.report?renderReports(rows):""}
       <section class="ws-panel"><div class="ws-panel-head"><div><h2>${config.report?"Report data":"Records"}</h2><p>${filtered.length} record(s) shown</p></div><div class="ws-filters"><input class="ws-input" data-search placeholder="Search records..." aria-label="Search records"><select class="ws-input" data-status aria-label="Filter by status"><option value="">All statuses</option>${[...new Set(rows.map(x=>x.status).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join("")}</select></div></div>
       <div class="ws-table-wrap"><table class="ws-table"><thead><tr>${headers}<th>Actions</th></tr></thead><tbody>${body||`<tr><td colspan="${config.fields.length+1}" class="ws-empty">No records found. ${can("create")?"Add a record to get started.":""}</td></tr>`}</tbody></table></div></section>
@@ -229,14 +254,45 @@ export async function initWorkspaceModule(container, roleId, user, moduleId) {
         }
         const editId=form.dataset.editId;
         const previous=rows.find(row=>row.id===editId);
+        if(moduleId==="sales-handover"&&["Approved","Handed Over"].includes(data.status)) {
+          if(data.inspection!=="Passed"||!["Resolved","None"].includes(data.snagList)||data.certificate!=="Verified") throw new Error("Complete and verify the inspection, snag list and completion certificate before approval.");
+          const installments=readRows("sales-installments",CONFIG["sales-installments"]).filter(item=>item.bookingRef===data.bookingRef);
+          if(!installments.length||installments.some(item=>item.status!=="Paid")) throw new Error("All installment records must be paid before handover approval.");
+        }
+        if(moduleId==="sales-handover"&&data.status==="Handed Over"&&data.approval!=="Approved") throw new Error("Handover requires an approved checklist.");
+        if(moduleId==="sales-receipts"&&data.posting==="Posted") {
+          ensureFinanceDemoData();
+          postCustomerReceipt({reference:data.receiptRef,bookingRef:data.bookingRef,customer:data.customer,amount:data.amount,date:data.date,mode:data.mode,bankReference:data.bankRef,source:"Sales Phase 8 Receipt"});
+        }
         if(moduleId==="sales-bookings"&&previous&&["Booked","Confirmed"].includes(previous.status)&&!["Booked","Confirmed"].includes(data.status)) {
           throw new Error("Reverse the booking's finance entries before changing a booked sale to a non-booked status.");
         }
         const nextRecord=editId
           ? {...previous,...data,updatedAt:new Date().toISOString()}
           : {id:makeId(),...data,createdAt:new Date().toISOString()};
+        if(moduleId==="sales-bookings") {
+          const unitConfig=CONFIG["sales-units"], units=readRows("sales-units",unitConfig);
+          const match=units.find(unit=>unit.project===data.project&&unit.unit===data.unit);
+          if(match&&["Reserved","Booked","Confirmed"].includes(data.status)) {
+            if(match.status!=="Available"&&previous?.status!==data.status) throw new Error("This unit is not available to reserve.");
+          }
+        }
+        if(moduleId==="sales-handover"&&data.status==="Handed Over") {
+          const units=readRows("sales-units",CONFIG["sales-units"]);
+          writeRows("sales-units",units.map(unit=>unit.project===data.project&&unit.unit===data.unit?{...unit,status:"Handed Over"}:unit));
+        }
         if(moduleId==="sales-bookings"&&["Booked","Confirmed"].includes(data.status)) {
           createBooking(nextRecord);
+        }
+        if(moduleId==="sales-bookings") {
+          const units=readRows("sales-units",CONFIG["sales-units"]);
+          const moved=previous&&(previous.project!==data.project||previous.unit!==data.unit);
+          const nextUnits=units.map(unit=>{
+            if(previous&&unit.project===previous.project&&unit.unit===previous.unit&&unit.bookingRef===previous.bookingRef&&(data.status==="Cancelled"||moved)) return {...unit,status:"Available",bookingRef:""};
+            if(unit.project===data.project&&unit.unit===data.unit&&["Reserved","Booked","Confirmed"].includes(data.status)) return {...unit,status:data.status==="Reserved"?"Locked":"Booked",bookingRef:data.bookingRef};
+            return unit;
+          });
+          writeRows("sales-units",nextUnits);
         }
         const next=editId?rows.map(r=>r.id===editId?nextRecord:r):[nextRecord,...rows];
         writeRows(moduleId,next); dialog.close(); render();

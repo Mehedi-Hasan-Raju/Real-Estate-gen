@@ -256,11 +256,7 @@ const renderModal = (mode = 'add', role = null) => {
             MODULES.map(module => [
                 module,
                 Object.fromEntries(
-<<<<<<< HEAD
                     ACTION_LIST.map(([, action]) => [action, permissions.can(role?.id, module, action)])
-=======
-                    ACTION_LIST.map(([, action]) => [action, false])
->>>>>>> 7249f9c (create real-estate inventory)
                 )
             ])
         );
@@ -330,11 +326,7 @@ const renderModal = (mode = 'add', role = null) => {
                             type="text"
                             maxlength="60"
                             placeholder="Enter role name"
-<<<<<<< HEAD
                             value="${escapeHTML(role?.label || role?.name || '')}"
-=======
-                            value="${escapeHTML(role?.name || '')}"
->>>>>>> 7249f9c (create real-estate inventory)
                             required
                         >
                     </div>
@@ -392,11 +384,7 @@ const renderModal = (mode = 'add', role = null) => {
 const readModalPermissions = form => {
     const result = {};
 
-<<<<<<< HEAD
     MODULES.forEach(module => {
-=======
-    MODULES.forEach(([, module]) => {
->>>>>>> 7249f9c (create real-estate inventory)
         result[module] = {};
 
         ACTION_LIST.forEach(([, action]) => {
@@ -490,63 +478,46 @@ const handleSubmit = event => {
     const roleId = String(formData.get('roleId') || '');
 
     const rolePermissions = readModalPermissions(form);
+    let targetRoleId = roleId;
 
-<<<<<<< HEAD
     if (roleId) {
-        const updated = roleId === 'admin'
-            ? true
-            : permissions.updateRole(roleId, { label: name, description });
+        const updated = permissions.updateRole(roleId, {
+            label: name,
+            description,
+        });
+
         if (!updated) {
             notify('Unable to update role.', 'error');
             return;
         }
-        MODULES.forEach(module => {
-            ACTION_LIST.forEach(([, action]) => {
-                permissions.setPermission(roleId, module, action, Boolean(rolePermissions[module]?.[action]));
-            });
-        });
-        permissions.save();
     } else {
-        const newId = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-        const created = permissions.addRole({ id: newId, label: name });
+        const created = permissions.addRole({
+            id: name,
+            label: name,
+            description,
+        });
+
         if (!created) {
-            notify('A role with that name already exists or is invalid.', 'error');
+            notify('Unable to create role. Check the name and try again.', 'error');
             return;
         }
-        MODULES.forEach(module => {
-            ACTION_LIST.forEach(([, action]) => {
-                permissions.setPermission(created.id, module, action, Boolean(rolePermissions[module]?.[action]));
-            });
-        });
-        permissions.save();
-        activeRoleId = created.id;
-=======
-    let result;
 
-    if (roleId) {
-        result = permissions.updateRole(roleId, {
-            name,
-            description,
-            permissions: rolePermissions
-        });
-    } else {
-        result = permissions.addRole({
-            name,
-            description,
-            permissions: rolePermissions
-        });
+        targetRoleId = created.id;
     }
 
-    if (!result.success) {
-        notify(result.message || 'Unable to save role.', 'error');
-        return;
-    }
+    MODULES.forEach(module => {
+        ACTION_LIST.forEach(([, action]) => {
+            permissions.setPermission(
+                targetRoleId,
+                module,
+                action,
+                rolePermissions[module]?.[action] === true
+            );
+        });
+    });
 
-    if (!roleId) {
-        activeRoleId = result.role.id;
->>>>>>> 7249f9c (create real-estate inventory)
-    }
-
+    activeRoleId = targetRoleId;
+    permissions.save();
     permissions.setRole(activeRoleId);
 
     notify(roleId ? 'Role updated successfully.' : 'New role created.');

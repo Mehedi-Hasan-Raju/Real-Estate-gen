@@ -30,11 +30,7 @@ export class AuthService {
     return this.getSession()?.user || null;
   }
 
-<<<<<<< HEAD
-  login({ name, roleId, contractorId = "" }) {
-=======
   login({ name, roleId }) {
->>>>>>> 7249f9c (create real-estate inventory)
     const cleanName = String(name || "").trim();
     const role = ROLES.find(item => item.id === roleId);
 
@@ -52,10 +48,6 @@ export class AuthService {
       roleId: role.id,
       role: role.id,
       email: "",
-<<<<<<< HEAD
-      ...(role.id === "contractor" && contractorId ? { contractorId } : {}),
-=======
->>>>>>> 7249f9c (create real-estate inventory)
       loginAt: new Date().toISOString()
     };
 

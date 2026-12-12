@@ -34,7 +34,7 @@
     border: 0;
     background: var(--green-grad);
     color: white;
-    border-radius: 9px;
+    border-radius: 0;
     padding: 12px 18px;
     cursor: pointer;
     font-weight: 700;
@@ -64,7 +64,7 @@
 .dv-stats article {
     background: white;
     border: 1px solid #e8ebf1;
-    border-radius: 12px;
+    border-radius: 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -89,7 +89,7 @@
 .dv-toolbar select {
     background: white;
     border: 1px solid #e1e5ed;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 12px;
 }
 
@@ -104,7 +104,7 @@
 .dv-table-wrap {
     background: white;
     border: 1px solid #e8ebf1;
-    border-radius: 12px;
+    border-radius: 0;
     overflow-x: auto;
 }
 
@@ -145,7 +145,7 @@
     padding: 7px 10px;
     border: 1px solid #e0e5ed;
     background: white;
-    border-radius: 6px;
+    border-radius: 0;
     cursor: pointer;
 }
 
@@ -171,7 +171,7 @@
     overflow-y: auto;
     background: white;
     padding: 26px;
-    border-radius: 14px;
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -190,7 +190,7 @@
 .dv-modal select {
     padding: 11px;
     border: 1px solid #dce2eb;
-    border-radius: 7px;
+    border-radius: 0;
     width: 100%;
 }
 
@@ -202,7 +202,7 @@
     padding: 12px;
     min-width: 0;
     border: 1px solid #dce2eb;
-    border-radius: 7px;
+    border-radius: 0;
 }
 
 .dv-role-list legend {
@@ -216,7 +216,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px;
-    border-radius: 6px;
+    border-radius: 0;
     background: #f7f8fb;
     cursor: pointer;
 }
@@ -225,7 +225,7 @@
     width: auto;
     margin: 0;
     padding: 0;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .dv-modal small,
@@ -254,7 +254,7 @@
     gap: 10px;
     padding: 12px;
     border: 1px solid #e8ebf1;
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .dv-version-item small {
@@ -272,7 +272,7 @@
     background: white;
     border: 1px solid #e8ebf1;
     padding: 25px;
-    border-radius: 10px;
+    border-radius: 0;
     color: #b42318;
 }
 

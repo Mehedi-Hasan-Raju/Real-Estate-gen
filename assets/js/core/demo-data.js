@@ -43,8 +43,7 @@ const AMOUNT_FIELDS = /^(amount|price|rate|budget|budgetAmount|estimatedAmount|s
 const EMAIL_FIELDS = /email/i;
 const PHONE_FIELDS = /phone/i;
 const SEED_MARKER = "estatepro_all_module_demo_data_v2";
-<<<<<<< HEAD
-const TEAM_SEED_MARKER = "estatepro_team_engineers_seed_v1";
+const TEAM_SEED_MARKER = "estatepro_team_engineers_seed_v2";
 
 const SEEDED_TEAM_MEMBERS = [
   { id: "member_001", name: "Mehedi Hasan", email: "mehedi@realestate.com", roleId: "admin", role: "Admin", branchId: "branch_dhaka", status: "Active" },
@@ -64,10 +63,13 @@ const SEEDED_TEAM_MEMBERS = [
 
 function ensureTeamSeeds() {
   if (localStorage.getItem(TEAM_SEED_MARKER)) return;
-  const team = readRows("saas-team");
+  const savedTeam = readRows("saas-team");
+  const team = savedTeam.filter(member =>
+    !(member?.demoSeed && /^DEMO-saasteam-\d+$/.test(String(member.id)) && !member.roleId)
+  );
   const existingIds = new Set(team.map(item => item?.id).filter(Boolean));
   const existingRoles = new Set(team.map(item => item?.roleId).filter(Boolean));
-  let changed = false;
+  let changed = team.length !== savedTeam.length;
   SEEDED_TEAM_MEMBERS.forEach(member => {
     if (!existingIds.has(member.id) && !existingRoles.has(member.roleId)) {
       team.push({ ...member, createdAt: new Date().toISOString() });
@@ -79,19 +81,24 @@ function ensureTeamSeeds() {
   if (changed || !localStorage.getItem("saas-team")) {
     localStorage.setItem("saas-team", JSON.stringify(team));
   }
-  const branches = readRows("saas-branches");
+  const savedBranches = readRows("saas-branches");
+  const branches = savedBranches.filter(branch =>
+    !(branch?.demoSeed && /^DEMO-saasbranches-\d+$/.test(String(branch.id)))
+  );
+  let branchesChanged = branches.length !== savedBranches.length;
   if (!branches.some(item => item?.id === "branch_dhaka")) {
     branches.unshift(
       { id: "branch_dhaka", name: "Dhaka HQ", code: "BR-DHK", location: "Dhaka", manager: "Mehedi Hasan", status: "Active" },
       { id: "branch_chattogram", name: "Chattogram Branch", code: "BR-CTG", location: "Chattogram", manager: "Nusrat Jahan", status: "Active" },
       { id: "branch_sylhet", name: "Sylhet Branch", code: "BR-SYL", location: "Sylhet", manager: "Arif Chowdhury", status: "Active" }
     );
+    branchesChanged = true;
+  }
+  if (branchesChanged || !localStorage.getItem("saas-branches")) {
     localStorage.setItem("saas-branches", JSON.stringify(branches));
   }
   localStorage.setItem(TEAM_SEED_MARKER, "seeded");
 }
-=======
->>>>>>> 7249f9c (create real-estate inventory)
 
 function readRows(key) {
   const raw = localStorage.getItem(key);
@@ -134,6 +141,8 @@ function ensurePayrollOverviewSample() {
 export function ensureDemoData(minimum = 7) {
   if (!localStorage.getItem(SEED_MARKER)) {
     Object.entries(COLLECTIONS).forEach(([key, template]) => {
+      if (key === "saas-team" || key === "saas-branches") return;
+
       const rows = readRows(key);
       const seen = new Set(rows.map(row => row?.id).filter(Boolean));
       let sequence = 1;
@@ -149,9 +158,6 @@ export function ensureDemoData(minimum = 7) {
     });
     localStorage.setItem(SEED_MARKER, "seeded");
   }
-<<<<<<< HEAD
   ensureTeamSeeds();
-=======
->>>>>>> 7249f9c (create real-estate inventory)
   ensurePayrollOverviewSample();
 }

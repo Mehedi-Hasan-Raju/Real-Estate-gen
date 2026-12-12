@@ -4,14 +4,14 @@
 .approval-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--gold-dark,#9A7F4F);margin-bottom:8px}
 .approval-page-header h1{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:27px;line-height:1.25;margin:0 0 7px;font-weight:800}
 .approval-page-header p,.approval-table-heading p,.approval-level-header p{margin:0;color:var(--muted,#64748B);font-size:13px}
-.approval-btn{border:1px solid var(--border,#E2E8F0);border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.approval-btn{border:1px solid var(--border,#E2E8F0);border-radius:0;padding:10px 15px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
 .approval-btn-primary{background:var(--navy,#111827);color:#fff;border-color:var(--navy,#111827)}
 .approval-btn-primary:hover{background:var(--slate,#1E293B);transform:translateY(-1px)}
 .approval-btn-secondary{background:#fff;color:var(--text,#0F172A)}
 .approval-btn-secondary:hover{border-color:var(--gold,#C5A46D)}
 .approval-plus{font-size:16px;margin-right:5px}
 .approval-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:25px}
-.approval-stat-card{background:var(--card,#FFFFFF);border:1px solid var(--border-strong,#D9DEE8);border-radius:13px;padding:17px 18px;box-shadow:0 2px 6px rgba(11,18,32,.08),0 16px 40px rgba(11,18,32,.10);transition:transform .25s ease,box-shadow .25s ease}
+.approval-stat-card{background:var(--card,#FFFFFF);border:1px solid var(--border-strong,#D9DEE8);border-radius:0;padding:17px 18px;box-shadow:0 2px 6px rgba(11,18,32,.08),0 16px 40px rgba(11,18,32,.10);transition:transform .25s ease,box-shadow .25s ease}
 .approval-stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(11,18,32,.10),0 18px 44px rgba(11,18,32,.12)}
 .approval-stat-label,.approval-stat-note{display:block;color:var(--muted,#64748B);font-size:11px}
 .approval-stat-card strong{display:block;font-size:27px;line-height:1.5;font-weight:800;color:var(--navy-deep,#0B1220)}
@@ -20,11 +20,11 @@
 .approval-tab{background:none;border:0;border-bottom:2px solid transparent;padding:0 2px 12px;color:var(--muted,#64748B);font-weight:700;font-size:12px;cursor:pointer}
 .approval-tab.is-active{color:var(--navy,#111827);border-color:var(--gold,#C5A46D)}
 .approval-toolbar{display:flex;gap:10px;margin-bottom:15px}
-.approval-search{display:flex;align-items:center;gap:9px;flex:1;max-width:390px;border:1px solid var(--border,#E2E8F0);background:#fff;border-radius:9px;padding:0 12px}
+.approval-search{display:flex;align-items:center;gap:9px;flex:1;max-width:390px;border:1px solid var(--border,#E2E8F0);background:#fff;border-radius:0;padding:0 12px}
 .approval-search span{font-size:20px;color:var(--muted,#64748B)}
 .approval-search input{border:0!important;outline:0!important;box-shadow:none!important;width:100%;min-width:0;padding:10px 0;font-size:12px}
-.approval-select{min-width:155px;border:1px solid var(--border,#E2E8F0);border-radius:9px;padding:9px 11px;background:#fff;color:var(--text,#0F172A);font-size:12px}
-.approval-table-card{background:var(--card,#FFFFFF);border:1px solid var(--border-strong,#D9DEE8);border-radius:13px;overflow:hidden;box-shadow:0 2px 6px rgba(11,18,32,.08),0 16px 40px rgba(11,18,32,.10)}
+.approval-select{min-width:155px;border:1px solid var(--border,#E2E8F0);border-radius:0;padding:9px 11px;background:#fff;color:var(--text,#0F172A);font-size:12px}
+.approval-table-card{background:var(--card,#FFFFFF);border:1px solid var(--border-strong,#D9DEE8);border-radius:0;overflow:hidden;box-shadow:0 2px 6px rgba(11,18,32,.08),0 16px 40px rgba(11,18,32,.10)}
 .approval-table-heading{padding:17px 19px;border-bottom:1px solid var(--border,#E2E8F0)}
 .approval-table-heading h3,.approval-level-header h3{font-size:14px;margin:0 0 5px;font-weight:800}
 .approval-table-wrap{overflow-x:auto}
@@ -36,41 +36,35 @@
 .approval-description,.approval-muted{display:block;color:var(--muted,#64748B);font-size:10px;margin-top:4px;line-height:1.5}
 .approval-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:250px}
 .approval-chain-step{font-size:10px;font-weight:700;color:var(--slate,#1E293B);background:var(--navy-tint,#EDF0F5);border-radius:5px;padding:4px 6px}
-<<<<<<< HEAD
-=======
 .approval-chain-step strong,.approval-chain-step small{display:block}
 .approval-chain-step small{font-size:9px;font-weight:500;color:var(--muted,#64748B);margin-top:2px}
->>>>>>> 7249f9c (create real-estate inventory)
 .approval-chain-arrow{color:var(--gold-dark,#9A7F4F);font-weight:800}
 .approval-condition{display:block;font-weight:700}
-.approval-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}
+.approval-status{display:inline-block;border-radius:0;padding:5px 9px;font-size:10px;font-weight:800}
 .approval-status.is-active{background:var(--status-active-bg);border:1px solid var(--status-active-border);color:var(--status-active-text)}
 .approval-status.is-inactive{background:var(--status-inactive-bg);border:1px solid var(--status-inactive-border);color:var(--status-inactive-text)}
 .approval-actions{display:flex;flex-wrap:wrap;gap:5px;min-width:155px}
-.approval-icon-btn{background:#fff;border:1px solid var(--border,#E2E8F0);border-radius:6px;padding:5px 7px;font-size:10px;cursor:pointer;color:var(--navy,#111827)}
+.approval-icon-btn{background:#fff;border:1px solid var(--border,#E2E8F0);border-radius:0;padding:5px 7px;font-size:10px;cursor:pointer;color:var(--navy,#111827)}
 .approval-icon-btn:hover{border-color:var(--gold,#C5A46D)}
 .approval-icon-btn.is-danger{color:var(--gold-dark,#9A7F4F)}
 .approval-empty{text-align:center!important;padding:35px!important;color:var(--muted,#64748B)!important}
 .approval-modal-backdrop{position:fixed;inset:0;background:rgba(11,18,32,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
-.approval-modal{background:var(--card,#FFFFFF);width:min(760px,100%);max-height:92vh;overflow:auto;border:1px solid var(--border-strong,#D9DEE8);border-radius:15px;box-shadow:0 16px 40px rgba(11,18,32,.10)}
+.approval-modal{background:var(--card,#FFFFFF);width:min(760px,100%);max-height:92vh;overflow:auto;border:1px solid var(--border-strong,#D9DEE8);border-radius:0;box-shadow:0 16px 40px rgba(11,18,32,.10)}
 .approval-modal-header{display:flex;justify-content:space-between;align-items:flex-start;padding:21px 23px;border-bottom:1px solid var(--border,#E2E8F0)}
 .approval-modal-header h2{font-size:19px;margin:0;font-weight:800}
-.approval-close{border:0;background:var(--navy-tint,#EDF0F5);width:30px;height:30px;border-radius:8px;font-size:20px;cursor:pointer}
+.approval-close{border:0;background:var(--navy-tint,#EDF0F5);width:30px;height:30px;border-radius:0;font-size:20px;cursor:pointer}
 .approval-form-grid{padding:20px 23px 10px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .approval-field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .approval-field-full{grid-column:1/-1}
 .approval-field>span{font-size:11px;font-weight:700;color:var(--slate,#1E293B)}
 .approval-field b{color:var(--gold-dark,#9A7F4F)}
-.approval-field input,.approval-field select,.approval-field textarea{width:100%;border:1px solid var(--border,#E2E8F0);border-radius:8px;padding:10px 11px;font:inherit;font-size:12px;color:var(--text,#0F172A);background:#fff;outline:none}
+.approval-field input,.approval-field select,.approval-field textarea{width:100%;border:1px solid var(--border,#E2E8F0);border-radius:0;padding:10px 11px;font:inherit;font-size:12px;color:var(--text,#0F172A);background:#fff;outline:none}
 .approval-field input:focus,.approval-field select:focus,.approval-field textarea:focus{border-color:var(--gold,#C5A46D);box-shadow:0 0 0 3px rgba(197,164,109,.12)}
 .approval-field textarea{resize:vertical}
 .approval-level-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 23px 14px;border-top:1px solid var(--border,#E2E8F0);margin-top:7px}
 .approval-level-list{padding:0 23px 18px;display:flex;flex-direction:column;gap:9px}
-<<<<<<< HEAD
-=======
 .approval-flow-preview-wrap{padding:0 23px 18px}
 .approval-flow-preview{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
->>>>>>> 7249f9c (create real-estate inventory)
 .approval-level-row{display:grid;grid-template-columns:28px 1fr 1fr auto;align-items:end;gap:10px;padding:12px;background:var(--navy-tint,#EDF0F5);border:1px solid var(--border-strong,#D9DEE8);border-radius:9px}
 .approval-level-number{width:25px;height:25px;border-radius:7px;background:var(--navy,#111827);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;margin-bottom:7px}
 .approval-remove-level{border:0;background:transparent;color:var(--gold-dark,#9A7F4F);font-size:10px;font-weight:700;cursor:pointer;padding:9px 2px}

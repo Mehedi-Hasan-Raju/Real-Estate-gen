@@ -315,7 +315,6 @@ const getWorkflows = () => {
     }
 };
 
-<<<<<<< HEAD
 const FALLBACK_WORKFLOW_TEMPLATES = {
     "Purchase Requisition": {
         id: "workflow_purchase_request",
@@ -669,35 +668,24 @@ export function initProcurementModule(
     root,
     roleId = "procurement",
     user = {},
-<<<<<<< HEAD
     area = "requisitions"
 ) {
     let active = AREAS[area] ? area : "requisitions";
-    let searchTerm = "";
-=======
-    area = "overview"
-) {
-    let active = AREAS[area] ? area : "overview";
     let inventoryItems = [];
     let searchTerm = "";
     let statusFilter = "";
     let highlightRef = "";
->>>>>>> 7249f9c (create real-estate inventory)
     let modal = null;
 
     const actor = user?.name || user?.email || roleId;
 
-<<<<<<< HEAD
-=======
     ensureProcurementApprovalWorkflows();
 
->>>>>>> 7249f9c (create real-estate inventory)
     /* -----------------------------------------------------
        PERMISSIONS
     ----------------------------------------------------- */
 
     function moduleForArea(areaName) {
-<<<<<<< HEAD
         if (areaName === "vendors") return "vendors";
         if (areaName === "orders") return "purchase-orders";
         if (areaName === "payments" || areaName === "bills") {
@@ -705,36 +693,15 @@ export function initProcurementModule(
         }
 
         return "procurement";
-=======
-        return {
-            overview: "procurement-overview",
-            analytics: "procurement-analytics",
-            vendors: "vendors",
-            catalog: "catalog",
-            requisitions: "requisitions",
-            rfq: "rfq",
-            comparison: "comparison",
-            orders: "purchase-orders",
-            grn: "grn",
-            bills: "bills",
-            payments: "payment-requests",
-            ledger: "vendor-ledger",
-            inventory: "inventory"
-        }[areaName] || "";
->>>>>>> 7249f9c (create real-estate inventory)
     }
 
     function allowed(action, areaName = active) {
         const moduleId = moduleForArea(areaName);
-<<<<<<< HEAD
 
         return (
             permissions.can(roleId, moduleId, action) ||
             permissions.can(roleId, "procurement", action)
         );
-=======
-        return Boolean(moduleId && permissions.can(roleId, moduleId, action));
->>>>>>> 7249f9c (create real-estate inventory)
     }
 
     function canApproveWorkflow(workflow, record) {
@@ -780,8 +747,7 @@ export function initProcurementModule(
     }
 
     /* -----------------------------------------------------
-<<<<<<< HEAD
-=======
+
        GRN NOTIFICATIONS (to the Procurement role)
     ----------------------------------------------------- */
 
@@ -958,7 +924,6 @@ export function initProcurementModule(
     }
 
     /* -----------------------------------------------------
->>>>>>> 7249f9c (create real-estate inventory)
        DATA ACCESS
     ----------------------------------------------------- */
 
@@ -984,11 +949,7 @@ export function initProcurementModule(
                 }));
 
             const paymentEntries = payments
-<<<<<<< HEAD
                 .filter(item => item.status === "Paid")
-=======
-                .filter(item => ["Approved", "Paid"].includes(item.status))
->>>>>>> 7249f9c (create real-estate inventory)
                 .map(item => ({
                     id: `payment-${item.id}`,
                     vendor: item.vendor,
@@ -997,7 +958,6 @@ export function initProcurementModule(
                     debit: 0,
                     credit: number(item.amount),
                     date: item.updatedAt || item.createdAt || "",
-<<<<<<< HEAD
                     note: "Payment marked as paid"
                 }));
 
@@ -1006,34 +966,6 @@ export function initProcurementModule(
                 ...paymentEntries,
                 ...adjustments
             ];
-=======
-                    note: item.status === "Paid"
-                        ? "Payment marked as paid"
-                        : "Payment approved by Accounts"
-                }));
-
-            const entries = [
-                ...billEntries,
-                ...paymentEntries,
-                ...adjustments
-            ].sort((a, b) =>
-                String(a.date || "").localeCompare(String(b.date || ""))
-            );
-
-            const running = {};
-
-            return entries.map(entry => {
-                const key = entry.vendor || "";
-
-                running[key] = (running[key] || 0) +
-                    number(entry.debit) - number(entry.credit);
-
-                return {
-                    ...entry,
-                    balance: Number(running[key].toFixed(2))
-                };
-            });
->>>>>>> 7249f9c (create real-estate inventory)
         }
 
         return read(AREAS[areaName].key);
@@ -1074,7 +1006,6 @@ export function initProcurementModule(
     function findApprovalWorkflow(transactionType, record) {
         const workflows = getWorkflows();
 
-<<<<<<< HEAD
         const amount = number(
             record.amount ??
             record.estimatedAmount ??
@@ -1082,14 +1013,6 @@ export function initProcurementModule(
         );
 
         const matched = workflows.find(workflow => {
-=======
-        const amount =
-            number(record.amount ?? record.estimatedAmount ?? record.netPayable) ||
-            number(record.totalAmount) ||
-            number(record.rate) * number(record.quantity);
-
-        return workflows.find(workflow => {
->>>>>>> 7249f9c (create real-estate inventory)
             if (workflow.status !== "Active") return false;
 
             if (workflow.transactionType !== transactionType) {
@@ -1129,8 +1052,6 @@ export function initProcurementModule(
             return Array.isArray(workflow.levels) &&
                 workflow.levels.length > 0;
         });
-<<<<<<< HEAD
-
         return matched || ensureFallbackWorkflow(transactionType);
     }
 
@@ -1145,113 +1066,13 @@ export function initProcurementModule(
             return;
         }
 
-=======
-    }
-
-    function submitForApproval(areaName, recordId, transactionType, note = "") {
-        if (areaName === "payments") {
-            if (!allowed("create", "payments")) {
-                alert("You do not have permission to request payment from Accounts.");
-                return false;
-            }
-            try {
-                const submitted = submitVendorPaymentRequest(
-                    recordId,
-                    roleId,
-                    { id: actor, name: actor }
-                );
-                const workflow = getWorkflows().find(
-                    item => item.id === submitted.workflowId
-                );
-                const recipientRole = workflow?.levels?.[0]?.roleId;
-                if (recipientRole) {
-                    try {
-                        notifications.create({
-                            title: "Payment request approval requested",
-                            message: `${submitted.requestNo} requests ${money(submitted.amount)} for invoice ${submitted.invoiceNo} from ${submitted.vendor}.`,
-                            type: "info",
-                            recipientRole,
-                            module: "accounts-payable"
-                        });
-                    } catch (error) {
-                        console.error("Payment request notification failed:", error);
-                        alert(
-                            `Request ${submitted.requestNo} was sent for approval, but its notification failed: ` +
-                            `${error.message || "Unknown notification error."}`
-                        );
-                    }
-                }
-                render();
-                return true;
-            } catch (error) {
-                alert(error.message || "Unable to send payment request to Accounts.");
-                return false;
-            }
-        }
-        const canSubmit = ["bills", "payments"].includes(areaName)
-            ? allowed("create", areaName)
-            : allowed("edit", areaName);
-
-        if (!canSubmit) {
-            alert("You do not have permission to submit this record.");
-            return false;
-        }
-
-        const record = findRecord(areaName, recordId);
-
-        if (!record) return false;
-
-        const recordStatus = areaName === "comparison"
-            ? (
-                ["Pending Approval", "Approved", "Rejected"].includes(record.status)
-                    ? record.status
-                    : record.selectionStatus === "Approved"
-                        ? "Approved"
-                        : "Draft"
-            )
-            : record.status;
->>>>>>> 7249f9c (create real-estate inventory)
         const submitableStatuses = areaName === "payments"
             ? ["Requested", "Rejected"]
             : ["Draft", "Rejected"];
 
-<<<<<<< HEAD
         if (!submitableStatuses.includes(record.status)) {
             alert("This record cannot be submitted in its current status.");
             return;
-=======
-        if (!submitableStatuses.includes(recordStatus)) {
-            alert("This record cannot be submitted in its current status.");
-            return false;
-        }
-
-        if (areaName === "bills") {
-            const updated = updateRecord("bills", recordId, {
-                status: "Pending Verification",
-                submittedBy: actor,
-                submittedAt: now(),
-                rejectionReason: ""
-            });
-            audit("SUBMIT_FOR_VERIFICATION", "bills", updated,
-                `Vendor bill ${updated.invoiceNo} sent to Accounts Payable for verification`);
-            try {
-                notifications.create({
-                    title: "Vendor bill pending verification",
-                    message: `Invoice ${updated.invoiceNo} from ${updated.vendor} is ready for PO, GRN and invoice verification.`,
-                    type: "info",
-                    recipientRole: "accounts",
-                    module: "accounts-payable"
-                });
-            } catch (error) {
-                console.error("Accounts Payable notification failed:", error);
-                alert(
-                    "The bill was sent to Accounts Payable, but its notification failed: " +
-                    `${error.message || "Unknown notification error."}`
-                );
-            }
-            render();
-            return true;
->>>>>>> 7249f9c (create real-estate inventory)
         }
 
         const workflow = findApprovalWorkflow(transactionType, record);
@@ -1261,24 +1082,10 @@ export function initProcurementModule(
                 `No active approval workflow found for "${transactionType}".\n\n` +
                 "Please configure an active workflow in Administration → Approval Workflows."
             );
-<<<<<<< HEAD
             return;
         }
 
         const updated = updateRecord(areaName, recordId, {
-=======
-            return false;
-        }
-
-        const recipientRole = workflow.levels?.[0]?.roleId;
-        if (!recipientRole) {
-            alert("The approval workflow has no role assigned to its first approval step.");
-            return false;
-        }
-
-        const approvalNote = String(note || "").trim();
-        const updates = {
->>>>>>> 7249f9c (create real-estate inventory)
             status: "Pending Approval",
             workflowId: workflow.id,
             workflowName: workflow.name,
@@ -1287,19 +1094,7 @@ export function initProcurementModule(
             submittedBy: actor,
             submittedAt: now(),
             rejectionReason: ""
-<<<<<<< HEAD
         });
-=======
-        };
-
-        if (approvalNote) updates.approvalNote = approvalNote;
-        if (areaName === "comparison") {
-            updates.selectionStatus = "Pending Approval";
-            updates.selectionNote = approvalNote;
-        }
-
-        const updated = updateRecord(areaName, recordId, updates);
->>>>>>> 7249f9c (create real-estate inventory)
 
         audit(
             "SUBMIT_FOR_APPROVAL",
@@ -1308,57 +1103,10 @@ export function initProcurementModule(
             `${transactionType} submitted to ${workflow.name}`
         );
 
-<<<<<<< HEAD
         render();
-    }
-
-    function processApproval(areaName, recordId, decision) {
-=======
-        if (["comparison", "bills", "payments"].includes(areaName)) {
-            const reference = areaName === "comparison"
-                ? (updated.prNo || updated.rfqNo || updated.id)
-                : areaName === "bills"
-                    ? (updated.invoiceNo || updated.id)
-                    : (updated.requestNo || updated.id);
-            const details = areaName === "comparison"
-                ? `${updated.vendor || "Selected vendor"} for ${reference}. Note: ${approvalNote}`
-                : areaName === "bills"
-                    ? `Vendor bill ${reference} for ${updated.vendor || "vendor"} (${money(updated.netPayable)}).`
-                    : `${reference} for ${updated.vendor || "vendor"} (${money(updated.amount)}), invoice ${updated.invoiceNo || "—"}.`;
-
-            try {
-                notifications.create({
-                    title: {
-                        comparison: "Quotation comparison approval requested",
-                        bills: "Vendor bill approval requested",
-                        payments: "Payment request approval requested"
-                    }[areaName],
-                    message: details,
-                    type: "info",
-                    recipientRole,
-                    module: areaName === "payments"
-                        ? "payment-requests"
-                        : areaName
-                });
-            } catch (error) {
-                console.error("Approval request notification failed:", error);
-                alert(
-                    `The request was submitted, but its notification to ${recipientRole} failed: ` +
-                    `${error.message || "Unknown notification error."}`
-                );
-            }
-        }
-
-        render();
-        return true;
     }
 
     function processApproval(areaName, recordId, decision, rejectionReason = "") {
-        if (areaName === "payments") {
-            alert("Vendor payment approvals are managed in Accounts Payable.");
-            return;
-        }
->>>>>>> 7249f9c (create real-estate inventory)
         if (!allowed("approve", areaName)) {
             alert("You do not have approval permission.");
             return;
@@ -1368,7 +1116,6 @@ export function initProcurementModule(
 
         if (!record || record.status !== "Pending Approval") return;
 
-<<<<<<< HEAD
         const txTypeByArea = {
             requisitions: "Purchase Requisition",
             orders: "Purchase Order",
@@ -1378,11 +1125,6 @@ export function initProcurementModule(
         const workflow = getWorkflows().find(
             item => item.id === record.workflowId
         ) || (txTypeByArea[areaName] ? ensureFallbackWorkflow(txTypeByArea[areaName]) : null);
-=======
-        const workflow = getWorkflows().find(
-            item => item.id === record.workflowId
-        );
->>>>>>> 7249f9c (create real-estate inventory)
 
         if (!workflow || workflow.status !== "Active") {
             alert("The linked approval workflow is missing or inactive.");
@@ -1511,11 +1253,6 @@ export function initProcurementModule(
                     ? "Fulfilled from existing stock - no purchase required."
                     : "Fulfilled by store transfer - no purchase required.")
                 : record.closureNote,
-            status: isFinal
-                ? (closesFromStock
-                    ? "Closed"
-                    : areaName === "bills" ? "Pending Verification" : "Approved")
-                : "Pending Approval",
             approvalLevel: nextIndex,
             approvalHistory: history,
             approvedBy: isFinal ? actor : record.approvedBy,
@@ -1970,7 +1707,6 @@ export function initProcurementModule(
         modal.addEventListener("click", event => {
             if (event.target === modal) closeModal();
         });
->>>>>>> 7249f9c (create real-estate inventory)
     }
 
     /* -----------------------------------------------------
@@ -2023,8 +1759,6 @@ export function initProcurementModule(
         render();
     }
 
-<<<<<<< HEAD
-=======
     function createDirectPOFromPR(pr) {
         if (pr.status !== "Approved" || pr.fulfilSource !== "Local Purchase") {
             alert("Only an approved local purchase PR can create a direct PO.");
@@ -2124,24 +1858,12 @@ export function initProcurementModule(
         });
     }
 
->>>>>>> 7249f9c (create real-estate inventory)
     function createPOFromSelectedQuote(quote) {
         if (quote.selected !== "Yes") {
             alert("Select this quote first.");
             return;
         }
 
-<<<<<<< HEAD
-=======
-        if (quote.selectionStatus !== "Approved") {
-            alert(
-                "The comparison selection must be approved " +
-                "before a PO can be created."
-            );
-            return;
-        }
-
->>>>>>> 7249f9c (create real-estate inventory)
         const pr = read("requisitions").find(
             item => item.prNo === quote.prNo
         );
@@ -2167,8 +1889,6 @@ export function initProcurementModule(
             poNo: generateNumber("PO", records, "poNo"),
             vendor: quote.vendor,
             prNo: quote.prNo,
-<<<<<<< HEAD
-=======
             item: pr.item,
             itemCode: pr.inventoryItemCode || read("catalog").find(item =>
                 String(item.name || "").trim().toLowerCase() ===
@@ -2179,7 +1899,6 @@ export function initProcurementModule(
             quantity: number(quote.quantity) || number(pr.quantity),
             unit: pr.unit || "",
             unitRate: number(quote.rate),
->>>>>>> 7249f9c (create real-estate inventory)
             project: pr.project,
             budgetHead: pr.budgetHead,
             amount: number(quote.totalAmount) ||
@@ -2204,7 +1923,6 @@ export function initProcurementModule(
     }
 
     function markPaymentPaid(paymentId) {
-<<<<<<< HEAD
         if (!allowed("approve", "payments")) {
             alert("Accounts approval permission is required.");
             return;
@@ -2325,12 +2043,6 @@ export function initProcurementModule(
 
         active = "payments";
         render();
-=======
-        alert("Payments can only be executed and posted from Accounts Payable → Payment Vouchers.");
-    }
-
-    function createPaymentFromBill(bill) {
-        alert(`Post invoice ${bill.invoiceNo} in Accounts Payable first, then create its payment request there.`);
     }
 
     function acceptedGRNsForPO(poNo) {
@@ -2382,7 +2094,6 @@ export function initProcurementModule(
         }
 
         return "Matched";
->>>>>>> 7249f9c (create real-estate inventory)
     }
 
     function calculateBill(data) {
@@ -2403,8 +2114,6 @@ export function initProcurementModule(
         return data;
     }
 
-<<<<<<< HEAD
-=======
     function purchaseOrderReceipt(poNo) {
         const po = read("purchase_orders").find(item => item.poNo === poNo);
         if (!po) return {
@@ -2444,7 +2153,6 @@ export function initProcurementModule(
         };
     }
 
->>>>>>> 7249f9c (create real-estate inventory)
     function validateGRN(data, recordId = "") {
         const po = read("purchase_orders").find(
             item => item.poNo === data.poNo
@@ -2735,8 +2443,6 @@ export function initProcurementModule(
         `;
     }
 
-<<<<<<< HEAD
-=======
     /* -----------------------------------------------------
        STATUS FILTER + CROSS-REFERENCE LINKS
     ----------------------------------------------------- */
@@ -3082,7 +2788,6 @@ export function initProcurementModule(
         });
     }
 
->>>>>>> 7249f9c (create real-estate inventory)
     function renderTable(records) {
         const cfg = AREAS[active];
 
@@ -3094,9 +2799,6 @@ export function initProcurementModule(
             `;
         }
 
-<<<<<<< HEAD
-        const visibleFields = cfg.fields.slice(0, 5);
-=======
         let visibleFields = cfg.fields.slice(0, 5);
 
         if (active === "vendors") {
@@ -3190,7 +2892,6 @@ export function initProcurementModule(
                 ["__match", "3-Way Match", "text"]
             ];
         }
->>>>>>> 7249f9c (create real-estate inventory)
 
         return `
             <div class="erp-table-wrap">
@@ -3207,15 +2908,6 @@ export function initProcurementModule(
 
                     <tbody>
                         ${records.map(record => {
-<<<<<<< HEAD
-                            const status = record.status || "Recorded";
-
-                            return `
-                                <tr>
-                                    ${visibleFields.map(field => `
-                                        <td>${esc(record[field[0]] ?? "—")}</td>
-                                    `).join("")}
-=======
                             const status = active === "catalog"
                                 ? stockStatusForItem(record)
                                 : (record.status || "Recorded");
@@ -3225,7 +2917,6 @@ export function initProcurementModule(
                                     ${visibleFields.map(field =>
                                         renderCell(field, record)
                                     ).join("")}
->>>>>>> 7249f9c (create real-estate inventory)
 
                                     <td>
                                         <span
@@ -3234,111 +2925,7 @@ export function initProcurementModule(
                                     </td>
 
                                     <td>
-<<<<<<< HEAD
-                                        <div class="erp-module-actions">
-                                            ${allowed("edit") &&
-                                                active !== "ledger" &&
-                                                (
-                                                    active !== "requisitions" ||
-                                                    ["Draft", "Rejected"].includes(record.status)
-                                                )
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-edit="${esc(record.id)}"
-                                                >Edit</button>`
-                                                : ""
-                                            }
-
-                                            ${approvalActionButtons(record, active)}
-
-                                            ${active === "requisitions" &&
-                                                record.status === "Approved"
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-create-rfq="${esc(record.id)}"
-                                                >Start RFQ</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "rfq" &&
-                                                record.selected === "Yes"
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-create-po="${esc(record.id)}"
-                                                >Create PO</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "bills" &&
-                                                ["Approved", "Payment Requested"].includes(record.status)
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-create-payment="${esc(record.id)}"
-                                                >Create Payment</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "payments" &&
-                                                record.status === "Approved"
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-mark-paid="${esc(record.id)}"
-                                                >Mark Paid</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "requisitions" &&
-                                                ["Draft", "Rejected"].includes(record.status) &&
-                                                (allowed("edit") || (record.status === "Draft" && allowed("create")))
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-submit-pr="${esc(record.id)}"
-                                                >Submit for Approval</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "orders" &&
-                                                record.status === "Draft" &&
-                                                allowed("edit")
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-submit-po="${esc(record.id)}"
-                                                >Submit</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "bills" &&
-                                                record.status === "Draft" &&
-                                                allowed("edit")
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-submit-bill="${esc(record.id)}"
-                                                >Submit</button>`
-                                                : ""
-                                            }
-
-                                            ${active === "payments" &&
-                                                record.status === "Requested" &&
-                                                allowed("edit")
-                                                ? `<button
-                                                    type="button"
-                                                    class="erp-btn erp-btn-small"
-                                                    data-submit-payment="${esc(record.id)}"
-                                                >Submit</button>`
-                                                : ""
-                                            }
-                                        </div>
-=======
                                         ${rowActionMenu(record)}
->>>>>>> 7249f9c (create real-estate inventory)
                                     </td>
                                 </tr>
                             `;
@@ -3353,16 +2940,6 @@ export function initProcurementModule(
        ANALYTICS
     ----------------------------------------------------- */
 
-<<<<<<< HEAD
-    function renderAnalytics() {
-        const vendors = read("vendors");
-        const prs = read("requisitions");
-        const rfqs = read("rfqs");
-        const orders = read("purchase_orders");
-        const grns = read("grn");
-        const bills = read("bills");
-        const payments = read("payment_requests");
-=======
     /* -----------------------------------------------------
        OVERVIEW - APPROVALS DASHBOARD
     ----------------------------------------------------- */
@@ -3911,7 +3488,6 @@ export function initProcurementModule(
         const grns = allowed("view", "grn") ? read("grn") : [];
         const bills = allowed("view", "bills") ? read("bills") : [];
         const payments = allowed("view", "payments") ? read("payment_requests") : [];
->>>>>>> 7249f9c (create real-estate inventory)
 
         const totalSpend = bills
             .filter(item => ["Approved", "Payment Requested", "Paid"].includes(item.status))
@@ -3947,39 +3523,6 @@ export function initProcurementModule(
         const rankedVendors = Object.entries(vendorSpend)
             .sort((a, b) => b[1] - a[1]);
 
-<<<<<<< HEAD
-=======
-        const totalPOValue = orders.reduce(
-            (sum, item) => sum + number(item.amount),
-            0
-        );
-
-        const savings = procurementSavings();
-        const analyticsStats = [];
-        if (allowed("view", "vendors")) analyticsStats.push(["Registered Vendors", vendors.length]);
-        if (allowed("view", "orders")) {
-            analyticsStats.push(["Total Purchase Orders", orders.length]);
-            analyticsStats.push(["Total PO Value", money(totalPOValue)]);
-        }
-        if (allowed("view", "bills")) analyticsStats.push(["Approved Invoice Net Payable", money(totalSpend)]);
-        if (allowed("view", "payments")) {
-            analyticsStats.push(["Total Paid", money(paidAmount)]);
-        }
-        if (allowed("view", "payments") && allowed("view", "bills")) {
-            analyticsStats.push(["Outstanding Payable", money(outstanding)]);
-        }
-        if (allowed("view", "grn")) {
-            analyticsStats.push(["Stock Value (Accepted GRN)", money(acceptedStockValue())]);
-        }
-
-        const pipelineStats = [
-            ["requisitions", "Purchase Requisitions", prs.length],
-            ["rfq", "RFQ / Quotations", rfqs.length],
-            ["grn", "Goods Receipts", grns.length],
-            ["payments", "Payment Requests", payments.length]
-        ].filter(([areaName]) => allowed("view", areaName));
-
->>>>>>> 7249f9c (create real-estate inventory)
         root.innerHTML = `
             <section class="erp-module">
                 <div class="erp-module-heading">
@@ -3988,28 +3531,12 @@ export function initProcurementModule(
                             PROCUREMENT ANALYTICS
                         </span>
                         <h1>Procurement Analytics</h1>
-<<<<<<< HEAD
                         <p>Procurement spend, vendor performance and purchasing pipeline.</p>
                     </div>
-=======
-                    </div>
-
-                    ${allowed("export")
-                        ? `<div class="erp-module-actions">
-                            <button
-                                type="button"
-                                class="erp-btn erp-btn-secondary"
-                                data-export-analytics
-                            >Export CSV</button>
-                        </div>`
-                        : ""
-                    }
->>>>>>> 7249f9c (create real-estate inventory)
                 </div>
 
                 ${renderTabs()}
 
-<<<<<<< HEAD
                 <div class="erp-stat-grid">
                     <article class="erp-stat-card">
                         <span>Registered Vendors</span>
@@ -4059,47 +3586,6 @@ export function initProcurementModule(
                 </div>
 
                 <div class="erp-card">
-=======
-                ${analyticsStats.length ? `<div class="erp-stat-grid">
-                    ${analyticsStats.map(([label, value]) => `
-                        <article class="erp-stat-card">
-                            <span>${esc(label)}</span>
-                            <strong>${esc(value)}</strong>
-                        </article>
-                    `).join("")}
-                </div>` : ""}
-
-                ${pipelineStats.length ? `<div class="erp-card">
-                    <h2>Procurement Pipeline</h2>
-                    <div class="erp-stat-grid">
-                        ${pipelineStats.map(([, label, value]) => `
-                            <article class="erp-stat-card">
-                                <span>${esc(label)}</span>
-                                <strong>${value}</strong>
-                            </article>
-                        `).join("")}
-                    </div>
-                </div>` : ""}
-
-                <div class="erp-chart-grid">
-                    ${allowed("view", "bills") ? `<div class="erp-card">
-                        <h2>Spend by Vendor</h2>
-                        ${vendorSpendChart(rankedVendors)}
-                    </div>` : ""}
-
-                    ${allowed("view", "orders") ? `<div class="erp-card">
-                        <h2>Purchase Orders by Status</h2>
-                        ${poStatusDonut(orders)}
-                    </div>` : ""}
-                </div>
-
-                ${allowed("view", "bills") ? `<div class="erp-card">
-                    <h2>Bill Totals by Month</h2>
-                    ${monthlyBillsChart(bills)}
-                </div>` : ""}
-
-                ${allowed("view", "bills") ? `<div class="erp-card">
->>>>>>> 7249f9c (create real-estate inventory)
                     <h2>Vendor Spend Ranking</h2>
 
                     ${rankedVendors.length
@@ -4123,21 +3609,14 @@ export function initProcurementModule(
                         </div>`
                         : `<p class="erp-empty">No approved vendor invoices available.</p>`
                     }
-<<<<<<< HEAD
                 </div>
 
                 <div class="erp-card">
-=======
-                </div>` : ""}
-
-                ${allowed("view", "orders") ? `<div class="erp-card">
->>>>>>> 7249f9c (create real-estate inventory)
                     <h2>Delayed Deliveries</h2>
                     <p>
                         ${delayed.length} purchase order(s) have passed their
                         expected delivery date and are not yet received or closed.
                     </p>
-<<<<<<< HEAD
                 </div>
 
                 <div class="erp-card">
@@ -4153,30 +3632,11 @@ export function initProcurementModule(
                     Analytics use locally stored prototype records. Figures
                     depend on accurate links between PR, RFQ, PO, GRN and bills.
                 </div>
-=======
-                </div>` : ""}
-
-                ${allowed("view", "comparison") && allowed("view", "catalog") ? `<div class="erp-card">
-                    <h2>Procurement Savings</h2>
-                    <p>
-                        <strong>${money(savings.total)}</strong> saved against
-                        company catalog rates across ${savings.count}
-                        selected quotation(s).
-                    </p>
-                </div>` : ""}
-
->>>>>>> 7249f9c (create real-estate inventory)
             </section>
         `;
 
         bindTabs();
-<<<<<<< HEAD
-=======
 
-        root.querySelector("[data-export-analytics]")?.addEventListener(
-            "click",
-            exportAnalyticsCSV
-        );
     }
 
     /* -----------------------------------------------------
@@ -5180,8 +4640,6 @@ export function initProcurementModule(
     function render() {
         if (!root) return;
 
-<<<<<<< HEAD
-=======
         if (!allowed("view", active)) {
             root.innerHTML = `
                 <section class="erp-module">
@@ -5197,14 +4655,11 @@ export function initProcurementModule(
             return;
         }
 
->>>>>>> 7249f9c (create real-estate inventory)
         if (active === "analytics") {
             renderAnalytics();
             return;
         }
 
-<<<<<<< HEAD
-=======
         if (active === "comparison") {
             renderComparison();
             return;
@@ -5215,33 +4670,15 @@ export function initProcurementModule(
             return;
         }
 
->>>>>>> 7249f9c (create real-estate inventory)
         const cfg = AREAS[active];
 
         const allRecords = getRecords(active);
 
-<<<<<<< HEAD
         const filtered = allRecords.filter(item =>
             JSON.stringify(item)
                 .toLowerCase()
                 .includes(searchTerm.toLowerCase())
         );
-=======
-        const sfConfig = statusFilterConfig(allRecords);
-
-
-        const filtered = allRecords
-            .filter(item =>
-                JSON.stringify(item)
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase())
-            )
-            .filter(item =>
-                !statusFilter ||
-                !sfConfig ||
-                String(item[sfConfig.field] ?? "") === statusFilter
-            )
->>>>>>> 7249f9c (create real-estate inventory)
 
         root.innerHTML = `
             <section class="erp-module">
@@ -5253,14 +4690,11 @@ export function initProcurementModule(
                         </span>
 
                         <h1>${esc(cfg.title)}</h1>
-<<<<<<< HEAD
 
                         <p>
                             Manage procurement operations and linked
                             purchasing records.
                         </p>
-=======
->>>>>>> 7249f9c (create real-estate inventory)
                     </div>
 
                     <div class="erp-module-actions">
@@ -5269,11 +4703,7 @@ export function initProcurementModule(
                                 type="button"
                                 class="erp-btn erp-btn-primary"
                                 data-add
-<<<<<<< HEAD
                             >+ Add Record</button>`
-=======
-                            >${active === "payments" ? "+ Request Payment" : "+ Add Record"}</button>`
->>>>>>> 7249f9c (create real-estate inventory)
                             : ""
                         }
 
@@ -5301,8 +4731,6 @@ export function initProcurementModule(
                                 ${filtered.length} record(s) found.
                             </p>
                         </div>
-<<<<<<< HEAD
-
                         <input
                             type="search"
                             class="erp-search"
@@ -5310,47 +4738,14 @@ export function initProcurementModule(
                             placeholder="Search records..."
                             value="${esc(searchTerm)}"
                         >
-=======
-                    </div>
-
-                    <div class="erp-filter-bar">
-                        <input
-                            type="search"
-                            class="erp-search erp-filter-search"
-                            data-search
-                            placeholder="Search records..."
-                            value="${esc(searchTerm)}"
-                            aria-label="Search records"
-                        >
-
-                        ${sfConfig ? `
-                            <select
-                                class="erp-search"
-                                data-status-filter
-                                aria-label="Filter by status"
-                            >
-                                <option value="">${esc(sfConfig.allLabel)}</option>
-                                ${sfConfig.options.map(([value, label]) => `
-                                    <option
-                                        value="${esc(value)}"
-                                        ${statusFilter === value ? "selected" : ""}
-                                    >${esc(label)}</option>
-                                `).join("")}
-                            </select>
-                        ` : ""}
-
->>>>>>> 7249f9c (create real-estate inventory)
                     </div>
 
                     ${renderTable(filtered)}
 
                 </div>
 
-<<<<<<< HEAD
-=======
                 ${active === "ledger" ? renderLedgerAging() : ""}
 
->>>>>>> 7249f9c (create real-estate inventory)
                 ${active === "bills" ? `
                     <div class="erp-card">
                         <h2>Invoice Calculation</h2>
@@ -5358,19 +4753,15 @@ export function initProcurementModule(
                             Net payable = Subtotal + VAT − AIT − TDS
                             − Other deductions.
                         </p>
-<<<<<<< HEAD
                         <p class="erp-note">
                             Confirm local tax rules and accounting treatment
                             with Accounts before using actual financial data.
                         </p>
-=======
->>>>>>> 7249f9c (create real-estate inventory)
                     </div>
                 ` : ""}
 
                 ${active === "grn" ? `
                     <div class="erp-card erp-note">
-<<<<<<< HEAD
                         Accepted quantities are posted to Inventory as a batch
                         for the selected item and receiving store.
                     </div>
@@ -5380,11 +4771,6 @@ export function initProcurementModule(
                     <div class="erp-card erp-note">
                         Marking a request as Paid is a prototype status update.
                         No bank transfer or real accounting entry is performed.
-=======
-                        Save a GRN as a draft, submit it for quantity and quality verification,
-                        then let an authorized Procurement approver confirm it. Only confirmed
-                        accepted quantities are posted to Inventory as a batch.
->>>>>>> 7249f9c (create real-estate inventory)
                     </div>
                 ` : ""}
 
@@ -5395,13 +4781,7 @@ export function initProcurementModule(
 
         root.querySelector("[data-add]")?.addEventListener(
             "click",
-<<<<<<< HEAD
             () => openForm()
-=======
-            () => active === "payments"
-                ? openPaymentRequestForm()
-                : openForm()
->>>>>>> 7249f9c (create real-estate inventory)
         );
 
         root.querySelector("[data-export]")?.addEventListener(
@@ -5423,8 +4803,6 @@ export function initProcurementModule(
             newInput?.setSelectionRange(cursor, cursor);
         });
 
-<<<<<<< HEAD
-=======
         root.querySelector("[data-status-filter]")?.addEventListener(
             "change",
             event => {
@@ -5435,7 +4813,6 @@ export function initProcurementModule(
 
         bindRowMenus();
 
->>>>>>> 7249f9c (create real-estate inventory)
         root.querySelectorAll("[data-edit]").forEach(button => {
             button.addEventListener("click", () => {
                 const record = findRecord(active, button.dataset.edit);
@@ -5443,8 +4820,6 @@ export function initProcurementModule(
             });
         });
 
-<<<<<<< HEAD
-=======
         root.querySelectorAll("[data-delete]").forEach(button => {
             button.addEventListener("click", () => {
                 deleteRecord(button.dataset.delete);
@@ -5458,15 +4833,12 @@ export function initProcurementModule(
             });
         });
 
->>>>>>> 7249f9c (create real-estate inventory)
         root.querySelectorAll("[data-approve]").forEach(button => {
             button.addEventListener("click", () => {
                 processApproval(active, button.dataset.approve, "Approve");
             });
         });
 
-<<<<<<< HEAD
-=======
         root.querySelectorAll("[data-grn-submit]").forEach(button => {
             button.addEventListener("click", () => {
                 submitGRNForVerification(button.dataset.grnSubmit);
@@ -5485,22 +4857,18 @@ export function initProcurementModule(
             });
         });
 
->>>>>>> 7249f9c (create real-estate inventory)
         root.querySelectorAll("[data-reject]").forEach(button => {
             button.addEventListener("click", () => {
                 processApproval(active, button.dataset.reject, "Reject");
             });
         });
 
-<<<<<<< HEAD
-=======
         root.querySelectorAll("[data-reassign-workflow]").forEach(button => {
             button.addEventListener("click", () => {
                 reassignApprovalWorkflow(active, button.dataset.reassignWorkflow);
             });
         });
 
->>>>>>> 7249f9c (create real-estate inventory)
         root.querySelectorAll("[data-submit-pr]").forEach(button => {
             button.addEventListener("click", () => {
                 submitForApproval(
@@ -5541,8 +4909,6 @@ export function initProcurementModule(
             });
         });
 
-<<<<<<< HEAD
-=======
         root.querySelectorAll("[data-direct-po]").forEach(button => {
             button.addEventListener("click", () => {
                 const pr = findRecord(
@@ -5554,7 +4920,6 @@ export function initProcurementModule(
             });
         });
 
->>>>>>> 7249f9c (create real-estate inventory)
         root.querySelectorAll("[data-create-rfq]").forEach(button => {
             button.addEventListener("click", () => {
                 const pr = findRecord(
@@ -5585,8 +4950,6 @@ export function initProcurementModule(
                 markPaymentPaid(button.dataset.markPaid);
             });
         });
-<<<<<<< HEAD
-=======
 
         root.querySelectorAll("[data-goto-area]").forEach(button => {
             button.addEventListener("click", () => {
@@ -5612,7 +4975,6 @@ export function initProcurementModule(
 
             highlightRef = "";
         }
->>>>>>> 7249f9c (create real-estate inventory)
     }
 
     function bindTabs() {
@@ -5620,17 +4982,12 @@ export function initProcurementModule(
             button.addEventListener("click", () => {
                 active = button.dataset.area;
                 searchTerm = "";
-<<<<<<< HEAD
-=======
                 statusFilter = "";
->>>>>>> 7249f9c (create real-estate inventory)
                 render();
             });
         });
     }
 
-<<<<<<< HEAD
-=======
     function openPaymentRequestForm() {
         if (!allowed("create", "payments")) {
             alert("You do not have permission to request payment from Accounts.");
@@ -5752,34 +5109,23 @@ export function initProcurementModule(
         updateBillLimits();
     }
 
->>>>>>> 7249f9c (create real-estate inventory)
     /* -----------------------------------------------------
        CREATE / EDIT FORM
     ----------------------------------------------------- */
 
     function openForm(record = null, prefill = null) {
-<<<<<<< HEAD
         const isEdit = Boolean(record && record.id);
         const sourceValues = isEdit ? record : (prefill || {});
 
         if (
             active === "requisitions" &&
             isEdit &&
-=======
-        const isEdit = Boolean(record);
-
-        if (
-            active === "requisitions" &&
-            record &&
->>>>>>> 7249f9c (create real-estate inventory)
             !["Draft", "Rejected"].includes(record.status)
         ) {
             alert("Only draft or rejected purchase requisitions can be edited.");
             return;
         }
 
-<<<<<<< HEAD
-=======
         if (
             active === "bills" &&
             record &&
@@ -5789,7 +5135,6 @@ export function initProcurementModule(
             return;
         }
 
->>>>>>> 7249f9c (create real-estate inventory)
         if (!allowed(isEdit ? "edit" : "create")) {
             alert("You do not have permission for this action.");
             return;
@@ -5804,74 +5149,13 @@ export function initProcurementModule(
         modal = document.createElement("div");
         modal.className = "erp-modal-backdrop";
 
-<<<<<<< HEAD
         const formFields = active === "requisitions"
-=======
-        const formFields = ["requisitions", "orders", "grn", "bills"].includes(active)
->>>>>>> 7249f9c (create real-estate inventory)
             ? cfg.fields.filter(([name]) => name !== "status")
             : cfg.fields;
 
         const fieldsHTML = formFields.map(field => {
             const [name, label, type, required] = field;
-<<<<<<< HEAD
             let value = sourceValues?.[name] ?? "";
-=======
-
-            if (["bills", "payments"].includes(active) && name === "status") {
-                const isPaymentRequest = active === "payments";
-                const requestAllowed = allowed(
-                    "create",
-                    isPaymentRequest ? "payments" : "bills"
-                );
-                return `
-                    <div class="erp-field">
-                        <span>Request</span>
-                        <button
-                            type="submit"
-                            class="erp-btn erp-btn-primary"
-                            ${isPaymentRequest ? "data-payment-request" : "data-bill-request"}
-                            ${requestAllowed ? "" : "disabled"}
-                        >Request Accounts Approval</button>
-                    </div>
-                `;
-            }
-
-            if (active === "grn" && name === "poNo") {
-                const eligibleOrders = read("purchase_orders").filter(item =>
-                    ["Approved", "Partially Received"].includes(item.status) ||
-                    item.poNo === record?.poNo
-                );
-                const selectedPO = record?.poNo || prefill?.poNo || "";
-                return `
-                    <label class="erp-field">
-                        <span>${esc(label)}</span>
-                        <select name="poNo" required>
-                            <option value="">Select an approved PO</option>
-                            ${eligibleOrders.map(item => `
-                                <option
-                                    value="${esc(item.poNo)}"
-                                    ${item.poNo === selectedPO ? "selected" : ""}
-                                >${esc(item.poNo)} — ${esc(item.vendor)} — ${esc(item.item || item.prNo || "")}</option>
-                            `).join("")}
-                        </select>
-                    </label>
-                `;
-            }
-
-            let value = record?.[name] ?? prefill?.[name] ?? "";
-            if (active === "grn") {
-                const poDetails = purchaseOrderReceipt(record?.poNo || prefill?.poNo || "");
-                if (name === "orderedQty") value = poDetails.orderedQty || record?.orderedQty || "";
-                if (name === "itemName") value = poDetails.itemName || record?.itemName || "";
-                if (name === "itemCode") value = poDetails.itemCode || record?.itemCode || "";
-                if (name === "supplier") value = poDetails.supplier || record?.supplier || "";
-                if (name === "unitRate") value = poDetails.unitRate || record?.unitRate || "";
-                if (name === "receivedQty" && !isEdit) value = poDetails.orderedQty || "";
-                if (name === "acceptedQty" && value === "") value = 0;
-                if (name === "damagedQty" && value === "") value = 0;
-            }
->>>>>>> 7249f9c (create real-estate inventory)
 
             if (name === "prNo" && active === "requisitions" && !isEdit) {
                 value = generateNumber("PR", read("requisitions"), "prNo");
@@ -5901,23 +5185,16 @@ export function initProcurementModule(
                 value = actor;
             }
 
-<<<<<<< HEAD
-=======
             if (name === "receivedBy" && !isEdit) {
                 value = actor;
             }
 
->>>>>>> 7249f9c (create real-estate inventory)
             if (name === "status" && !isEdit) {
                 const defaults = {
                     requisitions: "Draft",
                     rfq: "No",
                     orders: "Draft",
-<<<<<<< HEAD
                     grn: "Pending Inspection",
-=======
-                    grn: "Draft",
->>>>>>> 7249f9c (create real-estate inventory)
                     bills: "Draft",
                     payments: "Requested",
                     vendors: "Active",
@@ -5929,27 +5206,6 @@ export function initProcurementModule(
 
             const requiredAttr = required ? "required" : "";
 
-<<<<<<< HEAD
-=======
-            if (
-                active === "grn" &&
-                ["orderedQty", "itemName", "itemCode", "supplier", "unitRate"].includes(name)
-            ) {
-                return `
-                    <label class="erp-field">
-                        <span>${esc(label)}</span>
-                        <input
-                            name="${esc(name)}"
-                            type="${esc(type)}"
-                            value="${esc(value)}"
-                            readonly
-                            ${type === "number" ? 'step="0.01" min="0"' : ""}
-                        >
-                    </label>
-                `;
-            }
-
->>>>>>> 7249f9c (create real-estate inventory)
             if (type === "textarea") {
                 return `
                     <label class="erp-field">
@@ -5962,8 +5218,6 @@ export function initProcurementModule(
                 `;
             }
 
-<<<<<<< HEAD
-=======
             if (type === "file") {
                 return `
                     <label class="erp-field">
@@ -5987,8 +5241,6 @@ export function initProcurementModule(
                 `;
             }
 
-
->>>>>>> 7249f9c (create real-estate inventory)
             if (type.startsWith("select:")) {
                 const options = type.slice(7).split("|");
 
@@ -6015,11 +5267,7 @@ export function initProcurementModule(
                         type="${esc(type)}"
                         value="${esc(value)}"
                         ${requiredAttr}
-<<<<<<< HEAD
                         ${type === "number" ? 'step="0.01" min="0"' : ""}
-=======
-                        ${type === "number" ? `step="0.01" min="${name === "qualityScore" ? "1" : "0"}" ${name === "qualityScore" ? 'max="5"' : ""}` : ""}
->>>>>>> 7249f9c (create real-estate inventory)
                     >
                 </label>
             `;
@@ -6048,13 +5296,10 @@ export function initProcurementModule(
                         ${fieldsHTML}
                     </div>
 
-<<<<<<< HEAD
-=======
                     ${active === "bills" ? `
                         <div class="erp-calc-box" data-bill-preview></div>
                     ` : ""}
 
->>>>>>> 7249f9c (create real-estate inventory)
                     <div class="erp-modal-actions">
                         <button
                             type="button"
@@ -6074,8 +5319,6 @@ export function initProcurementModule(
 
         root.appendChild(modal);
 
-<<<<<<< HEAD
-=======
         if (active === "grn") {
             modal.querySelector('[name="poNo"]')?.addEventListener("change", event => {
                 const details = purchaseOrderReceipt(event.target.value);
@@ -6153,7 +5396,6 @@ export function initProcurementModule(
             updateBillPreview();
         }
 
->>>>>>> 7249f9c (create real-estate inventory)
         modal.querySelectorAll("[data-close]").forEach(button => {
             button.addEventListener("click", () => modal.remove());
         });
@@ -6164,27 +5406,13 @@ export function initProcurementModule(
 
         modal.querySelector("[data-form]").addEventListener(
             "submit",
-<<<<<<< HEAD
-            event => {
-                event.preventDefault();
-=======
             async event => {
                 event.preventDefault();
-                const requestBillApproval = active === "bills" &&
-                    event.submitter?.hasAttribute("data-bill-request");
-                const requestPaymentApproval = active === "payments" &&
-                    event.submitter?.hasAttribute("data-payment-request");
->>>>>>> 7249f9c (create real-estate inventory)
 
                 const formData = Object.fromEntries(
                     new FormData(event.currentTarget)
                 );
 
-<<<<<<< HEAD
-                if (active === "requisitions" && !isEdit) {
-                    formData.status = "Draft";
-                }
-=======
                 if (active === "grn") {
                     const imageInput = event.currentTarget.querySelector('[name="images"]');
                     const selectedFiles = imageInput ? [...(imageInput.files || [])] : [];
@@ -6212,7 +5440,7 @@ export function initProcurementModule(
                     formData.status = "Draft";
                 }
                 if (active === "grn") {
-                    formData.status = isEdit ? record.status : "Draft";
+                    formData.status = isEdit ? record.status : "Pending Inspection";
                     formData.confirmed = isEdit && record.confirmed === true;
                 }
                 if (active === "orders") {
@@ -6226,7 +5454,6 @@ export function initProcurementModule(
                 if (active === "payments") {
                     formData.status = record?.status || "Requested";
                 }
->>>>>>> 7249f9c (create real-estate inventory)
 
                 cfg.fields.forEach(field => {
                     const [name, , type] = field;
@@ -6248,67 +5475,10 @@ export function initProcurementModule(
                         number(formData.quantity);
                 }
 
-<<<<<<< HEAD
                 if (active === "bills") {
                     calculateBill(formData);
                 }
 
-=======
-                if (active === "orders") {
-                    const quantity = number(formData.quantity);
-                    const unitRate = number(formData.unitRate);
-                    if (quantity <= 0 || unitRate < 0) {
-                        alert("PO quantity must be greater than zero and rate cannot be negative.");
-                        return;
-                    }
-                    formData.amount = Number((quantity * unitRate).toFixed(2));
-                    if (!formData.itemCode) {
-                        formData.itemCode = read("catalog").find(item =>
-                            String(item.name || "").trim().toLowerCase() ===
-                                String(formData.item || "").trim().toLowerCase() ||
-                            String(item.code || "").trim().toLowerCase() ===
-                                String(formData.item || "").trim().toLowerCase()
-                        )?.code || "";
-                    }
-                }
-
-                if (active === "bills") {
-                    if (!number(formData.subtotal) && formData.poNo) {
-                        const expected = expectedBillSubtotal(formData.poNo);
-
-                        if (expected > 0) {
-                            formData.subtotal = expected;
-                        }
-                    }
-
-                    calculateBill(formData);
-                }
-
-                const billWorkflow = requestBillApproval
-                    ? findApprovalWorkflow("Vendor Bill", formData)
-                    : null;
-
-                if (requestBillApproval && !billWorkflow?.levels?.[0]?.roleId) {
-                    alert(
-                        'No active Vendor Bill workflow with an assigned first approver was found. ' +
-                        "Please configure an active workflow for Accounts."
-                    );
-                    return;
-                }
-
-                const paymentWorkflow = requestPaymentApproval
-                    ? findApprovalWorkflow("Payment Request", formData)
-                    : null;
-
-                if (requestPaymentApproval && !paymentWorkflow?.levels?.[0]?.roleId) {
-                    alert(
-                        'No active Payment Request workflow with an assigned first approver was found. ' +
-                        "Please configure an active workflow for Accounts."
-                    );
-                    return;
-                }
-
->>>>>>> 7249f9c (create real-estate inventory)
                 if (active === "grn" && !validateGRN(formData, record?.id)) {
                     return;
                 }
@@ -6325,8 +5495,6 @@ export function initProcurementModule(
 
                 if (
                     active === "rfq" &&
-<<<<<<< HEAD
-=======
                     (number(formData.qualityScore) < 1 || number(formData.qualityScore) > 5)
                 ) {
                     alert("Quality compliance score must be between 1 and 5.");
@@ -6335,7 +5503,6 @@ export function initProcurementModule(
 
                 if (
                     active === "rfq" &&
->>>>>>> 7249f9c (create real-estate inventory)
                     formData.selected === "Yes"
                 ) {
                     const otherSelected = read("rfqs").some(item =>
@@ -6351,31 +5518,6 @@ export function initProcurementModule(
                 }
 
                 const records = read(cfg.key);
-<<<<<<< HEAD
-
-                let savedRecord;
-
-                if (isEdit) {
-                    const index = records.findIndex(
-                        item => item.id === record.id
-                    );
-
-                    if (index < 0) {
-                        alert("Record no longer exists.");
-                        return;
-                    }
-
-                    savedRecord = {
-                        ...records[index],
-=======
-                const existingRecordIndex = isEdit
-                    ? records.findIndex(item => item.id === record.id)
-                    : -1;
-                if (isEdit && existingRecordIndex < 0) {
-                    alert("Record no longer exists.");
-                    return;
-                }
-
                 let savedRecord;
                 let uploadedBillAttachment = null;
                 const billFile = active === "bills"
@@ -6400,25 +5542,30 @@ export function initProcurementModule(
                 }
 
                 if (isEdit) {
+                    const index = records.findIndex(
+                        item => item.id === record.id
+                    );
+
+                    if (index < 0) {
+                        if (uploadedBillAttachment) {
+                            storage.remove("vault_documents", uploadedBillAttachment.id);
+                            await deleteVaultFile(uploadedBillAttachment.fileId);
+                        }
+                        alert("Record no longer exists.");
+                        return;
+                    }
+
                     savedRecord = {
-                        ...records[existingRecordIndex],
->>>>>>> 7249f9c (create real-estate inventory)
+                        ...records[index],
                         ...formData,
                         updatedAt: now()
                     };
 
-<<<<<<< HEAD
                     records[index] = savedRecord;
                 } else {
                     savedRecord = {
                         id: createId(),
                         ...(prefill?.boqRef ? { boqRef: prefill.boqRef } : {}),
-=======
-                    records[existingRecordIndex] = savedRecord;
-                } else {
-                    savedRecord = {
-                        id: createId(),
->>>>>>> 7249f9c (create real-estate inventory)
                         ...formData,
                         createdAt: now(),
                         createdBy: actor
@@ -6427,7 +5574,6 @@ export function initProcurementModule(
                     records.unshift(savedRecord);
                 }
 
-<<<<<<< HEAD
                 if (active === "grn") {
                     try {
                         applyGoodsReceipt(savedRecord);
@@ -6437,8 +5583,6 @@ export function initProcurementModule(
                     }
                 }
 
-=======
->>>>>>> 7249f9c (create real-estate inventory)
                 audit(
                     isEdit ? "UPDATE" : "CREATE",
                     active,
@@ -6446,12 +5590,6 @@ export function initProcurementModule(
                     `${cfg.title} ${isEdit ? "updated" : "created"}`
                 );
 
-<<<<<<< HEAD
-                saveRecords(active, records);
-
-                if (active === "grn") {
-                    updatePOReceiptStatus(savedRecord.poNo);
-=======
                 try {
                     saveRecords(active, records);
                 } catch (error) {
@@ -6468,21 +5606,8 @@ export function initProcurementModule(
                 }
                 uploadedBillAttachment = null;
 
-                if (
-                    active === "bills" &&
-                    requestBillApproval &&
-                    !submitForApproval("bills", savedRecord.id, "Vendor Bill")
-                ) {
-                    return;
-                }
-
-                if (
-                    active === "payments" &&
-                    requestPaymentApproval &&
-                    !submitForApproval("payments", savedRecord.id, "Payment Request")
-                ) {
-                    return;
->>>>>>> 7249f9c (create real-estate inventory)
+                if (active === "grn") {
+                    updatePOReceiptStatus(savedRecord.poNo);
                 }
 
                 modal.remove();
@@ -6493,8 +5618,6 @@ export function initProcurementModule(
         );
     }
 
-<<<<<<< HEAD
-=======
     function exportAnalyticsCSV() {
         if (!allowed("export")) {
             alert("You do not have export permission.");
@@ -6555,7 +5678,6 @@ export function initProcurementModule(
         URL.revokeObjectURL(url);
     }
 
->>>>>>> 7249f9c (create real-estate inventory)
     /* -----------------------------------------------------
        CSV EXPORT
     ----------------------------------------------------- */
@@ -6603,7 +5725,6 @@ export function initProcurementModule(
     }
 
     /* -----------------------------------------------------
-<<<<<<< HEAD
        INITIALIZE
     ----------------------------------------------------- */
 
@@ -6625,7 +5746,8 @@ export function initProcurementModule(
     } catch (error) {
         console.warn("Could not load BOQ PR prefill:", error);
     }
-=======
+
+    /* -----------------------------------------------------
        DEMO DATA
 
        Seeds the reference demo story in two situations only:
@@ -7190,16 +6312,12 @@ export function initProcurementModule(
     window.addEventListener("storage", onInventoryStorage);
 
     render();
->>>>>>> 7249f9c (create real-estate inventory)
 
     return {
         refresh: render,
 
         destroy() {
-<<<<<<< HEAD
-=======
             window.removeEventListener("storage", onInventoryStorage);
->>>>>>> 7249f9c (create real-estate inventory)
             modal?.remove();
             modal = null;
             root.innerHTML = "";
@@ -7240,12 +6358,9 @@ export const initVendorLedgerModule = (root, role, user) =>
 
 export const initProcurementAnalyticsModule = (root, role, user) =>
     initProcurementModule(root, role, user, "analytics");
-<<<<<<< HEAD
-=======
 
 export const initProcurementComparisonModule = (root, role, user) =>
     initProcurementModule(root, role, user, "comparison");
 
 export const initProcurementOverviewModule = (root, role, user) =>
     initProcurementModule(root, role, user, "overview");
->>>>>>> 7249f9c (create real-estate inventory)

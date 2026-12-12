@@ -12,7 +12,7 @@ const PROCUREMENT_PREFIX = "erp_proc_";
 const WORKSPACE_PREFIX = "estatepro_workspace_";
 const WORKFLOWS_KEY = "saas-approval-workflows";
 const WIDGET_ACCESS = {
-  sales: ["leads", "lead-pipeline", "sales-bookings", "land-sales"],
+  sales: ["leads", "sales-bookings", "land-sales"],
   finance: [
     "journal-entries", "accounts-payable", "accounts-receivable",
     "financial-log", "project-costing", "budgets", "financial-statements"
@@ -25,6 +25,7 @@ const WIDGET_ACCESS = {
 <<<<<<< HEAD
   procurement: ["procurement", "vendors", "purchase-orders"],
   legal: ["legal-verification", "documents-review"],
+<<<<<<< HEAD
   projects: ["projects", "project-setup", "milestones", "tasks", "daily-updates", "project-issues", "boq", "approval-gate"],
 =======
   procurement: [
@@ -42,6 +43,9 @@ const WIDGET_ACCESS = {
   legal: ["legal-verification", "documents-review"],
   projects: ["projects", "milestones"],
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+  projects: ["projects", "milestones"],
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
   inventory: ["inventory"],
   architect: ["architect"],
   approvals: ["approvals"]
@@ -182,10 +186,10 @@ function readDashboardData(roleId, user, errors) {
   const has = moduleId => canView(roleId, moduleId);
   const any = (...moduleIds) => canAny(roleId, moduleIds);
 
-  if (any("leads", "lead-pipeline", "sales-bookings", "land-sales")) {
+  if (any("leads", "sales-bookings", "land-sales")) {
     data.sales = {
       leads: has("leads") ? readArray(`${CRM_PREFIX}leads`, errors) : [],
-      pipeline: has("lead-pipeline") ? readArray(`${CRM_PREFIX}lead_pipeline`, errors) : [],
+      pipeline: has("leads") ? readArray(`${CRM_PREFIX}lead_pipeline`, errors) : [],
       bookings: has("sales-bookings")
         ? readArray(`${WORKSPACE_PREFIX}sales-bookings`, errors)
         : [],
@@ -298,6 +302,7 @@ function readDashboardData(roleId, user, errors) {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (any(...WIDGET_ACCESS.projects) || has("land-sales") || has("project-land-sales")) {
     const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
     data.projects = {
@@ -311,13 +316,21 @@ function readDashboardData(roleId, user, errors) {
   if (any(...WIDGET_ACCESS.projects) || has("land-sales")) {
     const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
     data.projects = {
+=======
+  if (any(...WIDGET_ACCESS.projects) || has("land-sales")) {
+    const projectState = getProjectState(readObject(PROJECT_KEY, errors), errors);
+    data.projects = {
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
       projects: has("projects") ? projectState.projects : [],
       milestones: has("milestones") ? projectState.milestones : [],
       tasks: has("projects") ? projectState.tasks : [],
       risks: has("projects") ? projectState.risks : [],
       siteUpdates: has("projects") ? projectState.siteUpdates : [],
       parcels: has("land-sales") ? projectState.parcels : []
+<<<<<<< HEAD
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
     };
   }
 
@@ -1019,11 +1032,14 @@ if (current.procurement && canAny(roleId, WIDGET_ACCESS.procurement)) {
       task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")
     );
 <<<<<<< HEAD
+<<<<<<< HEAD
     const gatePending = milestones.filter(item => item.progress >= 100 && item.status !== "Completed");
     const gateTarget = has("approval-gate") ? "approval-gate" : "milestones";
     const taskTarget = has("tasks") ? "tasks" : has("projects") ? "projects" : "milestones";
 =======
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
     widgets.push({
       id: "projects", title: "Project Overview", icon: "project",
       subtitle: "Construction milestones, delivery and schedule risks.",
@@ -1031,11 +1047,15 @@ if (current.procurement && canAny(roleId, WIDGET_ACCESS.procurement)) {
         metric("Active projects", projects.filter(row => /progress|active/i.test(row.status || "")).length, (previous?.projects?.projects || []).filter(row => /progress|active/i.test(row.status || "")).length, has("projects") ? "projects" : "milestones"),
         metric("Average milestone progress", avgProgress, previous?.projects?.milestones?.length ? previous.projects.milestones.reduce((total, row) => total + numberValue(row.progress), 0) / previous.projects.milestones.length : null, has("milestones") ? "milestones" : "projects", "percent"),
 <<<<<<< HEAD
+<<<<<<< HEAD
         metric("Approval gate queue", gatePending.length, null, gateTarget),
         metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, taskTarget)
 =======
         metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, has("projects") ? "projects" : "milestones")
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+        metric("Overdue work orders", overdue.length, (previous?.projects?.tasks || []).filter(task => task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")).length, has("projects") ? "projects" : "milestones")
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
       ],
       chart: renderProgressList("Milestone completion", milestones)
     });
@@ -1118,10 +1138,14 @@ function collectApprovals(data, roleId, user, dateRange) {
   add("payroll", "Payroll", data.hr?.payroll);
   add("legal-verification", "Legal verification", data.legal);
 <<<<<<< HEAD
+<<<<<<< HEAD
   add(canView(roleId, "approval-gate") ? "approval-gate" : "milestones", "Project milestone", data.projects?.milestones);
 =======
   add("milestones", "Project milestone", data.projects?.milestones);
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+  add("milestones", "Project milestone", data.projects?.milestones);
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
 
   const currentUserId = String(user?.id || user?.userId || "");
   const currentName = String(user?.name || "").toLowerCase();
@@ -1144,6 +1168,7 @@ function collectApprovals(data, roleId, user, dateRange) {
     const explicitUser = String(
       record.assignedTo || record.currentApprover || record.approver || ""
     ).toLowerCase();
+<<<<<<< HEAD
 <<<<<<< HEAD
     const isMilestoneGate = source.label === "Project milestone";
     const matchesMilestoneRole = isMilestoneGate && (
@@ -1168,6 +1193,14 @@ function collectApprovals(data, roleId, user, dateRange) {
     if (!assignedToRole && !assignedToUser) return;
     if (!canAction(roleId, source.moduleId, "approve") && !canView(roleId, source.moduleId)) return;
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+    const assignedToRole = Boolean(level?.roleId && level.roleId === roleId) ||
+      explicitRole === roleId || awaitingRole === currentRoleLabel;
+    const assignedToUser = Boolean(currentUserId && explicitUserId === currentUserId) ||
+      Boolean(currentName && explicitUser === currentName);
+    if (!assignedToRole && !assignedToUser) return;
+    if (!canAction(roleId, source.moduleId, "approve") && !canView(roleId, source.moduleId)) return;
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
 
     const submittedAt = record.submittedAt || record.createdAt || record.created_at || record.date;
     const approvalDate = dateValue({ submittedAt });
@@ -1182,19 +1215,27 @@ function collectApprovals(data, roleId, user, dateRange) {
       type: record.transactionType || workflow?.transactionType || source.label,
       moduleId: source.moduleId,
 <<<<<<< HEAD
+<<<<<<< HEAD
       requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || record.owner || "—",
 =======
       requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || "—",
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+      requester: record.requester || record.requestedBy || record.submittedBy || record.createdByName || record.createdBy || "—",
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
       reference: record.reference || record.invoiceNo || record.prNo || record.poNo || record.voucherNo || record.name || record.id || "—",
       submittedAt: submittedAt || "",
       ageDays,
       level: level?.name || record.approvalLevelName || status,
 <<<<<<< HEAD
+<<<<<<< HEAD
       canApprove: canApproveSource
 =======
       canApprove: canAction(roleId, source.moduleId, "approve")
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+      canApprove: canAction(roleId, source.moduleId, "approve")
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
     });
   }));
   return assigned.sort((a, b) => b.ageDays - a.ageDays);
@@ -1250,10 +1291,14 @@ function buildAlerts(data) {
   (data.projects?.tasks || []).forEach(task => {
     if (task.dueDate && task.dueDate < todayISO() && !/complete|closed/i.test(task.status || "")) {
 <<<<<<< HEAD
+<<<<<<< HEAD
       alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "tasks") ? "tasks" : canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
 =======
       alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
 >>>>>>> 7249f9c (create real-estate inventory)
+=======
+      alerts.push({ label: "Overdue project task", detail: `${task.title || "Work order"} · ${task.project || "Project"}`, moduleId: canView(data.roleId, "projects") ? "projects" : "milestones", tone: "warning" });
+>>>>>>> 579d5276f7fe2f396cb000b40a8043a61951e5bf
     }
   });
   (data.architect || []).filter(item => /changes requested/i.test(item.status || "")).forEach(item => {
