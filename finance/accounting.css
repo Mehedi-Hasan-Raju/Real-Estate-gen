@@ -34,7 +34,7 @@
     border: 1px solid #d8e0eb;
     background: #fff;
     color: #24364d;
-    border-radius: 0;
+    border-radius: 9px;
     padding: 10px 14px;
     font-weight: 700;
     cursor: pointer;
@@ -61,7 +61,7 @@
 .fin-panel {
     background: #fff;
     border: 1px solid #e3e9f1;
-    border-radius: 0;
+    border-radius: 14px;
     padding: 18px;
     box-shadow: 0 4px 16px #19385b08;
 }
@@ -116,7 +116,7 @@
 
 .fin-search {
     border: 1px solid #dce4ee;
-    border-radius: 0;
+    border-radius: 9px;
     padding: 10px 12px;
     min-width: 220px;
 }
@@ -162,7 +162,7 @@
 
 .fin-aging div {
     background: #f7f9fc;
-    border-radius: 0;
+    border-radius: 10px;
     padding: 12px;
     display: grid;
     gap: 7px;
@@ -192,7 +192,7 @@
     width: min(900px, 100%);
     max-height: 92vh;
     overflow: auto;
-    border-radius: 0;
+    border-radius: 16px;
     padding: 22px;
     display: grid;
     gap: 18px;
@@ -214,7 +214,7 @@
 .fin-modal > header button {
     border: 0;
     background: #f1f4f8;
-    border-radius: 0;
+    border-radius: 8px;
     width: 34px;
     height: 34px;
     font-size: 22px;
@@ -247,7 +247,7 @@
     width: 100%;
     padding: 10px;
     border: 1px solid #dce4ee;
-    border-radius: 0;
+    border-radius: 8px;
     font: inherit;
     color: #21334b;
 }
@@ -259,7 +259,7 @@
     width: 100%;
     padding: 10px;
     border: 1px solid #dce4ee;
-    border-radius: 0;
+    border-radius: 8px;
     font: inherit;
     color: #21334b;
 }

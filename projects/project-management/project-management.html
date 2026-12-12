@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ed6a2c">
-  <title>Project Management | EstatePro</title>
+  <meta name="theme-color" content="#7AB648">
+  <title>Project Overview | EstatePro</title>
   <link rel="stylesheet" href="../../assets/css/app.css">
   <link rel="stylesheet" href="project-workflows.css">
 </head>
@@ -24,7 +24,7 @@
   <script type="module">
     import { bootPage } from "../../assets/js/shell.js";
     import { initProjectWorkspace } from "./project-workflows.js";
-    bootPage("projects", (container, roleId, user) => initProjectWorkspace(container, roleId, user, "projects"));
+    bootPage("projects", (container, roleId, user) => initProjectWorkspace(container, roleId, user, "projects", "overview"));
   </script>
 </body>
 </html>
